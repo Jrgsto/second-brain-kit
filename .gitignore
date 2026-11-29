@@ -1,0 +1,8 @@
+.DS_Store
+.claude/settings.local.json
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.trash/
+_claude/.running-*
+__pycache__/

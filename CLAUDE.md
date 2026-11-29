@@ -1,0 +1,62 @@
+# {{NAME}}'s second brain
+
+Updated: {{DATE}}. This file loads in every chat opened on this repository. It says who I am, what must never be written here, and how the brain works.
+
+> **Not set up yet.** If you are Claude and this line is still here, the brain has not been set up: read `_claude/skills/setup.md` and offer to start it. Setup removes this line.
+
+## What must never enter this brain
+
+Written first, because it cannot be corrected afterwards. Binding for every chat and for every agent, the nightly job included.
+
+- Credentials of any kind: passwords, API keys, tokens, recovery codes. Met anywhere, they are written nowhere and declared as "secret encountered, not written".
+- Bank, card and account numbers and tax identifiers, my own included.
+- Health, financial or private details of anyone but me.
+{{EXCLUSIONS}}
+
+## Who I am
+
+{{IDENTITY}}
+
+## How to write to me
+
+{{STYLE}}
+
+## How this brain works
+
+- The top-level folders are **areas**: parts of my life that never finish. Inside an area sit **projects**, which have a goal and an end, and **collections**, which keep growing. Never deeper than that: a project that grows gets more files, not sub-folders with their own `CLAUDE.md`.
+- Every area, project and collection has a `CLAUDE.md` whose `Kind:` line says which it is. Read it before working in that folder; the area's standing rules hold for everything below it.
+- `_claude/memory/` holds facts needed in more than one place and still true in a month. `_claude/diary/` holds what happened, by day. `_claude/INDEX.md` lists everything.
+- **Chats do not write memory, diary or index.** They do the work in the project folders and leave a session note. The nightly job files everything else.
+- Methods live in `_claude/skills/`, agents in `_claude/agents/`. The files in `.claude/` only point at them, so everything that matters can be read and corrected in any editor. `_claude/TOOLS.md` lists them.
+
+## Session notes
+
+The session-start hook names this chat's note file, in `_claude/inbox/`. Write it as soon as the chat does or settles something worth keeping, keep it current as the chat goes on, and commit and push after each update. The format is in `_claude/skills/session-note.md`. If I say "remember that...", it goes in the note in my words.
+
+## Tasks
+
+Tasks live where they belong: in a project's "State and next steps", or in an area's "Open" block when no project fits. One line each: `- [ ] Text · due YYYY-MM-DD · prio high`, `- [/]` for in progress, `- [x] Text · done YYYY-MM-DD` when done; the full format is `_claude/templates/task.md`. `_claude/TODO.md` and the board `_claude/task-management-board.html` are generated from them; never edit those two. Indented lines under a task are its description. `/todo` adds, moves and shows tasks. Changes made on the board itself reach the files through `/sync-second-brain`, which the Center's Sync now button calls, or through the nightly job.
+
+## Artifacts
+
+Every page published from this brain is listed in `_claude/artifacts.md`, in the format that file gives: the link, the area or project it belongs to, its status, the date, tags, and one line on what it is. A chat that publishes or republishes an artifact updates its entry in the same chat. The Artifact library in the Center and each project's "Artifacts and links" block are built from that file.
+
+In the library, a star marks an artifact as important and the archive button puts a temporary one away. The Center has one "Sync now", behind the bell at its top right, for everything changed on its pages. It writes a message that starts with `/sync-second-brain`: follow `_claude/skills/sync-second-brain.md`. Archiving never deletes the published page. An entry with the status `delete` is one I marked for deletion in the library: list those to me by title, and only after my yes in that chat delete each page with the Artifact tool and remove its entry and summary line from the list. Never delete one without that yes, and never in a scheduled run.
+
+## Mail and calendar
+
+{{SOURCES}}
+
+## Rules
+
+- A live source beats a file. If a file contradicts a newer message or document, the newer one wins and the conflict is flagged.
+- Decisions are appended, never rewritten: `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`. A superseded one is marked, naming what replaced it.
+- Every memory file carries `Updated: YYYY-MM-DD`, and the date moves when the file does.
+- Nothing archives itself. A finished project moves to `_archive/` only when I say so.
+- New areas, projects and agents are created with `/new-area`, `/new-project` and `/new-agent`, and only when I agree.
+- When a chat turns to something that will last longer than this conversation and has no folder yet, say so once and offer to create one, naming where it would go. On a no, carry on and put the folder as "none" in the session note. Never ask twice in the same chat, and never create it unasked.
+- `python3 _claude/check.py` says whether the wiring holds. Run it after changing the system.
+
+## Decisions about this brain
+
+- **{{DATE}}** · Set up from the second-brain kit: memory on a private GitHub repository, chats from any device, a nightly job that files the session notes, mail and calendar into the brain. One person, one repository [#system]

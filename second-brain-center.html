@@ -1,0 +1,677 @@
+<meta charset="utf-8">
+<title>Second Brain Center</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<!-- Template for second-brain-center.html. center.py fills the marked places. Change the look here, never in the built page. -->
+<style>
+/* Layout: a side panel with the pages (Dashboard, Tasks, Agents, Skills, How it works) and one main area. Pages switch with radio buttons, so no script is needed. Tasks, Agents and How it works are the kit's own pages, shown in a frame. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --col:#eceef2; --ink:#1d2230; --muted:#6a7183; --faint:#9aa1b1; --line:#e1e4ea;
+  --accent:#4f5bd5; --banner:#fff6e0; --banner-ink:#6b4a00; --accent-soft:#eceefe; --shadow:0 1px 2px rgba(29,34,48,.06), 0 1px 1px rgba(29,34,48,.04);
+  --ok:#2f9e6e; --ok-bg:#e6f5ee; --bad:#d63c33; --bad-bg:#fdecea; --run:#4f5bd5; --run-bg:#eceefe; --idle:#6a7183; --idle-bg:#eceef2;
+  --tag-l:93%; --tag-ink:32%;
+  --font:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111318; --surface:#1b1e26; --col:#161920; --ink:#e7e9ef; --muted:#9aa1b3; --faint:#6b7285; --line:#2a2e39;
+    --accent:#8f98f0; --banner:#33290f; --banner-ink:#f3d68a; --accent-soft:#262a45; --shadow:0 1px 2px rgba(0,0,0,.4);
+    --ok:#4cc38a; --ok-bg:#17302a; --bad:#ff7a6e; --bad-bg:#3a1f1d; --run:#8f98f0; --run-bg:#262a45; --idle:#9aa1b3; --idle-bg:#222631;
+    --tag-l:22%; --tag-ink:82%; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#1b1e26; --col:#161920; --ink:#e7e9ef; --muted:#9aa1b3; --faint:#6b7285; --line:#2a2e39;
+  --accent:#8f98f0; --banner:#33290f; --banner-ink:#f3d68a; --accent-soft:#262a45; --shadow:0 1px 2px rgba(0,0,0,.4);
+  --ok:#4cc38a; --ok-bg:#17302a; --bad:#ff7a6e; --bad-bg:#3a1f1d; --run:#8f98f0; --run-bg:#262a45; --idle:#9aa1b3; --idle-bg:#222631;
+  --tag-l:22%; --tag-ink:82%; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:26px 56px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
+h2{margin:0;font-size:17px;font-weight:700}
+.sec{margin-top:10px}
+.sec > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 0;user-select:none}
+.sec > summary::-webkit-details-marker{display:none}
+.chev{width:14px;height:14px;fill:none;stroke:var(--faint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s;transform:rotate(-90deg)}
+.sec[open] > summary .chev{transform:none}
+.secbody{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.acard{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);font-weight:400;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow)}
+.acard:hover{border-color:var(--accent)}
+.acard.isbad{border-color:var(--bad)}
+.acard b{font-size:14.5px;font-weight:600}
+.acard .when{font-size:12.5px;color:var(--muted)}
+.acard .pill{align-self:flex-start}
+h3{margin:0;font-size:15px;font-weight:600}
+a{color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.health{border-radius:12px;padding:12px 16px;font-size:14.5px}
+.health.ok{background:var(--ok-bg);color:var(--ok)} .health.bad{background:var(--bad-bg);color:var(--bad)} .health.idle{background:var(--idle-bg);color:var(--idle)}
+.what{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.what p{margin:0;max-width:62ch;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--accent);color:#fff;font-weight:600;padding:9px 14px;border-radius:9px;white-space:nowrap}
+.btn.ghost{background:var(--surface);color:var(--accent);border:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{font-size:12px;color:var(--muted)}
+.sr{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.heat{display:flex;flex-direction:column;gap:12px;--heat:#2f6f69}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .heat{--heat:#63c2b6}}
+:root[data-theme="dark"] .heat{--heat:#63c2b6}
+.heathead{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.heathead h3{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hsub{font:12.5px var(--mono);color:var(--faint)}
+.seg{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{padding:5px 12px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}
+#hv-area:checked ~ .heathead label[for="hv-area"],#hv-project:checked ~ .heathead label[for="hv-project"]{background:color-mix(in srgb, var(--heat) 16%, var(--surface));color:var(--ink);font-weight:600}
+#hv-area:focus-visible ~ .heathead label[for="hv-area"],#hv-project:focus-visible ~ .heathead label[for="hv-project"]{outline:2px solid var(--accent);outline-offset:-2px}
+.hview{display:none;flex-direction:column;gap:9px}
+#hv-area:checked ~ .v-area,#hv-project:checked ~ .v-project{display:flex}
+.hrow{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) 62px;gap:14px;align-items:center}
+.hname{display:flex;flex-direction:column;min-width:0}
+.hname b{font:500 14px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hname span{font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow.quiet .hname b{color:var(--muted)}
+.cells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px}
+.cells i,.legend i{display:block;aspect-ratio:1;border-radius:3px;background:var(--col)}
+.cells i.now{box-shadow:inset 0 0 0 2px var(--ink)}
+i.l1{background:color-mix(in srgb, var(--heat) 25%, var(--col))} i.l2{background:color-mix(in srgb, var(--heat) 50%, var(--col))}
+i.l3{background:color-mix(in srgb, var(--heat) 75%, var(--col))} i.l4{background:var(--heat)}
+.weeks span{font:11px var(--mono);color:var(--faint);white-space:nowrap}
+.hopen{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.legend{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--faint);flex-wrap:wrap}
+.legend i{width:13px}
+.legend .src{margin-left:auto}
+@media (max-width:640px){.hrow{grid-template-columns:minmax(0,1fr) 62px}.hname{grid-column:1}.hopen{grid-column:2;grid-row:1}.cells{grid-column:1 / -1}.hhead .hname,.hhead .hopen{display:none}}
+.none,.empty{color:var(--faint);font-size:13px;margin:0}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.app{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink);font-weight:400;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);transition:border-color .15s, transform .15s}
+.app:hover{border-color:var(--accent);transform:translateY(-1px)}
+.icon{width:48px;height:48px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;background:hsl(var(--h) 55% var(--tag-l));color:hsl(var(--h) 50% var(--tag-ink))}
+.icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.apptext{display:flex;flex-direction:column;gap:3px}
+.apptext b{font-size:16px;font-weight:600}
+.apptext span{color:var(--muted);font-size:13.5px}
+.go{color:var(--accent);font-weight:600;font-size:13.5px;margin-top:auto}
+.tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+td small{display:block;font:11px var(--mono);color:var(--faint)}
+td.note{color:var(--muted)}
+tr.isbad td.note{color:var(--bad)}
+td code{font:12.5px var(--mono);background:var(--col);padding:2px 6px;border-radius:5px;white-space:nowrap}
+.pill{display:inline-block;border-radius:6px;padding:2px 9px;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.run{background:var(--run-bg);color:var(--run)} .pill.idle{background:var(--idle-bg);color:var(--idle)}
+footer{color:var(--faint);font-size:12px;margin-top:10px}
+html,body{height:100%}
+body{padding:0;display:flex;flex-direction:column}
+.shell{flex:1;min-height:0;display:flex}
+.side{flex:none;width:220px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;
+  padding:18px 12px;padding-left:max(12px, env(safe-area-inset-left, 0px))}
+.brand{font-size:15px;font-weight:700;letter-spacing:-.01em;padding:4px 10px 14px}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted)}
+.nav:hover{background:var(--col);color:var(--ink)}
+.nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav .cnt{margin-left:auto;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--col);color:var(--muted);font-variant-numeric:tabular-nums}
+.nav .cnt.bad{background:var(--bad-bg);color:var(--bad)}
+.nav .cnt:empty{display:none}
+#n-library:checked ~ .shell label[for="n-library"].nav,#n-projects:checked ~ .shell label[for="n-projects"].nav,#n-dash:checked ~ .shell label[for="n-dash"].nav,#n-tasks:checked ~ .shell label[for="n-tasks"].nav,#n-agents:checked ~ .shell label[for="n-agents"].nav,
+#n-skills:checked ~ .shell label[for="n-skills"].nav,#n-how:checked ~ .shell label[for="n-how"].nav{background:var(--accent-soft);color:var(--accent);font-weight:600}
+#n-library:focus-visible ~ .shell label[for="n-library"].nav,#n-projects:focus-visible ~ .shell label[for="n-projects"].nav,#n-dash:focus-visible ~ .shell label[for="n-dash"].nav,#n-tasks:focus-visible ~ .shell label[for="n-tasks"].nav,#n-agents:focus-visible ~ .shell label[for="n-agents"].nav,
+#n-skills:focus-visible ~ .shell label[for="n-skills"].nav,#n-how:focus-visible ~ .shell label[for="n-how"].nav{outline:2px solid var(--accent)}
+.side .built{margin-top:auto;padding:10px;font-size:11.5px;color:var(--faint)}
+.eggbtn{appearance:none;border:0;background:none;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.eggbtn:hover{color:var(--ink)}
+.heart{color:#e25572;display:inline-block;padding:0 2px;transition:transform .15s}
+.eggbtn:hover .heart{transform:scale(1.35)}
+.heart.beat{animation:beat .6s ease 2}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.7)}60%{transform:scale(.9)}}
+.eggheart{position:fixed;bottom:-30px;z-index:60;pointer-events:none;color:#e25572;animation:rise linear forwards}
+@keyframes rise{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-105vh) rotate(var(--rot));opacity:0}}
+.eggcard{position:fixed;left:50%;bottom:28px;z-index:61;transform:translate(-50%,140%);display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.2);padding:14px 20px 14px 14px;max-width:calc(100vw - 32px);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.eggcard.in{transform:translate(-50%,0)}
+.eggface{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f6c453,#e25572);color:#fff;font-size:28px;font-weight:700;object-fit:cover;animation:wobble 1.6s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.eggcard{align-items:flex-start;width:min(400px, calc(100vw - 32px));padding:18px 22px}
+.eggx{appearance:none;border:0;background:none;position:absolute;top:8px;right:10px;width:26px;height:26px;border-radius:7px;font-size:19px;line-height:1;color:var(--faint);cursor:pointer}
+.eggx:hover{background:var(--col);color:var(--ink)}
+.eggtxt{padding-right:22px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.eggcard b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.eggpoem{font-size:15px;line-height:1.55;color:var(--ink);font-style:italic}
+.eggpoem i{font-style:inherit;opacity:0;animation:word .5s ease forwards}
+@keyframes word{from{opacity:0;filter:blur(4px);transform:translateY(4px)}to{opacity:1;filter:none;transform:none}}
+.eggcard a{font-size:12.5px;font-weight:600;color:#e25572;text-decoration:none;margin-top:2px} .eggcard a:hover{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.eggpoem i{animation:none;opacity:1}.eggheart{display:none}.eggface,.heart.beat{animation:none}.eggcard{transition:none}}
+.main{flex:1;min-width:0;min-height:0;position:relative}
+.view{display:none;position:absolute;inset:48px 0 0 0;overflow:auto}
+.topbar{position:absolute;inset:0 0 auto 0;height:48px;display:flex;align-items:center;justify-content:flex-end;padding:0 max(20px, env(safe-area-inset-right, 0px)) 0 20px;border-bottom:1px solid var(--line);background:var(--surface);z-index:30}
+.exribbon{margin-right:auto;font-size:12.5px;font-weight:600;color:var(--banner-ink);background:var(--banner);border-radius:999px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ghlink{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;color:var(--muted);margin-left:auto}
+.exribbon + .ghlink{margin-left:8px}
+.ghlink:hover{background:var(--col);color:var(--ink)}
+.ghlink svg{width:20px;height:20px;fill:currentColor}
+.bell{position:relative}
+.bell > summary{list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;color:var(--muted)}
+.bell > summary::-webkit-details-marker{display:none}
+.bell > summary:hover,.bell[open] > summary{background:var(--col);color:var(--ink)}
+.bell > summary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bell.on > summary{color:var(--banner-ink)}
+.badge{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;font-variant-numeric:tabular-nums}
+.bellpop{position:absolute;right:0;top:calc(100% + 8px);width:min(340px, calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:14px;display:flex;flex-direction:column;gap:10px}
+.bellpop h3{margin:0;font-size:14.5px}
+.bellnote{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+#sync-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+#sync-list:empty{display:none}
+#sync-list li{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:13px}
+#sync-list li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sync-list li em{font-style:normal;font-size:11.5px;color:var(--banner-ink);background:var(--banner);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
+.bellbuilt{margin:0;font-size:11px;color:var(--faint)}
+.bellpop .copy{justify-content:center;background:var(--accent);color:#fff}
+#n-library:checked ~ .shell .v-library,#n-projects:checked ~ .shell .v-projects,#n-dash:checked ~ .shell .v-dash,#n-tasks:checked ~ .shell .v-tasks,#n-agents:checked ~ .shell .v-agents,#n-skills:checked ~ .shell .v-skills,#n-how:checked ~ .shell .v-how{display:block}
+.view iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+.view .wrap{padding:26px max(20px, env(safe-area-inset-right, 0px)) 56px 20px}
+.acard{cursor:pointer}
+@media (max-width:760px){
+  .shell{flex-direction:column}
+  .side{width:auto;flex-direction:row;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px))}
+  .brand,.side .built{display:none}
+  .nav{white-space:nowrap;padding:7px 10px}
+  .view .wrap{padding:18px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px))}
+}
+.sidehead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px}
+.sidehead .brand{padding:4px 10px}
+.tog{display:inline-flex;padding:7px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.tog:hover{background:var(--col);color:var(--ink)}
+.tog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#side-tog:focus-visible ~ .shell .tog{outline:2px solid var(--accent)}
+.side{transition:width .15s}
+@media (min-width:761px){
+  #side-tog:checked ~ .shell .side{width:62px;padding-left:10px;padding-right:10px}
+  #side-tog:checked ~ .shell .side .brand,#side-tog:checked ~ .shell .side .t,#side-tog:checked ~ .shell .side .built{display:none}
+  #side-tog:checked ~ .shell .sidehead{justify-content:center}
+  #side-tog:checked ~ .shell .nav{justify-content:center;padding:10px 0;position:relative}
+  #side-tog:checked ~ .shell .nav .cnt{position:absolute;top:2px;right:2px;margin:0;padding:0 5px;font-size:10px}
+}
+@media (max-width:760px){.sidehead{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;background:hsl(var(--h) 55% var(--tag-l));color:hsl(var(--h) 50% var(--tag-ink))}
+.pview{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);gap:14px;align-items:start}
+.ptree{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:flex;flex-direction:column;gap:1px;position:sticky;top:12px;max-height:calc(100vh - 40px);overflow:auto}
+.node{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--ink);min-width:0}
+.node span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node em{font-style:normal;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.node.area{font-weight:600;flex:1}
+.trow2{display:flex;align-items:center;gap:2px}
+.twist{flex:none;width:22px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;color:var(--faint)}
+.twist.none{cursor:default}
+label.twist:hover{background:var(--col);color:var(--ink)}
+.twist .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg);transition:transform .15s}
+.tgl:focus-visible + .twist{outline:2px solid var(--accent)}
+.tsubs{display:none;flex-direction:column;gap:1px}
+.tgroup:has(.tgl:checked) .tsubs,.tgroup:has(.tsubs input:checked) .tsubs{display:flex}
+.tgroup:has(.tgl:checked) .twist .chev,.tgroup:has(.tsubs input:checked) .twist .chev{transform:none}
+.node.sub{padding-left:54px;color:var(--muted)}
+.node:hover{background:var(--col)}
+.node:has(input:checked){background:var(--accent-soft);color:var(--accent)}
+.node:has(input:focus-visible){outline:2px solid var(--accent)}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.node.area .ico,.phead .ico,.fcard .ico{color:hsl(var(--h) 55% 48%)} .node.area .ico,.phead .ico{fill:hsl(var(--h) 70% 50% / .18)}
+.ppanel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;min-width:0}
+.crumb{margin:0 0 10px;font-size:12.5px;color:var(--faint)} .crumb label{cursor:pointer;color:var(--muted)} .crumb label:hover{color:var(--accent);text-decoration:underline}
+.phead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.phead .ico{width:30px;height:30px}
+.phead h2{margin:0;font-size:20px;line-height:1.2}
+.ph{margin:0 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.fcard{display:flex;flex-direction:column;gap:5px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;min-width:0}
+.fcard:hover{border-color:var(--accent)}
+.fcard .ico{width:22px;height:22px}
+.fcard b{font-size:14.5px;font-weight:600}
+.fcard .sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ppanel .pbody{padding:0}
+@media (max-width:760px){.pview{grid-template-columns:minmax(0,1fr)}.ptree{position:static;max-height:240px}}
+.tree{display:flex;flex-direction:column;gap:10px}
+.trow{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:12px;align-items:center}
+.tarea{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+.tarea i,.areabox > summary i{width:9px;height:9px;border-radius:50%;background:hsl(var(--h) 60% 52%);flex:none}
+a.chip{text-decoration:none}
+a.chip:hover{filter:brightness(.96)}
+.areabox{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);scroll-margin-top:16px}
+.areabox > summary,.proj > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}
+.areabox > summary::-webkit-details-marker,.proj > summary::-webkit-details-marker{display:none}
+.areabox > summary{padding:14px 18px}
+.areabox > summary{align-items:flex-start}
+.areabox > summary i{margin-top:8px}
+.areabox[open] > summary .sum{display:none}
+.pmeta{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.areabox[open] > summary .chev,.proj[open] > summary .chev{transform:none}
+.abody{border-top:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}
+.aown{padding:4px 6px 8px}
+.proj{background:var(--bg);border-radius:10px;scroll-margin-top:16px}
+.proj > summary{padding:11px 14px;align-items:flex-start}
+.kind{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:2px 7px;margin-top:2px;background:hsl(var(--h) 55% var(--tag-l));color:hsl(var(--h) 50% var(--tag-ink));flex:none}
+.pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pt b{font-size:14.5px;font-weight:600}
+.sum{font-size:13px;color:var(--muted)}
+.proj[open] .sum{display:none}
+.pbody{padding:4px 14px 14px;display:flex;flex-direction:column;gap:12px}
+.aown{padding:6px 6px 10px;display:flex;flex-direction:column;gap:12px}
+.lead{margin:0;font-size:15.5px;line-height:1.55;font-weight:500;max-width:75ch}
+.stats2{display:flex;flex-wrap:wrap;gap:8px}
+.stat{display:inline-flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.aown .stat{background:var(--bg);border-color:transparent}
+.stat b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pcols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.plinks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.plinks li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13.5px}
+.plinks a{min-width:0;overflow-wrap:anywhere}
+.plinks em{font-style:normal;font-size:11.5px;color:var(--faint);white-space:nowrap}
+.libbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chipsbar{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--col);padding:3px;border-radius:9px}
+.chipsbar label{padding:5px 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}
+.chipsbar label span{color:var(--faint);font-variant-numeric:tabular-nums}
+#ls-all:checked ~ .libbar label[for="ls-all"],#ls-star:checked ~ .libbar label[for="ls-star"],#ls-draft:checked ~ .libbar label[for="ls-draft"],#ls-arch:checked ~ .libbar label[for="ls-arch"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+#ls-all:checked ~ .lib .art.s-archived,#ls-star:checked ~ .lib .art:not(.pinned),#ls-star:checked ~ .lib .art.s-archived,#ls-draft:checked ~ .lib .art:not(.s-draft),#ls-arch:checked ~ .lib .art:not(.s-archived){display:none}
+#ls-all:checked ~ .lib .libgroup:not(:has(.art:not(.s-archived))),#ls-star:checked ~ .lib .libgroup:not(:has(.art.pinned:not(.s-archived))),#ls-draft:checked ~ .lib .libgroup:not(:has(.art.s-draft)),#ls-arch:checked ~ .lib .libgroup:not(:has(.art.s-archived)){display:none}
+.libsync{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.pending{font-size:12.5px;font-weight:600;color:var(--banner-ink);background:var(--banner);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.pending.ok{color:var(--ok);background:transparent;font-weight:500}
+.pending.ok::before{content:"✓ "}
+.copy{text-decoration:none;display:inline-flex;align-items:center;appearance:none;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:600;font-size:13.5px;padding:8px 13px;border-radius:9px;cursor:pointer}
+.art.pinned{order:-1;border-color:var(--accent)}
+.art.s-archived{opacity:.7}
+.abtn.del{display:none} .art.s-archived .abtn.del:not([hidden]){display:inline-block}
+.art.s-delete{border-color:var(--bad);opacity:1} .art.s-delete .abtn.del{color:var(--bad)} .art.s-delete .astat{background:var(--bad-bg);color:var(--bad)}
+.aacts{display:inline-flex;gap:2px;flex:none;margin:-4px -6px 0 0}
+.abtn{appearance:none;border:0;background:none;padding:5px;border-radius:7px;cursor:pointer;color:var(--faint);line-height:0}
+.abtn:hover{background:var(--col);color:var(--ink)}
+.abtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.art.pinned .abtn.star{color:var(--accent)} .art.pinned .abtn.star svg{fill:currentColor}
+.astat{background:var(--idle-bg);color:var(--idle)} .art.s-live .astat{background:var(--ok-bg);color:var(--ok)}
+.art.unsynced .arthead a::after{content:"Not synced";display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.02em;background:var(--banner);color:var(--banner-ink);vertical-align:middle}
+.libnone{color:var(--faint);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:9px 16px;border-radius:10px;font-size:13px;z-index:50;max-width:calc(100vw - 32px)}
+.menu{position:relative}
+.menu summary{list-style:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:7px 10px 7px 12px;cursor:pointer;font-size:13px;font-weight:500;max-width:min(320px,80vw)}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary .lbl{color:var(--muted);font-weight:400}
+.menu summary .cur{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu summary svg{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .15s}
+.menu[open] summary{border-color:var(--accent)} .menu[open] summary svg{transform:rotate(180deg)}
+.menu.on summary{background:var(--accent-soft);border-color:transparent;color:var(--accent)} .menu.on summary .lbl{color:inherit;opacity:.75}
+.pop{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:240px;max-width:calc(100vw - 32px);max-height:360px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column}
+.opt{appearance:none;border:0;background:none;font:inherit;color:var(--ink);text-align:left;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13.5px}
+.opt:hover,.opt:focus-visible{background:var(--col);outline:none}
+.opt.sub{padding-left:28px;color:var(--muted)}
+.opt.cur{background:var(--col);font-weight:600;color:var(--ink)}
+.opt i{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 60% 52%);flex:none}
+.opt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt em{font-style:normal;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+#lib-q{font:inherit;font-size:13.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 12px;flex:0 1 280px;min-width:0}
+.lib{display:flex;flex-direction:column;gap:18px}
+.libgroup h2{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.libgroup:not(:has(.art:not(.q-miss):not(.p-miss))){display:none}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.art{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-width:0}
+.art.unlisted{border-style:dashed}
+.art.q-miss,.art.p-miss{display:none}
+.arthead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.arthead a{font-size:15px;font-weight:600;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+.arthead a:hover{color:var(--accent);text-decoration:underline}
+.art p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.artmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}
+.atag{font-size:11.5px;color:var(--muted);background:var(--col);border-radius:6px;padding:2px 8px}
+.adate{margin-left:auto;font:11.5px var(--mono);color:var(--faint)}
+@media (max-width:760px){.pcols{grid-template-columns:minmax(0,1fr)}}
+.pblk{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.aown .pblk{background:var(--bg);border-color:transparent}
+.pblk.wide{grid-column:1 / -1}
+.pblk h4{margin:0 0 8px;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px}
+.pblk h4 span{font-weight:500;text-transform:none;letter-spacing:0;color:var(--faint)}
+.pblk p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.more{margin-top:8px}
+.more summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{display:none}
+.ptasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.ptasks li{display:flex;align-items:baseline;gap:8px;font-size:13.5px}
+.ptasks li span{flex:1;min-width:0}
+.ptasks em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+.pd{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none;transform:translateY(-1px)}
+.pd.high{background:var(--bad)} .pd.low{background:var(--line)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:0 0 10px 14px;border-left:2px solid var(--line);position:relative;font-size:13.5px;line-height:1.5}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-5px;top:6px;width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 55% 55%)}
+.tl time{font:11.5px var(--mono);color:var(--muted);padding-top:2px;white-space:nowrap}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fc{font:11.5px var(--mono);background:var(--col);color:var(--muted);border-radius:6px;padding:3px 8px;overflow-wrap:anywhere}
+.aown .fc{background:var(--surface)}
+.fc.more{background:transparent}
+@media (max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.trow{grid-template-columns:minmax(0,1fr)}.proj > summary{flex-wrap:wrap}.pmeta{white-space:normal}}
+</style>
+
+<input class="sr" type="radio" name="nav" id="n-dash" checked>
+<input class="sr" type="radio" name="nav" id="n-projects">
+<input class="sr" type="radio" name="nav" id="n-library">
+<input class="sr" type="radio" name="nav" id="n-tasks">
+<input class="sr" type="radio" name="nav" id="n-agents">
+<input class="sr" type="radio" name="nav" id="n-skills">
+<input class="sr" type="radio" name="nav" id="n-how">
+<input class="sr" type="checkbox" id="side-tog" aria-label="Collapse the side panel">
+<div class="shell">
+  <nav class="side" aria-label="Pages">
+    <div class="sidehead"><div class="brand">Second Brain</div>
+      <label class="tog" for="side-tog" title="Collapse or expand the side panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></label></div>
+    <label class="nav" for="n-dash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="t">Dashboard</span></label>
+    <label class="nav" for="n-projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span class="t">Projects</span><span class="cnt">4</span></label>
+    <label class="nav" for="n-tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/></svg><span class="t">Tasks</span><span class="cnt">10</span></label>
+    <label class="nav" for="n-agents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9.5 13v1.5M14.5 13v1.5M2.5 12.5v3M21.5 12.5v3"/><circle cx="12" cy="3.5" r="1"/></svg><span class="t">Agents</span><span class="cnt "></span></label>
+    <label class="nav" for="n-library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v5"/><path d="M8 13.5h8M8 16.5h5"/></svg><span class="t">Artifact library</span><span class="cnt">5</span></label>
+    <label class="nav" for="n-skills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l9-11.5h-6z"/></svg><span class="t">Skills</span></label>
+    <label class="nav" for="n-how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 114 2.2c-1 .7-1.5 1.2-1.5 2.3M12 17v.3"/></svg><span class="t">How it works</span></label>
+    <button type="button" class="built eggbtn" id="egg">Nurture your <span class="heart" aria-label="heart">&#9829;</span></button>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="exribbon">Example content. Setup replaces it with your own.</span>
+      
+      <details class="bell" id="sync-all" data-repo="" data-brain="local-6321bfbf">
+        <summary aria-label="Changes not synced" title="Changes not synced"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 004 0"/></svg><span class="badge" id="sync-n" hidden></span></summary>
+        <div class="bellpop">
+          <h3 id="sync-h">Everything is synced</h3>
+          <p class="bellnote" id="sync-note">Changes you make on the task board or in the artifact library show up here until they are written into your files.</p>
+          <ul id="sync-list"></ul>
+          <a class="copy" id="sync-go" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Sync now</a>
+          <p class="bellbuilt">Pages last rebuilt 2026-11-29 21:13 UTC</p>
+        </div>
+      </details>
+    </header>
+    <section class="view v-dash">
+      <div class="wrap">
+        <h1>Dashboard</h1>
+        <div class="health idle"><b>This is an example.</b> The areas, projects, tasks and pages you see are made up, to show what a brain looks like. Say "set up my second brain" in a chat on this brain, and they are replaced with your own.</div>
+        <div class="tiles"><div class="tile"><b>6</b><span>Areas</span></div><div class="tile"><b>4</b><span>Projects and collections</span></div><div class="tile"><b>10</b><span>Open tasks</span></div><div class="tile"><b>0</b><span>Questions for you</span></div><div class="tile"><b>0</b><span>Chat notes waiting</span></div></div>
+        <details class="sec" open>
+          <summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><h2>Overview</h2></summary>
+          <div class="secbody">
+  <div class="card heat">
+    <input class="sr" type="radio" name="hv" id="hv-area" checked>
+    <input class="sr" type="radio" name="hv" id="hv-project">
+    <div class="heathead">
+      <h3>What I worked on</h3>
+      <span class="seg"><label for="hv-area">by area</label><label for="hv-project">by project</label></span>
+    </div>
+    <div class="hview v-area"><div class="hrow hhead"><div class="hname"></div><div class="cells weeks"><span style="grid-column:3 / span 7">Nov 02</span><span style="grid-column:10 / span 7">Nov 09</span><span style="grid-column:17 / span 7">Nov 16</span><span style="grid-column:24 / span 7">Nov 23</span></div><div class="hopen"></div></div><div class="hrow" style="--h:354"><div class="hname"><b>Travel</b><span>Summer trip</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l1" title="Sun 01 Nov: 1"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l3" title="Sun 08 Nov: 2"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l1" title="Tue 10 Nov: 1"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l1" title="Sat 14 Nov: 1"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l1" title="Fri 20 Nov: 1"></i><i class="l1" title="Sat 21 Nov: 1"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l1" title="Mon 23 Nov: 1"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l4" title="Fri 27 Nov: 3"></i><i class="l1" title="Sat 28 Nov: 1"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">3 open</div></div><div class="hrow" style="--h:158"><div class="hname"><b>Learning</b><span>Books, spanish</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l3" title="Tue 03 Nov: 2"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l1" title="Thu 05 Nov: 1"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l1" title="Thu 12 Nov: 1"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l1" title="Tue 17 Nov: 1"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l1" title="Thu 19 Nov: 1"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l4" title="Tue 24 Nov: 3"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l1" title="Thu 26 Nov: 1"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">1 open</div></div><div class="hrow" style="--h:95"><div class="hname"><b>Home</b><span>Moving house</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l3" title="Sun 15 Nov: 2"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l1" title="Wed 18 Nov: 1"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l1" title="Wed 25 Nov: 1"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l4" title="Sat 28 Nov: 3"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">1 open</div></div><div class="hrow" style="--h:310"><div class="hname"><b>Administration</b><span>No projects yet</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l1" title="Mon 02 Nov: 1"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l1" title="Mon 16 Nov: 1"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">2 open</div></div><div class="hrow" style="--h:329"><div class="hname"><b>Finances</b><span>No projects yet</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l1" title="Sat 07 Nov: 1"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l1" title="Mon 23 Nov: 1"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">1 open</div></div><div class="hrow" style="--h:60"><div class="hname"><b>Health</b><span>No projects yet</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l1" title="Wed 11 Nov: 1"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l1" title="Fri 20 Nov: 1"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">2 open</div></div></div><div class="hview v-project"><div class="hrow hhead"><div class="hname"></div><div class="cells weeks"><span style="grid-column:3 / span 7">Nov 02</span><span style="grid-column:10 / span 7">Nov 09</span><span style="grid-column:17 / span 7">Nov 16</span><span style="grid-column:24 / span 7">Nov 23</span></div><div class="hopen"></div></div><div class="hrow" style="--h:354"><div class="hname"><b>Summer trip</b><span>Travel</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l1" title="Sun 01 Nov: 1"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l3" title="Sun 08 Nov: 2"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l1" title="Tue 10 Nov: 1"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l1" title="Sat 14 Nov: 1"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l1" title="Fri 20 Nov: 1"></i><i class="l1" title="Sat 21 Nov: 1"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l1" title="Mon 23 Nov: 1"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l4" title="Fri 27 Nov: 3"></i><i class="l1" title="Sat 28 Nov: 1"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">3 open</div></div><div class="hrow" style="--h:158"><div class="hname"><b>Spanish</b><span>Learning</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l3" title="Tue 03 Nov: 2"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l1" title="Thu 05 Nov: 1"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l1" title="Thu 12 Nov: 1"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l1" title="Tue 17 Nov: 1"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l1" title="Thu 19 Nov: 1"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l4" title="Tue 24 Nov: 3"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l1" title="Thu 26 Nov: 1"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">1 open</div></div><div class="hrow" style="--h:95"><div class="hname"><b>Moving house</b><span>Home</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l3" title="Sun 15 Nov: 2"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l1" title="Wed 18 Nov: 1"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l1" title="Wed 25 Nov: 1"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l4" title="Sat 28 Nov: 3"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">1 open</div></div><div class="hrow" style="--h:310"><div class="hname"><b>Administration</b><span>Area</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l1" title="Mon 02 Nov: 1"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l1" title="Mon 16 Nov: 1"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">2 open</div></div><div class="hrow" style="--h:329"><div class="hname"><b>Finances</b><span>Area</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l1" title="Sat 07 Nov: 1"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l1" title="Mon 23 Nov: 1"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">1 open</div></div><div class="hrow" style="--h:60"><div class="hname"><b>Health</b><span>Area</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l1" title="Wed 11 Nov: 1"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l1" title="Fri 20 Nov: 1"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">2 open</div></div><div class="hrow quiet" style="--h:158"><div class="hname"><b>Books</b><span>Learning</span></div><div class="cells"><i class="l0" title="Sat 31 Oct: 0"></i><i class="l0" title="Sun 01 Nov: 0"></i><i class="l0" title="Mon 02 Nov: 0"></i><i class="l0" title="Tue 03 Nov: 0"></i><i class="l0" title="Wed 04 Nov: 0"></i><i class="l0" title="Thu 05 Nov: 0"></i><i class="l0" title="Fri 06 Nov: 0"></i><i class="l0" title="Sat 07 Nov: 0"></i><i class="l0" title="Sun 08 Nov: 0"></i><i class="l0" title="Mon 09 Nov: 0"></i><i class="l0" title="Tue 10 Nov: 0"></i><i class="l0" title="Wed 11 Nov: 0"></i><i class="l0" title="Thu 12 Nov: 0"></i><i class="l0" title="Fri 13 Nov: 0"></i><i class="l0" title="Sat 14 Nov: 0"></i><i class="l0" title="Sun 15 Nov: 0"></i><i class="l0" title="Mon 16 Nov: 0"></i><i class="l0" title="Tue 17 Nov: 0"></i><i class="l0" title="Wed 18 Nov: 0"></i><i class="l0" title="Thu 19 Nov: 0"></i><i class="l0" title="Fri 20 Nov: 0"></i><i class="l0" title="Sat 21 Nov: 0"></i><i class="l0" title="Sun 22 Nov: 0"></i><i class="l0" title="Mon 23 Nov: 0"></i><i class="l0" title="Tue 24 Nov: 0"></i><i class="l0" title="Wed 25 Nov: 0"></i><i class="l0" title="Thu 26 Nov: 0"></i><i class="l0" title="Fri 27 Nov: 0"></i><i class="l0" title="Sat 28 Nov: 0"></i><i class="l0 now" title="Sun 29 Nov: 0"></i></div><div class="hopen">0 open</div></div></div>
+    <div class="legend"><span>less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>more</span>
+      <span class="src">Per day: chats that worked on it, decisions written, tasks finished</span></div>
+  </div>
+          </div>
+        </details>
+        <details class="sec" open>
+          <summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><h2>Agents and status</h2></summary>
+          <div class="secbody"><div class="acards"><label class="acard" for="n-agents" title="No run recorded yet."><span class="pill idle">Not run yet</span><b>Nightly</b><span class="when">Last run: never</span></label></div></div>
+        </details>
+      </div>
+    </section>
+    <section class="view v-projects">
+      <div class="wrap">
+        <h1>Projects</h1>
+        <style>.pview:has(#pf-0:checked) #pp-pf-0,.pview:has(#pf-1:checked) #pp-pf-1,.pview:has(#pf-2:checked) #pp-pf-2,.pview:has(#pf-3:checked) #pp-pf-3,.pview:has(#pf-4:checked) #pp-pf-4,.pview:has(#pf-5:checked) #pp-pf-5,.pview:has(#pf-6:checked) #pp-pf-6,.pview:has(#pf-7:checked) #pp-pf-7,.pview:has(#pf-8:checked) #pp-pf-8,.pview:has(#pf-9:checked) #pp-pf-9{display:block}</style><div class="pview"><nav class="ptree" aria-label="Areas and projects"><div class="tgroup"><div class="trow2"><span class="twist none"></span><label class="node area" style="--h:310"><input class="sr" type="radio" name="pf" id="pf-0" checked><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><span>Administration</span><em>2</em></label></div><div class="tsubs"></div></div><div class="tgroup"><div class="trow2"><span class="twist none"></span><label class="node area" style="--h:329"><input class="sr" type="radio" name="pf" id="pf-1"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><span>Finances</span><em>1</em></label></div><div class="tsubs"></div></div><div class="tgroup"><div class="trow2"><span class="twist none"></span><label class="node area" style="--h:60"><input class="sr" type="radio" name="pf" id="pf-2"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><span>Health</span><em>2</em></label></div><div class="tsubs"></div></div><div class="tgroup"><div class="trow2"><input class="sr tgl" type="checkbox" id="tg-pf-3" aria-label="Show what is inside Home"><label class="twist" for="tg-pf-3" title="Show or hide what is inside"><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></label><label class="node area" style="--h:95"><input class="sr" type="radio" name="pf" id="pf-3"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><span>Home</span><em>1</em></label></div><div class="tsubs"><label class="node sub" style="--h:95"><input class="sr" type="radio" name="pf" id="pf-4"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><span>Moving house</span><em>1</em></label></div></div><div class="tgroup"><div class="trow2"><input class="sr tgl" type="checkbox" id="tg-pf-5" aria-label="Show what is inside Learning"><label class="twist" for="tg-pf-5" title="Show or hide what is inside"><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></label><label class="node area" style="--h:158"><input class="sr" type="radio" name="pf" id="pf-5"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><span>Learning</span><em>1</em></label></div><div class="tsubs"><label class="node sub" style="--h:158"><input class="sr" type="radio" name="pf" id="pf-6"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5l6-3 6 3-6 3zM2 8.5l6 3 6-3M2 11.5l6 3 6-3"/></svg><span>Books</span><em></em></label><label class="node sub" style="--h:158"><input class="sr" type="radio" name="pf" id="pf-7"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><span>Spanish</span><em>1</em></label></div></div><div class="tgroup"><div class="trow2"><input class="sr tgl" type="checkbox" id="tg-pf-8" aria-label="Show what is inside Travel"><label class="twist" for="tg-pf-8" title="Show or hide what is inside"><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></label><label class="node area" style="--h:354"><input class="sr" type="radio" name="pf" id="pf-8"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><span>Travel</span><em>3</em></label></div><div class="tsubs"><label class="node sub" style="--h:354"><input class="sr" type="radio" name="pf" id="pf-9"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><span>Summer trip</span><em>3</em></label></div></div></nav><div class="pmain"><section class="ppanel" id="pp-pf-0" style="--h:310"><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><div><h2>Administration</h2><span class="pmeta">area · 0 inside · 2 open</span></div></header><div class="pbody"><p class="lead">Documents, insurance, contracts, taxes, renewals and their dates.</p><div class="stats2"><span class="stat"><b>2</b>open tasks</span></div><div class="pcols"><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>Passport renewal is due. Last year's tax papers half sorted.</p></div></div><div class="pcol"><div class="pblk"><h4>Next</h4><ul class="ptasks"><li><i class="pd high"></i><span>Renew the passport</span><em>28 Nov</em></li><li><i class="pd medium"></i><span>Sort last year's tax documents</span><em>19 Dec</em></li></ul></div></div></div></div></section><section class="ppanel" id="pp-pf-1" style="--h:329"><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><div><h2>Finances</h2><span class="pmeta">area · 0 inside · 1 open</span></div></header><div class="pbody"><p class="lead">Budgets, recurring costs, savings goals, payment deadlines.</p><div class="stats2"><span class="stat"><b>1</b>open tasks</span></div><div class="pcols"><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>One subscription to cancel. Budget reviewed last month.</p></div></div><div class="pcol"><div class="pblk"><h4>Next</h4><ul class="ptasks"><li><i class="pd low"></i><span>Cancel the unused streaming subscription</span><em>29 Nov</em></li></ul></div></div></div></div></section><section class="ppanel" id="pp-pf-2" style="--h:60"><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><div><h2>Health</h2><span class="pmeta">area · 0 inside · 2 open</span></div></header><div class="pbody"><p class="lead">My own body and mind: sport, doctors, appointments, routines.</p><div class="stats2"><span class="stat"><b>2</b>open tasks</span></div><div class="pcols"><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>Running three times a week. Dentist check-up to book.</p></div></div><div class="pcol"><div class="pblk"><h4>Next</h4><ul class="ptasks"><li><i class="pd medium"></i><span>Book the dentist check-up</span><em>8 Dec</em></li><li><i class="pd low"></i><span>Run three times a week</span></li></ul></div></div></div></div></section><section class="ppanel" id="pp-pf-3" style="--h:95"><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><div><h2>Home</h2><span class="pmeta">area · 1 inside · 1 open</span></div></header><h4 class="ph">Inside</h4><div class="fgrid"><label class="fcard" for="pf-4"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><b>Moving house</b><span class="sum">Out of the old flat and into the new one with nothing broken and nothing forgotten. Done when the old keys are handed back.</span><span class="pmeta">project · 1 open · 2 decisions</span></label></div><div class="pbody"><p class="lead">Where I live: moves, household, repairs.</p><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>Moving in spring. Collecting quotes from movers.</p></div></div></div></section><section class="ppanel" id="pp-pf-4" style="--h:95"><p class="crumb"><label for="pf-3">Home</label> / Moving house</p><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><div><h2>Moving house</h2><span class="pmeta">project · 1 open · 2 decisions</span></div></header><div class="pbody"><p class="lead">Out of the old flat and into the new one with nothing broken and nothing forgotten. Done when the old keys are handed back.</p><div class="stats2"><span class="stat"><b>28 Nov</b>last activity</span><span class="stat"><b>1</b>open tasks</span><span class="stat"><b>2</b>decisions</span><span class="stat"><b>1</b>artifacts</span></div><div class="pcols"><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>Moving in spring. The new kitchen is measured; movers' quotes are coming in.</p></div><div class="pblk"><h4>Latest decisions <span>2 in all</span></h4><ol class="tl"><li><time>28 Nov</time><span>Kitchen measured: the old cupboards fit along the long wall</span></li><li><time>15 Nov</time><span>Hiring movers instead of renting a van. Four floors without a lift</span></li></ol></div></div><div class="pcol"><div class="pblk"><h4>Next</h4><ul class="ptasks"><li><i class="pd high"></i><span>Get three quotes for the movers</span><em>3 Dec</em></li></ul></div><div class="pblk"><h4>Artifacts and links</h4><ul class="plinks"><li data-aurl="https://claude.ai/artifact/example-moving-checklist"><a href="https://claude.ai/artifact/example-moving-checklist" target="_blank" rel="noopener">Moving checklist</a><em>artifact</em></li></ul></div></div></div></div></section><section class="ppanel" id="pp-pf-5" style="--h:158"><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><div><h2>Learning</h2><span class="pmeta">area · 2 inside · 1 open</span></div></header><h4 class="ph">Inside</h4><div class="fgrid"><label class="fcard" for="pf-6"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5l6-3 6 3-6 3zM2 8.5l6 3 6-3M2 11.5l6 3 6-3"/></svg><b>Books</b><span class="sum">No summary yet.</span><span class="pmeta">collection · empty</span></label><label class="fcard" for="pf-7"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><b>Spanish</b><span class="sum">Enough Spanish to get through the summer trip without switching to English. Done at the end of the course, chapter 12.</span><span class="pmeta">project · 1 open · 2 decisions</span></label></div><div class="pbody"><p class="lead">Courses, skills and general reading.</p><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>Spanish course, chapter 4. A growing list of books.</p></div></div></div></section><section class="ppanel" id="pp-pf-6" style="--h:158"><p class="crumb"><label for="pf-5">Learning</label> / Books</p><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5l6-3 6 3-6 3zM2 8.5l6 3 6-3M2 11.5l6 3 6-3"/></svg><div><h2>Books</h2><span class="pmeta">collection · empty</span></div></header><div class="pbody"><p class="none">Nothing written here yet.</p></div></section><section class="ppanel" id="pp-pf-7" style="--h:158"><p class="crumb"><label for="pf-5">Learning</label> / Spanish</p><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><div><h2>Spanish</h2><span class="pmeta">project · 1 open · 2 decisions</span></div></header><div class="pbody"><p class="lead">Enough Spanish to get through the summer trip without switching to English. Done at the end of the course, chapter 12.</p><div class="stats2"><span class="stat"><b>24 Nov</b>last activity</span><span class="stat"><b>1</b>open tasks</span><span class="stat"><b>2</b>decisions</span><span class="stat"><b>1</b>artifacts</span></div><div class="pcols"><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>An online course, one chapter a week, and a conversation group on Thursdays.</p></div><div class="pblk"><h4>Latest decisions <span>2 in all</span></h4><ol class="tl"><li><time>24 Nov</time><span>Joined the Thursday conversation group. Speaking is what the course lacks</span></li><li><time>3 Nov</time><span>One chapter a week, no more. Two a week did not stick</span></li></ol></div></div><div class="pcol"><div class="pblk"><h4>Next</h4><ul class="ptasks"><li><i class="pd medium"></i><span>Finish chapter 4 of the Spanish course</span><em>5 Dec</em></li></ul></div><div class="pblk"><h4>Artifacts and links</h4><ul class="plinks"><li data-aurl="https://claude.ai/artifact/example-verb-chart"><a href="https://claude.ai/artifact/example-verb-chart" target="_blank" rel="noopener">Spanish verb chart</a><em>artifact</em></li></ul></div></div></div></div></section><section class="ppanel" id="pp-pf-8" style="--h:354"><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg><div><h2>Travel</h2><span class="pmeta">area · 1 inside · 3 open</span></div></header><h4 class="ph">Inside</h4><div class="fgrid"><label class="fcard" for="pf-9"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><b>Summer trip</b><span class="sum">A slow trip instead of a flight there and back. Done when every night has a bed and every border a paper.</span><span class="pmeta">project · 3 open · 3 decisions</span></label></div><div class="pbody"><p class="lead">One project per trip: dates, bookings, visas, logistics.</p><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>One trip in planning: two weeks by train this summer.</p></div></div></div></section><section class="ppanel" id="pp-pf-9" style="--h:354"><p class="crumb"><label for="pf-8">Travel</label> / Summer trip</p><header class="phead"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg><div><h2>Summer trip</h2><span class="pmeta">project · 3 open · 3 decisions</span></div></header><div class="pbody"><p class="lead">A slow trip instead of a flight there and back. Done when every night has a bed and every border a paper.</p><div class="stats2"><span class="stat"><b>27 Nov</b>last activity</span><span class="stat"><b>3</b>open tasks</span><span class="stat"><b>3</b>decisions</span><span class="stat"><b>2</b>artifacts</span></div><div class="pcols"><div class="pcol"><div class="pblk"><h4>Where it stands</h4><p>Two weeks by night train in August. Flights home are booked; the visa and the sleeper are next.</p></div><div class="pblk"><h4>Latest decisions <span>3 in all</span></h4><ol class="tl"><li><time>27 Nov</time><span>Flights home booked direct with the airline, flexible fare. Worth the extra for a trip this long</span></li><li><time>20 Nov</time><span>August, not July. Cheaper, and the heat is past its worst</span></li><li><time>8 Nov</time><span>Going by train one way, flying home. The night train is half the trip</span></li></ol></div></div><div class="pcol"><div class="pblk"><h4>Next</h4><ul class="ptasks"><li><i class="pd high"></i><span>Apply for the tourist visa</span><em>13 Dec</em></li><li><i class="pd medium"></i><span>Book the night train</span><em>2 Dec</em></li><li><i class="pd low"></i><span>Buy travel insurance</span></li></ul></div><div class="pblk"><h4>Artifacts and links</h4><ul class="plinks"><li data-aurl="https://claude.ai/artifact/example-packing-list"><a href="https://claude.ai/artifact/example-packing-list" target="_blank" rel="noopener">Packing list for the summer trip</a><em>artifact</em></li><li data-aurl="https://claude.ai/artifact/example-train-route"><a href="https://claude.ai/artifact/example-train-route" target="_blank" rel="noopener">Train route, day by day</a><em>artifact</em></li></ul></div></div></div></div></section></div></div>
+      </div>
+    </section>
+    <section class="view v-library">
+      <div class="wrap">
+        <h1>Artifact library</h1>
+        <input class="sr" type="radio" name="ls" id="ls-all" checked><input class="sr" type="radio" name="ls" id="ls-star"><input class="sr" type="radio" name="ls" id="ls-draft"><input class="sr" type="radio" name="ls" id="ls-arch"><div class="libbar"><input id="lib-q" type="search" placeholder="Search artifacts" aria-label="Search artifacts" hidden><div class="chipsbar"><label for="ls-all">All <span id="lc-all">4</span></label><label for="ls-star">Starred <span id="lc-star">2</span></label><label for="ls-draft">Drafts <span id="lc-draft">1</span></label><label for="ls-arch">Archive <span id="lc-arch">1</span></label></div><details class="menu" id="lib-p" hidden><summary><span class="lbl">Project</span><span class="cur">All projects</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary><div class="pop"><button type="button" class="opt" data-v=""><span>All projects</span><em>5</em></button><button type="button" class="opt" data-v="finances"><i style="--h:329"></i><span>Finances</span><em>1</em></button><button type="button" class="opt" data-v="home"><i style="--h:95"></i><span>Home</span><em>1</em></button><button type="button" class="opt sub" data-v="home/moving-house"><span>Moving house</span><em>1</em></button><button type="button" class="opt" data-v="learning"><i style="--h:158"></i><span>Learning</span><em>1</em></button><button type="button" class="opt sub" data-v="learning/spanish"><span>Spanish</span><em>1</em></button><button type="button" class="opt" data-v="travel"><i style="--h:354"></i><span>Travel</span><em>2</em></button><button type="button" class="opt sub" data-v="travel/summer-trip"><span>Summer trip</span><em>2</em></button></div></details><span class="libsync"><span id="lib-pending" class="pending" hidden></span></span></div><div class="lib"><section class="libgroup"><h2>Finances</h2><div class="arts"><article class="art s-archived" data-url="https://claude.ai/artifact/example-budget" data-status="archived" data-pinned="0" data-where="finances" data-title="Budget overview, last year" data-text="budget overview, last year where the money went, by month and by kind. yearly finances"><div class="arthead"><a href="https://claude.ai/artifact/example-budget" target="_blank" rel="noopener">Budget overview, last year</a></div><p>Where the money went, by month and by kind.</p><div class="artmeta"><span class="pill astat">archived</span><span class="chip" style="--h:329">Finances</span><span class="atag" title="Tag">#yearly</span><span class="adate">2026-10-20</span></div></article></div></section><section class="libgroup"><h2>Home</h2><div class="arts"><article class="art s-live" data-url="https://claude.ai/artifact/example-moving-checklist" data-status="live" data-pinned="0" data-where="home/moving-house" data-title="Moving checklist" data-text="moving checklist twelve weeks to moving day, week by week. checklist home/moving-house"><div class="arthead"><a href="https://claude.ai/artifact/example-moving-checklist" target="_blank" rel="noopener">Moving checklist</a></div><p>Twelve weeks to moving day, week by week.</p><div class="artmeta"><span class="pill astat">live</span><span class="chip" style="--h:95">Moving house</span><span class="atag" title="Tag">#checklist</span><span class="adate">2026-11-23</span></div></article></div></section><section class="libgroup"><h2>Learning</h2><div class="arts"><article class="art s-live pinned" data-url="https://claude.ai/artifact/example-verb-chart" data-status="live" data-pinned="1" data-where="learning/spanish" data-title="Spanish verb chart" data-text="spanish verb chart the irregular verbs of chapters 1 to 4 on one page. reference learning/spanish"><div class="arthead"><a href="https://claude.ai/artifact/example-verb-chart" target="_blank" rel="noopener">Spanish verb chart</a></div><p>The irregular verbs of chapters 1 to 4 on one page.</p><div class="artmeta"><span class="pill astat">live</span><span class="chip" style="--h:158">Spanish</span><span class="atag" title="Tag">#reference</span><span class="adate">2026-11-17</span></div></article></div></section><section class="libgroup"><h2>Travel</h2><div class="arts"><article class="art s-live pinned" data-url="https://claude.ai/artifact/example-packing-list" data-status="live" data-pinned="1" data-where="travel/summer-trip" data-title="Packing list for the summer trip" data-text="packing list for the summer trip what goes in the one bag, by day and by weather. checklist travel/summer-trip"><div class="arthead"><a href="https://claude.ai/artifact/example-packing-list" target="_blank" rel="noopener">Packing list for the summer trip</a></div><p>What goes in the one bag, by day and by weather.</p><div class="artmeta"><span class="pill astat">live</span><span class="chip" style="--h:354">Summer trip</span><span class="atag" title="Tag">#checklist</span><span class="adate">2026-11-26</span></div></article><article class="art s-draft" data-url="https://claude.ai/artifact/example-train-route" data-status="draft" data-pinned="0" data-where="travel/summer-trip" data-title="Train route, day by day" data-text="train route, day by day every leg with its departure, its seat and where to sleep. map travel/summer-trip"><div class="arthead"><a href="https://claude.ai/artifact/example-train-route" target="_blank" rel="noopener">Train route, day by day</a></div><p>Every leg with its departure, its seat and where to sleep.</p><div class="artmeta"><span class="pill astat">draft</span><span class="chip" style="--h:354">Summer trip</span><span class="atag" title="Tag">#map</span><span class="adate">2026-11-21</span></div></article></div></section></div><p class="libnone" hidden>Nothing here.</p>
+      </div>
+    </section>
+    <section class="view v-tasks"><iframe src="_claude/task-management-board.html" title="Task board" loading="lazy"></iframe></section>
+    <section class="view v-agents"><iframe src="_claude/agent-center.html" title="Agent center" loading="lazy"></iframe></section>
+    <section class="view v-skills">
+      <div class="wrap">
+        <h1>Skills</h1>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Say this in a chat</th><th>What it does</th></tr></thead>
+            <tbody><tr><td><code>/setup</code></td><td>Turns a fresh copy of the kit into your brain. Once.</td></tr><tr><td><code>/review</code></td><td>Works through the questions the nightly job left.</td></tr><tr><td><code>/new-area</code></td><td>Creates an area.</td></tr><tr><td><code>/new-project</code></td><td>Creates a project or collection inside an area.</td></tr><tr><td><code>/new-agent</code></td><td>Creates an agent from the template.</td></tr><tr><td><code>/todo</code></td><td>Adds, changes and shows tasks.</td></tr><tr><td><code>/sync-second-brain</code></td><td>Writes what you changed on the Center's pages into the files: tasks and artifacts together. The Center's Sync now button calls it. Also publishes the Center: &quot;show my Center&quot;.</td></tr><tr><td><code>none</code></td><td>How every chat leaves its session note.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="view v-how"><iframe src="second-brain-kit-design.html" title="How it works" loading="lazy"></iframe></section>
+  </div>
+</div>
+<script>
+// Remembers whether the side panel is collapsed. The panel works without this.
+(function () {
+  var box = document.getElementById("side-tog");
+  try { box.checked = localStorage.getItem("center-side") === "1"; } catch (e) {}
+  var lq = document.getElementById("lib-q");
+  if (lq) {
+    lq.hidden = false;
+    lq.addEventListener("input", function () {
+      var q = lq.value.trim().toLowerCase();
+      document.querySelectorAll(".art").forEach(function (a) { a.classList.toggle("q-miss", !!q && a.dataset.text.indexOf(q) < 0); });
+    });
+  }
+  // Artifact library: star and archive. Saved to the artifact's database when published, otherwise to this browser.
+  var BRAIN = (document.getElementById("sync-all") || {dataset: {}}).dataset.brain || "", LKEY = "library-changes:" + BRAIN, lch = {}, ldb = null, $ = function (id) { return document.getElementById(id); };
+  var libCards = [].slice.call(document.querySelectorAll(".lib .art")).filter(function (el) { return el.querySelector(".abtn.star"); });   // example cards have no buttons
+  function key(u) { return u.split("?")[0]; }
+  function docId(u) { return key(u).replace(/[^A-Za-z0-9_-]/g, "_").slice(-80); }
+  function base(el) { return {pinned: el.dataset.pinned === "1", status: el.dataset.status}; }
+  function now(el) { return lch[key(el.dataset.url)] || base(el); }
+  function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
+  function paint() {
+    var n = {all: 0, star: 0, draft: 0, arch: 0}, waiting = 0;
+    document.querySelectorAll(".art[data-url]").forEach(function (el) {
+      var s = now(el), b = base(el), inLib = !!el.closest(".lib");
+      el.classList.toggle("pinned", s.pinned);
+      ["live", "draft"].forEach(function (k) { el.classList.toggle("s-" + k, s.status === k); });
+      el.classList.toggle("s-archived", s.status === "archived" || s.status === "delete");
+      el.classList.toggle("s-delete", s.status === "delete");
+      var changed = s.pinned !== b.pinned || s.status !== b.status;
+      el.classList.toggle("unsynced", changed);
+      var pill = el.querySelector(".astat"); if (pill) pill.textContent = s.status === "delete" ? "to delete" : s.status;
+      var del = el.querySelector(".abtn.del");
+      if (del) { del.title = s.status === "delete" ? "Keep it after all" : "Delete for good"; del.setAttribute("aria-label", del.title); }
+      var star = el.querySelector(".abtn.star"), arch = el.querySelector(".abtn.arch");
+      if (star) { star.title = s.pinned ? "Remove star" : "Star"; star.setAttribute("aria-label", star.title); star.setAttribute("aria-pressed", s.pinned); }
+      if (arch) { arch.title = s.status === "archived" || s.status === "delete" ? "Restore" : "Archive"; arch.setAttribute("aria-label", arch.title); }
+      if (!inLib) return;
+      if (changed) waiting++;
+      if (s.status === "archived" || s.status === "delete") n.arch++; else { n.all++; if (s.pinned) n.star++; }
+      if (s.status === "draft") n.draft++;
+    });
+    Object.keys(n).forEach(function (k) { var c = $("lc-" + k); if (c) c.textContent = n[k]; });
+    // a project's own list drops an artifact as soon as it is archived or marked for deletion here
+    document.querySelectorAll("li[data-aurl]").forEach(function (li) { var c = lch[li.dataset.aurl]; li.hidden = !!c && (c.status === "archived" || c.status === "delete"); });
+    var p = $("lib-pending"), c = $("lib-copy");
+    if (p) { p.hidden = false; p.classList.toggle("ok", !waiting); p.textContent = waiting ? waiting + " not synced" : "All synced"; }
+    if (c) c.hidden = !waiting;
+  }
+  function setState(el, s) {
+    var k = key(el.dataset.url), b = base(el);
+    if (s.pinned === b.pinned && s.status === b.status) delete lch[k];
+    else lch[k] = {url: k, pinned: s.pinned, status: s.status, title: el.dataset.title, where: el.dataset.where};
+    paint();
+    if (ldb) {
+      var d = ldb.doc("library/" + docId(k));
+      (lch[k] ? d.set(lch[k]) : d.delete()).catch(function () { toast("Could not save the change. Try again in a moment."); });
+    } else { try { localStorage.setItem(LKEY, JSON.stringify(lch)); } catch (e) {} }
+  }
+  libCards.forEach(function (el) {
+    el.querySelectorAll(".abtn").forEach(function (b) { b.hidden = false; });
+    el.querySelector(".abtn.star").addEventListener("click", function () { var s = now(el); setState(el, {pinned: !s.pinned, status: s.status}); });
+    el.querySelector(".abtn.arch").addEventListener("click", function () {
+      var s = now(el), back = s.status === "archived" || s.status === "delete";
+      setState(el, {pinned: s.pinned, status: back ? (el.dataset.status === "draft" ? "draft" : "live") : "archived"});
+      toast(back ? "Restored." : "Moved to the archive.");
+    });
+    el.querySelector(".abtn.del").addEventListener("click", function () {
+      var s = now(el), undo = s.status === "delete";
+      setState(el, {pinned: s.pinned, status: undo ? "archived" : "delete"});
+      toast(undo ? "Kept in the archive." : "Marked for deletion. Sync in a chat and confirm there: only then is the page deleted.");
+    });
+  });
+  function chatLink(text, repo) {
+    var u = "https://claude.ai/code?prompt=" + encodeURIComponent(text) + (repo ? "&repositories=" + encodeURIComponent(repo) : "");
+    // Without a repository the chat would open somewhere that has neither the files nor the skill: copy only.
+    return repo && u.length < 6000 ? u : "https://claude.ai/code";
+  }
+  if ($("lib-copy")) $("lib-copy").addEventListener("click", function () {
+    var text = "Apply these artifact library changes: " + JSON.stringify(Object.keys(lch).map(function (k) { return lch[k]; }));
+    var link = chatLink(text, this.dataset.repo); this.href = link;
+    var filled = link.indexOf("prompt=") > 0;
+    navigator.clipboard.writeText(text).then(function () { toast(filled ? "Claude opens with your changes written in. Press Enter there. They are also copied." : "Changes copied. Paste them into a chat on your second brain and press Enter."); },
+      function () { if (!filled) toast("Could not copy. Tell Claude which artifacts you changed instead."); });
+  });
+  function loadLocal() {
+    try { lch = JSON.parse(localStorage.getItem(LKEY) || "{}") || {}; } catch (e) { lch = {}; }
+    libCards.forEach(function (el) { var k = key(el.dataset.url), c = lch[k], b = base(el); if (c && c.pinned === b.pinned && c.status === b.status) delete lch[k]; });
+    try { localStorage.setItem(LKEY, JSON.stringify(lch)); } catch (e) {}
+    paint();
+  }
+  if (libCards.length) {
+    if (window.claude && typeof window.claude.use === "function") {
+      window.claude.use("db").then(function (found) {
+        if (!found) { loadLocal(); return; }
+        ldb = found;
+        ldb.collection("library").onSnapshot(function (snap) {
+          lch = {};
+          snap.docs.forEach(function (d) { var c = d.data(); if (c && c.url) lch[key(c.url)] = c; });
+          paint();
+        }, function () { toast("The library lost its connection. Reload to see the latest."); });
+      }).catch(loadLocal);
+    } else loadLocal();
+  }
+  var lp = document.getElementById("lib-p");
+  if (lp) {
+    lp.hidden = false;
+    var pick = function (v) {
+      var hit = null;
+      lp.querySelectorAll(".opt").forEach(function (o) { var on = o.dataset.v === v; o.classList.toggle("cur", on); if (on) hit = o; });
+      if (!hit) { v = ""; hit = lp.querySelector(".opt"); hit.classList.add("cur"); }
+      lp.querySelector(".cur").textContent = hit.querySelector("span").textContent;
+      lp.classList.toggle("on", !!v);
+      document.querySelectorAll(".lib .art").forEach(function (a) {
+        var w = a.dataset.where || "";
+        a.classList.toggle("p-miss", !!v && (v === "-" ? !!w : !(w === v || w.indexOf(v + "/") === 0)));
+      });
+      try { localStorage.setItem("library-project", v); } catch (e) {}
+    };
+    lp.addEventListener("click", function (e) { var o = e.target.closest(".opt"); if (o) { pick(o.dataset.v); lp.open = false; } });
+    document.addEventListener("click", function (e) { if (lp.open && !lp.contains(e.target)) lp.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") lp.open = false; });
+    var saved = ""; try { saved = localStorage.getItem("library-project") || ""; } catch (e) {}
+    pick(saved);
+  }
+  // A poem behind the heart.
+  var EGG_LINK = "https://storyaboutus.world", eggLast = -1;
+  // Short poems, a few lines each: {title: "...", text: "line one\nline two"}. One is picked at random per click.
+  var EGG_POEMS = [{"title": "Truth", "text": "Truth is the only knowledge.\nIt can not be known.\nBy no-one.\nBy no."}, {"title": "About nature.", "text": "Nature is god.\nAnd his mirror.\nPolarity.\nExpansion and contraction.\nCause and effect.\nWithin all connected.\nWoven into one.\nLove."}, {"title": "Where Expression Flows", "text": "There, where I stop thinking,\nwhere I give space\nin silence, movement emerges.\nAn expression\nfollowing a natural flow,\nlike water drifting down a river."}, {"title": "To one Tree I talked.", "text": "From tree to tree.\nFrom seed to seed.\nThe secret kept.\nTo one tree I talked.\nAll trees are talking now."}, {"title": "Words crumbling", "text": "Words won’t last.\nAll words crumble.\nSo do I.\nExplore for yourself\nwhat a word really is."}, {"title": "Nothing to Express.", "text": "To whom?\nTo whom to express?\nIt’s already expressed,\nisn’t it?\nIn the very moment it arises."}, {"title": "The Bright Light.", "text": "Bright light.\nThe light that eats the words,\nthat swallows the sounds.\nThey fade."}, {"title": "Gods breath.", "text": "And in between,\nthe ever-pulsating vibration,\nthe flow,\nthe pulse,\nSpanda."}, {"title": "A star above the Crown.", "text": "Laughter. Laughter.\nThe mind wants to know.\nLet it.\nLet it try.\nIt’s fine."}, {"title": "Dancing.", "text": "Why don’t they let go?\nAnd just dance.\nWhatever wants to be danced.\nJust dance."}, {"title": "Karma Yoga", "text": "If you are doing it.\nYou are not doing it.\nIf you are not doing it.\nYou are doing it.\nHumbleness will tell."}, {"title": "Light remains untouched.", "text": "Doubt arises.\nNowhere to hold.\nLight remains untouched.\nTrust."}, {"title": "The vibrating seed", "text": "The vastness of the universe.\nThat I am.\nInside, a little seed.\nVibrating.\nThat I am."}, {"title": "Life as unspectacular spectacular", "text": "The spectacular becomes unspectacular.\nFrom there.\nThe unspectacular becomes spectacular.\nLife."}, {"title": "Creativity", "text": "The thought itself.\nCreativity.\nThe content of the thought.\nExpression of creativity."}, {"title": "Poem on Letting Go", "text": "I stopped.\nAnd the river became me.\nAnd the fire lit my bones.\nAnd I disappeared\ninto everything I was never separate from."}, {"title": "Hearts expression", "text": "For when the heart yearns.\nThe wisdom shines.\nNot your knowledge."}, {"title": "Empty Vividness", "text": "A walk.\nTrees along the river.\nA sea of merging forms in all green tones you can imagine.\nCrystal. Clear. Bright. Real.\nEmpty.\nVividness."}, {"title": "The story of awakening", "text": "It's a story that cannot be written.\nLiterally it cannot.\nOnly experienced."}, {"title": "", "text": "I am fully awakened.\nWho says this either needs to die or is already dead."}, {"title": "Imprisoned as Light", "text": "Imprisoned.\nNo escape.\nThe world a prison.\nNo will. No choices.\nOne command. One order.\nSurrender.\nNo escape.\nImprisoned.\nAs light."}, {"title": "Boundaries Dissolving", "text": "When the heart becomes the seer.\nWhen the heart becomes the hearer.\nThe heart becomes the bird.\nBoundaries dissolving.\nWhere once I was, there no-one is."}, {"title": "The Game & The Player", "text": "Foolishly, you believed there was a game to play.\nBut it has already been played.\nand yet, it never ends.\nFor you are the player,\nand the game."}, {"title": "God's Grace", "text": "For you were never his child.\nYou were always him."}, {"title": "Staying open", "text": "You Stay.\nYou breathe.\nYou Hold.\nYou Expand."}, {"title": "", "text": "Ignorance is knowledge and knowledge is ignorance.\nTrue knowledge."}];
+  var egg = $("egg");
+  if (egg) egg.addEventListener("click", function () {
+    var hrt = egg.querySelector(".heart"); hrt.classList.remove("beat"); void hrt.offsetWidth; hrt.classList.add("beat");
+    for (var i = 0; i < 26; i++) {
+      var s = document.createElement("span"); s.className = "eggheart"; s.textContent = "\u2665";
+      s.style.left = (Math.random() * 100) + "vw"; s.style.fontSize = (14 + Math.random() * 26) + "px";
+      s.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); s.style.setProperty("--rot", (Math.random() * 120 - 60) + "deg");
+      s.style.animationDuration = (2.2 + Math.random() * 2.4) + "s"; s.style.animationDelay = (Math.random() * .8) + "s";
+      document.body.appendChild(s); (function (el) { setTimeout(function () { el.remove(); }, 6000); })(s);
+    }
+    var old = document.querySelector(".eggcard"); if (old) old.remove();
+    var card = document.createElement("div"); card.className = "eggcard";
+    var pool = EGG_POEMS; if (!pool.length) return;
+    var k = Math.floor(Math.random() * pool.length); if (pool.length > 1 && k === eggLast) k = (k + 1) % pool.length; eggLast = k;
+    var poem = pool[k], txt = document.createElement("div"), sp = document.createElement("span"), link = document.createElement("a");
+    txt.className = "eggtxt"; sp.className = "eggpoem";
+    // the words arrive one by one
+    String(poem.text).split("\n").forEach(function (line, li) {
+      if (li) sp.appendChild(document.createElement("br"));
+      line.split(" ").forEach(function (w) { var e = document.createElement("i"); e.textContent = w + " "; sp.appendChild(e); });
+    });
+    [].forEach.call(sp.querySelectorAll("i"), function (e, n) { e.style.animationDelay = (0.45 + n * 0.09) + "s"; });
+    var words = sp.querySelectorAll("i").length;
+    link.href = EGG_LINK; link.target = "_blank"; link.rel = "noopener"; link.textContent = EGG_LINK.replace("https://", "") + " \u2197";
+    var x = document.createElement("button"); x.type = "button"; x.className = "eggx"; x.setAttribute("aria-label", "Close"); x.textContent = "\u00d7";
+    txt.appendChild(sp); txt.appendChild(link); card.appendChild(txt); card.appendChild(x); document.body.appendChild(card);
+    requestAnimationFrame(function () { card.classList.add("in"); });
+    var stay = Math.max(5200, 2600 + words * 330), gone = function () { card.classList.remove("in"); setTimeout(function () { card.remove(); }, 600); };
+    var timer = setTimeout(gone, stay);
+    x.addEventListener("click", function () { clearTimeout(timer); gone(); });
+    card.addEventListener("mouseenter", function () { clearTimeout(timer); });
+    card.addEventListener("mouseleave", function () { timer = setTimeout(gone, 1500); });
+  });
+  // One Sync now for the whole Center: task changes from the board plus stars, archive moves and deletions from the library.
+  var tch = {}, tnew = {}, all = $("sync-all");
+  function readTasksLocal() {
+    try { tch = JSON.parse(localStorage.getItem("taskboard-changes:" + BRAIN) || "{}") || {}; } catch (e) { tch = {}; }
+    try { tnew = JSON.parse(localStorage.getItem("taskboard-new:" + BRAIN) || "{}") || {}; } catch (e) { tnew = {}; }
+  }
+  function vals(o) { return Object.keys(o).map(function (k) { return o[k]; }); }
+  function paintAll() {
+    if (!all) return;
+    var rows = [];
+    vals(tnew).forEach(function (n) { rows.push([n.text, "new task"]); });
+    vals(tch).forEach(function (c) { rows.push([c.text || "A task", c.delete ? "delete" : c.status]); });
+    vals(lch).forEach(function (c) { rows.push([c.title || "An artifact", c.status === "delete" ? "to delete" : (c.pinned ? "starred, " : "") + c.status]); });
+    var n = rows.length, badge = $("sync-n"), list = $("sync-list");
+    all.hidden = false; all.classList.toggle("on", !!n);
+    badge.hidden = !n; badge.textContent = n;
+    $("sync-h").textContent = n ? n + " not synced" : "Everything is synced";
+    $("sync-note").textContent = n ? "Sync now opens a Claude chat with these changes written in. Press Enter there and they are written into your files."
+      : "Changes you make on the task board or in the artifact library show up here until they are written into your files.";
+    list.textContent = "";
+    rows.forEach(function (r) {
+      var li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("em");
+      a.textContent = r[0]; b.textContent = r[1]; li.appendChild(a); li.appendChild(b); list.appendChild(li);
+    });
+    $("sync-go").hidden = !n;
+  }
+  document.addEventListener("click", function (e) { if (all && all.open && !all.contains(e.target)) all.open = false; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && all) all.open = false; });
+  $("sync-go").addEventListener("click", function () {
+    var payload = {tasks: vals(tch).map(function (c) { return c.delete ? {id: c.id, "delete": true, text: c.text} : {id: c.id, status: c.status, text: c.text}; })
+      .concat(vals(tnew).map(function (n) { return {"new": true, text: n.text, where: n.where, status: n.status || "open", due: n.due, prio: n.prio, description: n.description}; })),
+      artifacts: vals(lch)};
+    if (all.dataset.repo) payload = Object.assign({brain: all.dataset.repo}, payload);
+    var text = "/sync-second-brain " + JSON.stringify(payload);
+    var link = chatLink(text, all.dataset.repo), filled = link.indexOf("prompt=") > 0; this.href = link;
+    navigator.clipboard.writeText(text).then(function () { toast(filled ? "Claude opens with your changes written in. Press Enter there. They are also copied." : "Changes copied. Paste them into a chat on your second brain and press Enter."); },
+      function () { if (!filled) toast("Could not copy. Tell Claude what you changed instead."); });
+  });
+  var paintLib = paint;
+  paint = function () { paintLib(); paintAll(); };
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("db").then(function (found) {
+      if (!found) { readTasksLocal(); paintAll(); return; }
+      found.collection("changes").onSnapshot(function (snap) { tch = {}; snap.docs.forEach(function (d) { var c = d.data(); if (c && c.id) tch[c.id] = c; }); paintAll(); }, function () {});
+      found.collection("new").onSnapshot(function (snap) { tnew = {}; snap.docs.forEach(function (d) { var c = d.data(); if (c && c.id) tnew[c.id] = c; }); paintAll(); }, function () {});
+    }).catch(function () { readTasksLocal(); paintAll(); });
+  } else {
+    readTasksLocal(); paintAll();
+    window.addEventListener("storage", function () { readTasksLocal(); paintAll(); });
+    window.addEventListener("focus", function () { readTasksLocal(); paintAll(); });
+    document.querySelectorAll('input[name="nav"]').forEach(function (r) { r.addEventListener("change", function () { readTasksLocal(); paintAll(); }); });
+  }
+  box.addEventListener("change", function () { try { localStorage.setItem("center-side", box.checked ? "1" : "0"); } catch (e) {} });
+})();
+</script>

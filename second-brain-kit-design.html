@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Brain Kit</title>
+<style>
+:root{
+  --bg:#f7f5f0; --surface:#ffffff; --ink:#1f1d1a; --muted:#6b665e; --line:#e2ddd3;
+  --accent:#5b3e8c; --accent-soft:#efe9f7; --ok:#2f6b4f; --ok-soft:#e6f2ec; --warn:#8a5a12; --warn-soft:#f8eedb;
+  --node:#ffffff; --node-line:#cfc8bb;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161513; --surface:#201f1c; --ink:#ece8e1; --muted:#a39d93; --line:#34312c;
+    --accent:#b9a2e3; --accent-soft:#2c2538; --ok:#8fcfb0; --ok-soft:#1d2c25; --warn:#e3b56a; --warn-soft:#2e2618;
+    --node:#26241f; --node-line:#45413a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161513; --surface:#201f1c; --ink:#ece8e1; --muted:#a39d93; --line:#34312c;
+  --accent:#b9a2e3; --accent-soft:#2c2538; --ok:#8fcfb0; --ok-soft:#1d2c25; --warn:#e3b56a; --warn-soft:#2e2618;
+  --node:#26241f; --node-line:#45413a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:21px;margin:48px 0 12px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px}
+.lede{color:var(--muted);max-width:720px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:8px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td:first-child{font-weight:600;width:22%}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:640px;height:auto}
+svg text{fill:var(--ink);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+svg .sub{fill:var(--muted);font-size:11.5px}
+svg .box{fill:var(--node);stroke:var(--node-line);stroke-width:1.2}
+svg .hub{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+svg .job{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.4}
+svg .wait{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.4}
+svg .arrow.warn{stroke:var(--warn)}
+svg .t-warn{fill:var(--warn);font-weight:600}
+svg .t-ok{fill:var(--ok);font-weight:600}
+.routes td:first-child{width:26%}
+.gotcha{border-left:3px solid var(--warn)}
+svg .arrow{stroke:var(--muted);stroke-width:1.4;fill:none}
+svg .arrow.night{stroke:var(--ok)}
+svg #a path{fill:var(--muted)}
+svg .lbl{fill:var(--muted);font-size:11.5px}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin-bottom:8px}
+.decision{border-left:3px solid var(--accent)}
+.decision .rec{margin-top:8px;font-size:14px}
+.decision .rec b{color:var(--accent)}
+.decided{border-left-color:var(--ok)}
+.foot{margin-top:56px;font-size:13px;color:var(--muted)}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.step .n{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-weight:700;margin-bottom:10px}
+.step h3{font-size:17px;margin:0 0 4px}
+.step p{margin:0;color:var(--muted);font-size:14.5px}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.area{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.area h3{font-size:15px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.chip.none{background:transparent;color:var(--muted);font-weight:400;padding-left:0}
+.cap{color:var(--muted);font-size:14.5px;margin:12px 0 0}
+a{color:var(--accent);font-weight:600}
+.ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
+.ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;min-width:0;display:block}
+.ic.big{width:52px;height:52px;border-radius:16px;background:var(--accent);color:var(--surface)} .ic.big svg{width:28px;height:28px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:16px}
+.st{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.st h3{font-size:16px;margin:12px 0 4px} .st p{margin:0;color:var(--muted);font-size:14px}
+.st:not(:last-child)::after{content:"";position:absolute;right:-19px;top:34px;width:10px;height:10px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);opacity:.6}
+.st.night .ic{background:var(--ok-soft);color:var(--ok)} .st.day .ic{background:var(--warn-soft);color:var(--warn)}
+.loopback{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 16px;border:1px dashed var(--node-line);border-radius:14px;color:var(--muted);font-size:14.5px}
+.loopback svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.whole{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.25fr) 34px minmax(0,1fr);gap:10px;align-items:center;margin-top:16px}
+.farrow{display:flex;align-items:center;justify-content:center}
+.farrow svg,.uparrow svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.farrow svg{width:34px;height:24px}
+.uparrow{display:flex;justify-content:center;margin:6px 0 2px} .uparrow svg{width:24px;height:30px;stroke:var(--ok)}
+.col{display:flex;flex-direction:column;gap:10px}
+.colhead{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.part{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.part b,.store b,.brainhead b{display:block;font-size:14.5px} .part div span,.store div span,.brainhead div span{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.brainbox{background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 14%,transparent)}
+.brainhead{display:flex;gap:14px;align-items:center} .brainhead b{font-size:18px}
+.stores{display:flex;flex-direction:column;gap:8px}
+.store{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:12px;padding:10px 12px}
+.store .ic{width:34px;height:34px;border-radius:10px} .store .ic svg{width:18px;height:18px}
+.runs{display:flex;flex-direction:column;gap:10px;background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:18px;padding:14px 16px 16px}
+.runs .colhead{color:var(--ok)}
+.runs .part{border-color:transparent}
+.runrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.runs .ic{background:var(--ok-soft);color:var(--ok)}
+.col .colhead{text-align:center}
+@media (max-width:820px){.farrow svg{transform:rotate(90deg)}.flow{grid-template-columns:minmax(0,1fr);gap:22px}.st:not(:last-child)::after{right:auto;left:34px;top:auto;bottom:-16px;transform:rotate(135deg)}.whole{grid-template-columns:minmax(0,1fr)}.stores{grid-template-columns:minmax(0,1fr)}}
+.mockwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:16px}
+.mock{display:flex;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);min-height:300px;font-size:12.5px}
+.mside{flex:none;width:150px;background:var(--surface);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.mside b{font-size:13px;padding:0 6px 8px}
+.mnav{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;color:var(--muted)} .mnav.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.mnav i,.mbell i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--surface);font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.mfoot{margin-top:auto;padding:6px;font-size:11px;color:var(--muted)} .mfoot em{font-style:normal;color:#e25572}
+.mmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.mtop{height:38px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:flex-end;padding:0 12px}
+.mbell{position:relative;display:inline-flex;align-items:center;gap:6px} .mbell svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mbell u{text-decoration:none;position:absolute;top:-6px;right:-8px;min-width:15px;height:15px;border-radius:999px;background:#d64545;color:#fff;font-size:9.5px;font-weight:700;text-align:center;line-height:15px}
+.mbody{padding:14px;display:flex;flex-direction:column;gap:12px}
+.mtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px} .mtiles span{height:38px;border-radius:9px;background:var(--surface);border:1px solid var(--line)}
+.mheat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.mheat div{display:flex;gap:3px} .mheat i{flex:1;aspect-ratio:1;max-width:14px;border-radius:3px;background:var(--line)}
+.mheat .h2{background:color-mix(in srgb,var(--ok) 35%,var(--line))} .mheat .h3{background:color-mix(in srgb,var(--ok) 65%,var(--line))} .mheat .h4{background:var(--ok)}
+.mcards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px} .mcards span{height:46px;border-radius:9px;background:var(--surface);border:1px solid var(--line)}
+.legend{margin:0;padding:0;list-style:none;counter-reset:lg;display:flex;flex-direction:column;gap:9px}
+.legend li{counter-increment:lg;position:relative;padding-left:32px;font-size:14px;color:var(--muted);line-height:1.45}
+.legend li::before{content:counter(lg);position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;background:var(--accent);color:var(--surface);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.legend b{color:var(--ink);margin-right:4px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.lane2{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.chain{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.chain span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.chain i{width:2px;height:16px;background:var(--node-line);margin-left:22px;position:relative}
+.chain i::after{content:"";position:absolute;left:-4px;bottom:-1px;width:8px;height:8px;border-right:2px solid var(--node-line);border-bottom:2px solid var(--node-line);transform:rotate(45deg)}
+@media (max-width:820px){.mockwrap{grid-template-columns:minmax(0,1fr)}.mside{width:120px}}
+.subh{font-size:16px;margin:28px 0 0}
+.anat{margin-top:16px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.aline{display:flex;flex-wrap:wrap;gap:6px 14px}
+.aline span{display:flex;flex-direction:column;gap:5px}
+.aline code{background:none;padding:0 0 5px;border-radius:0;border-bottom:1.5px solid var(--node-line);font-size:16px;color:var(--ink);white-space:nowrap}
+.aline em{font-style:normal;font-size:12px;color:var(--muted)}
+.anat p{margin:0;font-size:13px;color:var(--muted)} .anat p code{background:none;padding:0;color:var(--ink)}
+.kan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--surface);border-radius:12px;padding:10px}
+.kan div{display:flex;flex-direction:column;gap:5px} .kan u{text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.kan i{height:20px;border-radius:6px;background:var(--bg);border:1px solid var(--line)} .kan i.hi{border-color:var(--accent);background:var(--accent-soft)}
+.brainhead code{font-size:12px}
+.hero{padding:26px 0 6px}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:5px 12px;border-radius:999px;margin-bottom:14px}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero .lede{font-size:18px;max-width:640px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{text-decoration:none;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+h2{font-size:24px;margin:64px 0 10px;padding-top:26px;border-top:1px solid var(--line);letter-spacing:-.01em;scroll-margin-top:12px;display:flex;align-items:center;gap:12px}
+h2::before{content:"";flex:none;width:10px;height:26px;border-radius:5px;background:var(--accent)}
+h2#tasks::before,h2#agents::before{background:var(--ok)} h2#sync::before,h2#artifacts::before{background:var(--warn)}
+.diagram{border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.sign{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.sign b{font-size:14.5px} .sign > span:last-child{font-size:13px;color:var(--muted);line-height:1.45}
+.tok{align-self:flex-start;height:30px;display:inline-flex;align-items:center;margin-bottom:4px}
+.tok.star{font-size:24px;color:var(--accent)}
+.tok.pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:7px;padding:0 9px;height:24px;margin-top:3px;margin-bottom:7px}
+.tok.arch{background:var(--ok-soft);color:var(--ok)} .tok.del{background:var(--warn-soft);color:var(--warn)} .tok.gone{background:#fbe4e4;color:#b23a3a}
+.tok.dash{width:54px;border:2px dashed var(--node-line);border-radius:9px}
+.cmds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.cmd{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cmd code{display:inline-block;font-size:14px;font-weight:600;padding:3px 8px;margin-bottom:6px}
+.cmd span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45} .cmd .ic{display:inline-flex}
+.foot{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);text-align:center}
+.bellmock{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:250px}
+.bm-top{height:40px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:flex-end;padding:0 16px}
+.bm-bell{position:relative;display:inline-flex} .bm-bell svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bm-bell u{text-decoration:none;position:absolute;top:-6px;right:-9px;min-width:16px;height:16px;border-radius:999px;background:#d64545;color:#fff;font-size:10px;font-weight:700;text-align:center;line-height:16px}
+.bm-pop{margin:10px 12px 14px auto;width:min(300px,calc(100% - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;box-shadow:0 10px 26px rgba(0,0,0,.10)}
+.bm-pop b{font-size:14px}
+.bm-row{display:flex;justify-content:space-between;gap:10px;font-size:13px} .bm-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm-row em{font-style:normal;font-size:11.5px;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.bm-btn{background:var(--accent);color:var(--surface);font-weight:600;font-size:13.5px;text-align:center;border-radius:9px;padding:8px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px;align-items:start}
+.acard{background:var(--surface);border:1px solid var(--line);border-top:4px solid hsl(var(--h) 55% 55%);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ahead{display:flex;gap:12px;align-items:center;padding-bottom:4px}
+.ahead .ic{background:hsl(var(--h) 60% 93%);color:hsl(var(--h) 50% 38%)}
+.ahead b,.sub b,.kind b{display:block;font-size:14.5px} .ahead div span,.sub div span,.kind div span{display:block;font-size:12.5px;color:var(--muted)}
+.ahead b,.sub b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+.sub{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:9px 10px;margin-left:14px}
+.sub .ic{width:30px;height:30px;border-radius:9px;background:var(--surface)} .sub .ic svg{width:16px;height:16px}
+.sub.none{font-size:12.5px;color:var(--muted);background:none;padding:2px 0;margin-left:0}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.kind{display:flex;gap:12px;align-items:center}
+.tcard{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+.trow{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap} .trow:last-child{border-bottom:0}
+.tlabel{flex:none;width:110px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.tmock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px}
+.tmock .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--node-line)}
+.ttag{font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 8px}
+.tdate{font-size:13px;color:var(--muted)} .tprio{font-size:13px;font-weight:600;color:#c0392b}
+.tline{font-size:14.5px;background:none;padding:0;color:var(--ink);white-space:normal}
+.tstat{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)} .tstat code{background:var(--bg);color:var(--ink)}
+.artmock{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 22px rgba(0,0,0,.06)}
+.am-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start} .am-head b{font-size:16px}
+.am-acts{display:flex;gap:10px;flex:none} .am-acts i{position:relative;font-style:normal}
+.am-acts .ic{width:32px;height:32px;border-radius:9px;background:var(--bg);color:var(--muted)} .am-acts .ic svg{width:17px;height:17px}
+.am-acts i::after{position:absolute;top:-9px;right:-9px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--surface);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.am-acts .n1::after{content:"1"} .am-acts .n2::after{content:"2"} .am-acts .n3::after{content:"3"}
+.artmock p{margin:0;font-size:14px;color:var(--muted)}
+.am-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:600}
+.am-meta span{border-radius:6px;padding:2px 8px} .am-live{background:var(--ok-soft);color:var(--ok);text-transform:uppercase;letter-spacing:.04em}
+.am-proj{background:var(--accent-soft);color:var(--accent)} .am-tag{background:var(--bg);color:var(--muted);font-weight:500}
+.life{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;font-weight:600}
+.life span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.life .l2{background:var(--ok-soft);border-color:transparent;color:var(--ok)} .life .l3{background:var(--warn-soft);border-color:transparent;color:var(--warn)} .life .l4{color:var(--muted)}
+.life i{width:22px;height:2px;background:var(--node-line);position:relative}
+.life i::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-top:2px solid var(--node-line);border-right:2px solid var(--node-line);transform:rotate(45deg)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><span class="eyebrow">Second Brain Kit</span><h1>A memory for Claude that is yours</h1><p class="lede">It lives in a private space on GitHub. You talk to it from anywhere, it files everything overnight, and one page shows you all of it.</p><nav class="toc" aria-label="On this page"><a href="#how">How it works</a><a href="#parts">The parts</a><a href="#center">The Center</a><a href="#sync">Syncing</a><a href="#areas">Areas</a><a href="#tasks">Tasks</a><a href="#agents">Agents</a><a href="#artifacts">Artifact library</a><a href="#skills">Skills</a></nav></header>
+
+<h2 id="how">How it works</h2>
+<p class="lede">One loop, every day. You only do the first step.</p>
+<div class="flow">
+  <div class="st"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><h3>You talk</h3><p>To Claude, on your phone or computer, in a chat on your second brain.</p></div>
+  <div class="st"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 016 20zM14 3.5v4h4M9 12h6M9 15.5h4"/></svg></span><h3>The chat leaves a note</h3><p>A short summary of what was decided and what changed lands in the inbox.</p></div>
+  <div class="st night"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/></svg></span><h3>The night files it</h3><p>At 02:00 UTC the nightly worker sorts notes, mail and calendar into your folders.</p></div>
+  <div class="st day"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></span><h3>You see it</h3><p>A morning summary, and the Center with everything up to date.</p></div>
+</div>
+<div class="loopback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.600M20 4v4.5h-4.5"/></svg>The next day Claude knows all of it, and you carry on where you left off.</div>
+
+<h2 id="parts">The parts</h2>
+<p class="lede">What goes in, what is kept, and what you get back.</p>
+<div class="whole">
+  <div class="col">
+    <div class="colhead">Goes in</div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><div><b>Your chats</b><span>What you tell Claude, from any device.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><div><b>Mail and calendar</b><span>Only if you allow it. Read, never written.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v3M3 9h3M5 5l2 2M10 10l9 3.5-3.8 1.7L13.5 19z"/></svg></span><div><b>Clicks in the Center</b><span>A task moved, a page starred.</span></div></div>
+  </div>
+  <div class="farrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M2 12h26M21 5l8 7-8 7"/></svg></div>
+  <div class="brainbox">
+    <div class="brainhead"><span class="ic big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 006 0V7a3 3 0 00-3-3zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-6 0"/></svg></span><div><b>Your second brain</b><span>Plain files in a private space on GitHub</span></div></div>
+    <div class="stores">
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><b>Areas and projects</b><span>One folder per part of life, with its projects inside</span></div></div>
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 013 3V20H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h10"/></svg></span><div><b>Memory and diary</b><span>Facts that hold, and what happened by day</span></div></div>
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg></span><div><b>Tasks</b><span>Kept in the project they belong to</span></div></div>
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v5M8 13.5h8M8 16.5h5"/></svg></span><div><b>Artifacts</b><span>The pages Claude published for you</span></div></div>
+    </div>
+  </div>
+  <div class="farrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M2 12h26M21 5l8 7-8 7"/></svg></div>
+  <div class="col">
+    <div class="colhead">Comes out</div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><div><b>Answers</b><span>Any chat knows what you decided and why.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></span><div><b>The morning summary</b><span>What changed, what is due, what needs you.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><div><b>The Center</b><span>One page to see and steer all of it.</span></div></div>
+  </div>
+</div>
+<div class="uparrow" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 28V4M5 11l7-8 7 8"/></svg></div>
+<div class="runs">
+  <div class="colhead">Keeps it running, without you</div>
+  <div class="runrow">
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/></svg></span><div><b>The nightly worker</b><span>Files the day and refreshes the pages.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9.5 13v1.5M14.5 13v1.5M2.5 12.5v3M21.5 12.5v3"/></svg></span><div><b>Your agents</b><span>Jobs Claude does on its own, on a schedule.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l9-11.5h-6z"/></svg></span><div><b>Skills</b><span>Commands such as /todo and /review.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><div><b>The check</b><span>Makes sure nothing is wired wrong.</span></div></div>
+  </div>
+</div>
+
+<h2 id="center">The Center</h2>
+<p class="lede">One page with everything in it. The side panel switches between its parts.</p>
+<div class="mockwrap"><div class="mock" aria-hidden="true"><div class="mside"><b>Second Brain</b><span class="mnav on"><i>1</i>Dashboard</span><span class="mnav"><i>2</i>Projects</span><span class="mnav"><i>3</i>Tasks</span><span class="mnav"><i>4</i>Agents</span><span class="mnav"><i>5</i>Artifact library</span><span class="mnav"><i>6</i>Skills</span><span class="mnav"><i>7</i>How it works</span><span class="mfoot">Nurture your <em>&#9829;</em></span></div><div class="mmain"><div class="mtop"><span class="mbell"><i>8</i><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 004 0"/></svg><u>3</u></span></div><div class="mbody"><div class="mtiles"><span></span><span></span><span></span><span></span></div><div class="mheat"><div><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i></div><div><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i></div><div><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i></div><div><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i><i class="h2"></i><i class="h0"></i><i class="h3"></i><i class="h1"></i><i class="h4"></i></div></div><div class="mcards"><span></span><span></span></div></div></div></div><ol class="legend"><li><b>Dashboard</b> Numbers, a 30-day heat map of what you worked on, and the agents' status.</li><li><b>Projects</b> Your areas as folders. Open one to see where it stands, its decisions, next tasks, artifacts and files.</li><li><b>Tasks</b> The board: every task from every folder, as cards or a list.</li><li><b>Agents</b> Each agent with its schedule, last runs and health.</li><li><b>Artifact library</b> The pages you published. Star, archive, delete.</li><li><b>Skills</b> The commands you can use, and what each does.</li><li><b>How it works</b> This page.</li><li><b>The bell</b> Counts what you changed on the pages and have not synced yet.</li></ol></div>
+
+<h2 id="sync">The bell and Sync now</h2>
+<p class="lede">The pages never write your files themselves. What you change on a page waits until it is synced.</p>
+<div class="mockwrap">
+  <div class="bellmock" aria-hidden="true">
+    <div class="bm-top"><span class="bm-bell"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 004 0"/></svg><u>3</u></span></div>
+    <div class="bm-pop">
+      <b>3 not synced</b>
+      <div class="bm-row"><span>Book the night train</span><em>done</em></div>
+      <div class="bm-row"><span>Packing list for the summer trip</span><em>starred</em></div>
+      <div class="bm-row"><span>Call the landlord</span><em>new task</em></div>
+      <span class="bm-btn">Sync now</span>
+    </div>
+  </div>
+  <ol class="legend">
+    <li><b>You change something on a page</b> A task's status, a new task, a star, an archive move. It is marked “Not synced”.</li>
+    <li><b>The bell counts it</b> At the top right of every page. Open it to see each change that is waiting.</li>
+    <li><b>Sync now</b> Opens a chat on your second brain with the changes written in. Press Enter and they are in your files.</li>
+    <li><b>Or wait for the night</b> The nightly worker does the same by itself, once your Center is published.</li>
+  </ol>
+</div>
+<div class="loopback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4.5h-4.5"/></svg>Deleting always asks you first, in the chat. Anything you tell Claude directly needs no sync: it is saved at once.</div>
+
+<h2 id="areas">Areas and projects</h2>
+<p class="lede">Areas are the parts of your life. Projects and collections sit inside them.</p>
+<div class="agrid"><div class="acard" style="--h:150"><div class="ahead"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><b>health/</b><span>area</span></div></div><div class="sub none">Tasks and files directly, no project needed</div></div><div class="acard" style="--h:205"><div class="ahead"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><b>travel/</b><span>area</span></div></div><div class="sub"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 016 20zM14 3.5v4h4M9 12h6M9 15.5h4"/></svg></span><div><b>summer-trip/</b><span>project</span></div></div></div><div class="acard" style="--h:265"><div class="ahead"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><b>learning/</b><span>area</span></div></div><div class="sub"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 016 20zM14 3.5v4h4M9 12h6M9 15.5h4"/></svg></span><div><b>spanish/</b><span>project</span></div></div><div class="sub"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4.5L21 8l-9 4.5zM3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5"/></svg></span><div><b>books/</b><span>collection</span></div></div></div><div class="acard" style="--h:20"><div class="ahead"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><b>my-podcast/</b><span>area</span></div></div><div class="sub"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 016 20zM14 3.5v4h4M9 12h6M9 15.5h4"/></svg></span><div><b>season-2/</b><span>project</span></div></div></div></div>
+<div class="kinds"><div class="kind"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><b>Area</b><span>A part of your life. It never finishes.</span></div></div><div class="kind"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 016 20zM14 3.5v4h4M9 12h6M9 15.5h4"/></svg></span><div><b>Project</b><span>Has a goal and an end. Moves to the archive when you say so.</span></div></div><div class="kind"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4.5L21 8l-9 4.5zM3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5"/></svg></span><div><b>Collection</b><span>Keeps growing: books, ideas, recipes.</span></div></div></div>
+<p class="cap">An example. Two levels, never deeper. Setup asks which areas you want and adds your own, like the podcast here.</p>
+
+<h3 class="subh">When something new starts</h3>
+<div class="flow">
+  <div class="st "><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><h3>You say it, or Claude asks</h3><p><code>/new-project</code>, or just “I’m planning a trip”. When a chat turns to something new that will last, Claude offers a folder for it.</p></div>
+  <div class="st "><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg></span><h3>Claude asks the minimum</h3><p>Its name, where it belongs, and what done looks like.</p></div>
+  <div class="st night"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><h3>The folder is made</h3><p>From the template, with its record: what it is, decisions, next steps.</p></div>
+  <div class="st day"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><h3>It shows up</h3><p>In the Center under Projects, in the index, and its tasks on the board.</p></div>
+</div>
+<div class="loopback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 3v5.5c0 4.3-2.900 7.600-7 9.5-4.1-1.900-7-5.200-7-9.5V6.5z"/></svg>A folder is always your call: a chat asks once, and the night asks in <code>/review</code> when your notes point at something new. Neither creates one by itself. A finished project moves to <code>_archive/</code> only when you say so.</div>
+
+<h2 id="tasks">Tasks and the board</h2>
+<p class="lede">The second brain is also your task list. A task is one line in the project it belongs to, and the board shows all of them together.</p>
+<div class="tcard">
+  <div class="trow"><span class="tlabel">On the board</span>
+    <div class="tmock"><i class="dot"></i><b>Book the flights</b><span class="ttag">Summer trip</span><span class="tdate">10 Dec</span><span class="tprio">High</span></div></div>
+  <div class="trow"><span class="tlabel">In the file</span>
+    <code class="tline">- [ ] Book the flights · due 2026-12-10 · prio high</code></div>
+  <div class="trow"><span class="tlabel">Status</span>
+    <div class="tstat"><span><code>[ ]</code> open</span><span><code>[/]</code> in progress</span><span><code>[x]</code> done</span></div></div>
+</div>
+<div class="whole">
+  <div class="col">
+    <div class="colhead">You change a task</div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><div><b>In a chat</b><span>“todo: book the flights by Friday”. Saved at once.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/></svg></span><div><b>On the board</b><span>Click a status, drag a card, add one. Waits for Sync now.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2 2 0 013 3L8 18.5zM14.5 6l3 3"/></svg></span><div><b>In the file</b><span>Edit the line yourself, in any editor.</span></div></div>
+  </div>
+  <div class="farrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M2 12h26M21 5l8 7-8 7"/></svg></div>
+  <div class="brainbox">
+    <div class="brainhead"><span class="ic big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg></span><div><b>The task lines</b><span>The only place a task is stored</span></div></div>
+    <div class="stores">
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><b>In a project</b><span>Under “State and next steps”</span></div></div>
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><b>In an area</b><span>Under “Open”, when no project fits</span></div></div>
+    </div>
+    <div class="kan" aria-hidden="true">
+      <div><u>Open</u><i></i><i></i><i class="hi"></i></div>
+      <div><u>In progress</u><i></i><i class="hi"></i></div>
+      <div><u>Done</u><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="farrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M2 12h26M21 5l8 7-8 7"/></svg></div>
+  <div class="col">
+    <div class="colhead">You see them</div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/></svg></span><div><b>The board</b><span>Cards or a list, by status, area or project.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.5M4 12h.5M4 17.5h.5"/></svg></span><div><b>The list</b><span>TODO.md: every open task, by date.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></span><div><b>The morning summary</b><span>What is due today and this week.</span></div></div>
+  </div>
+</div>
+<div class="uparrow" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 28V4M5 11l7-8 7 8"/></svg></div>
+<div class="runs">
+  <div class="colhead">Rebuilt for you</div>
+  <div class="runrow">
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><div><b>After every chat</b><span>The board and the list follow at once.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/></svg></span><div><b>Every night</b><span>Done tasks get their date, old ones move to the diary.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 016 20zM14 3.5v4h4M9 12h6M9 15.5h4"/></svg></span><div><b>From your notes and mail</b><span>A commitment with a date becomes a task.</span></div></div>
+  </div>
+</div>
+<p class="cap"><a href="_claude/task-management-board.html">Open the task board</a>. It shows example tasks until you have your own.</p>
+
+<h2 id="agents">Agents</h2>
+<p class="lede">An agent is a job Claude does on its own, like the nightly filing or a weekly review. Each agent is one file that says exactly what it may do.</p>
+<div class="whole">
+  <div class="col">
+    <div class="colhead">What starts it</div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><b>A schedule</b><span>Every night, every Monday, once a month.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><div><b>A chat</b><span>Claude hands it a piece of work while you talk.</span></div></div>
+  </div>
+  <div class="farrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M2 12h26M21 5l8 7-8 7"/></svg></div>
+  <div class="brainbox">
+    <div class="brainhead"><span class="ic big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9.5 13v1.5M14.5 13v1.5M2.5 12.5v3M21.5 12.5v3"/></svg></span><div><b>One file per agent</b><span>All in one folder, <code>_claude/agents/</code></span></div></div>
+    <div class="stores">
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><div><b>What it reads</b><span>Named files and apps, nothing else</span></div></div>
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg></span><div><b>What it may write</b><span>Exact files. Everything else is read only</span></div></div>
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h3M5 12h3M5 17.5h3M11 6.5h8M11 12h8M11 17.5h8"/></svg></span><div><b>Its steps and checks</b><span>What it does, and how it checks itself before finishing</span></div></div>
+      <div class="store"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7z"/><path d="M12 8v5M12 16v.3"/></svg></span><div><b>Its limits</b><span>It never sends, never deletes, never asks you at night</span></div></div>
+    </div>
+  </div>
+  <div class="farrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M2 12h26M21 5l8 7-8 7"/></svg></div>
+  <div class="col">
+    <div class="colhead">What it leaves</div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 016 20zM14 3.5v4h4M9 12h6M9 15.5h4"/></svg></span><div><b>Its result</b><span>Only in the files it is allowed to write.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5zM8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></span><div><b>A line in the run log</b><span>Started, finished, or why it stopped.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><div><b>Its status in the Center</b><span>OK, running, stopped or gone quiet.</span></div></div>
+  </div>
+</div>
+<div class="uparrow" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 28V4M5 11l7-8 7 8"/></svg></div>
+<div class="runs">
+  <div class="colhead">When one fails</div>
+  <div class="runrow">
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7z"/><path d="M12 8v5M12 16v.3"/></svg></span><div><b>It is flagged</b><span>In the Center and in the morning summary.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/></svg></span><div><b>The next run tries again</b><span>It redoes what the failed run left.</span></div></div>
+    <div class="part"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 005 5L11 20a2.1 2.1 0 01-3-3l8.5-8.5a4 4 0 01-2-2z"/></svg></span><div><b>You decide the fix</b><span>The Fix it button, or /review. It never edits its own file.</span></div></div>
+  </div>
+</div>
+<h3 class="subh">Making a new agent</h3>
+<div class="flow">
+  <div class="st "><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><h3>You say it</h3><p><code>/new-agent</code> and what it should do, in a sentence.</p></div>
+  <div class="st "><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 016 20zM14 3.5v4h4M9 12h6M9 15.5h4"/></svg></span><h3>Claude writes the file</h3><p>From the template. It shows you what the agent reads, writes and when it runs.</p></div>
+  <div class="st night"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h3>It is wired</h3><p>A schedule on claude.ai, or ready for chats to call. You agree first.</p></div>
+  <div class="st day"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><h3>It runs once</h3><p>A first try. Then it is in the Center with its status.</p></div>
+</div>
+
+<h2 id="artifacts">Artifact library</h2>
+<p class="lede">An artifact is a page Claude published for you: a paper, a chart, a guide. The library keeps them findable, each under its project.</p>
+<div class="mockwrap">
+  <div class="artmock" aria-hidden="true">
+    <div class="am-head"><b>Packing list for the summer trip</b><span class="am-acts"><i class="n1"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/></svg></span></i><i class="n2"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4"/></svg></span></i><i class="n3"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 10.5v6M14 10.5v6"/></svg></span></i></span></div>
+    <p>What goes in the one bag, by day and by weather.</p>
+    <div class="am-meta"><span class="am-live">live</span><span class="am-proj">Summer trip</span><span class="am-tag">#checklist</span></div>
+  </div>
+  <ol class="legend">
+    <li><b>Star</b> For the important ones. They show first, and under “Starred”.</li>
+    <li><b>Archive</b> For the temporary ones. They leave the main view; the page stays online and can be restored.</li>
+    <li><b>Delete</b> Only from the archive, and only after your yes in a chat. Then the page is gone for good.</li>
+  </ol>
+</div>
+<div class="life" aria-label="The life of an artifact"><span>Listed</span><i></i><span class="l2">Archived</span><i></i><span class="l3">To delete</span><i></i><span class="l4">Deleted, after your yes</span></div>
+<p class="cap">A chat that publishes a page lists it; the night adds any it finds linked in a project. A dashed border marks a link that is not listed yet, and “page gone” one whose page no longer exists. Only pages linked from your projects are listed, never your whole account.</p>
+
+<h2 id="skills">Skills</h2>
+<p class="lede">A skill is a command: a way of doing something that is written down once, so it is done the same way every time. You type it in a chat, or just say what you want.</p>
+<div class="cmds"><div class="cmd"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 2 5 5.5 5 9l-2 3H9l-2-3c0-3.5 1.5-7 5-9zM9.5 15l-1 5 3.5-2 3.5 2-1-5"/><circle cx="12" cy="9.5" r="1.6"/></svg></span><div><code>/setup</code><span>Turns a fresh copy of the kit into your brain. Once.</span></div></div><div class="cmd"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg></span><div><code>/todo</code><span>Adds, changes and shows tasks. “todo: book the flight”, “what’s open this week?”</span></div></div><div class="cmd"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 01-13.7 5.6M4 12a8 8 0 0113.7-5.6M18 3v4h-4M6 21v-4h4"/></svg></span><div><code>/sync-second-brain</code><span>Writes what you changed in the Center into your files. Sync now calls it.</span></div></div><div class="cmd"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 014 13.5z"/></svg></span><div><code>/review</code><span>Works through the questions the night left for you. Five minutes.</span></div></div><div class="cmd"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg></span><div><code>/new-area</code><span>Creates an area, a part of life that never finishes.</span></div></div><div class="cmd"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><div><code>/new-project</code><span>Creates a project or a collection inside an area.</span></div></div><div class="cmd"><span class="ic "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9.5 13v1.5M14.5 13v1.5M2.5 12.5v3M21.5 12.5v3"/></svg></span><div><code>/new-agent</code><span>Creates an agent from the template.</span></div></div></div>
+<div class="lanes"><div class="lane2"><span class="tag">A skill</span><div class="chain"><span>You ask, or type the command</span><i></i><span>Claude follows the skill's file</span><i></i><span>Done in your chat, the same way every time</span></div></div><div class="lane2"><span class="tag ok">An agent</span><div class="chain"><span>The clock, or a chat hands it work</span><i></i><span>It runs on its own</span><i></i><span>It leaves its result and a line in the run log</span></div></div></div>
+<p class="cap">Each skill is one readable file in <code>_claude/skills/</code>. To change one, edit its file or tell Claude what it should do differently.</p>
+
+<p class="foot">Part of the second brain kit. Set it up with the steps in the README.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,685 @@
+#!/usr/bin/env python3
+"""
+The Second Brain Center: one page that shows what this brain holds and whether it is healthy.
+
+    python3 _claude/center.py           write second-brain-center.html in the brain's root
+    python3 _claude/center.py status    print each agent's status, one per line
+
+It reads the areas and projects, the tasks, the agents with their run log, and the skills.
+agent_status() is also what check.py and the session-start hook use, so all three agree.
+"""
+
+import datetime
+import json
+import pathlib
+import re
+import sys
+
+BASE = pathlib.Path(__file__).resolve().parent          # _claude/
+ROOT = BASE.parent
+sys.path.insert(0, str(BASE))
+import tasks as T                                        # noqa: E402
+
+TODAY = T.TODAY
+
+NOW = datetime.datetime.now(datetime.timezone.utc)
+RUN_LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z? · ([\w-]+) · (started|ok|stopped)(?:: *([^·]*))?(?: · (.*))?$")
+DIED_AFTER_HOURS = 6      # a run that started and never closed within this time did not finish
+
+
+def read(p):
+    try:
+        return p.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def esc(s):
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def header(text, key):
+    m = re.search(rf"^{key}: *(.+)$", text, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def runs_by_agent():
+    out = {}
+    for line in read(BASE / "agents" / "runs.md").splitlines():
+        m = RUN_LINE.match(line.strip())
+        if m:
+            when = datetime.datetime.fromisoformat(m.group(1)).replace(tzinfo=datetime.timezone.utc)
+            out.setdefault(m.group(2), []).append({"when": when, "state": m.group(3), "why": (m.group(4) or "").strip(),
+                                                   "counts": (m.group(5) or "").strip()})
+    return out
+
+
+def agent_status():
+    """One dict per agent: name, title, runs, area, last, state (ok|running|never|stopped|died|quiet), note, bad."""
+    runs = runs_by_agent()
+    out = []
+    for f in sorted(p for p in (BASE / "agents").glob("*.md") if p.name != "runs.md"):
+        text = read(f)
+        title = (re.search(r"^# (.+)$", text, re.M) or [None, f.stem])[1]
+        sched = header(text, "Runs")
+        scheduled = sched.lower().startswith("scheduled")
+        gap = re.search(r"(\d+)", header(text, "Max gap"))
+        mine = runs.get(f.stem, [])
+        last = mine[-1] if mine else None
+        a = {"name": f.stem, "title": title, "runs": sched or "on demand", "area": header(text, "Area") or "all",
+             "last": last["when"] if last else None, "state": "ok", "note": last["counts"] if last else "", "bad": False, "fails": 0}
+        if not last:
+            a.update(state="never", note="No run recorded yet.")
+        else:
+            age = NOW - last["when"]
+            closed = [r for r in mine if r["state"] != "started"]
+            fails = 0
+            for r in reversed(closed):
+                if r["state"] == "stopped":
+                    fails += 1
+                else:
+                    break
+            a["fails"] = fails
+            if last["state"] == "started":
+                if age > datetime.timedelta(hours=DIED_AFTER_HOURS):
+                    a.update(state="died", bad=True, note="Started and never finished. Its next run redoes the work.")
+                else:
+                    a.update(state="running", note="Started, not finished yet.")
+            elif last["state"] == "stopped":
+                a.update(state="stopped", bad=True,
+                         note=(last["why"].rstrip(".") or "No reason given") + "." + (f" Stopped {fails} times in a row." if fails > 1 else ""))
+            elif scheduled and gap and age.days > int(gap.group(1)):
+                a.update(state="quiet", bad=True, note=f"No run for {age.days} days, {gap.group(1)} allowed. Check its routine.")
+        out.append(a)
+    return out
+
+
+def ago(when):
+    if not when:
+        return "never"
+    d = NOW - when
+    if d.days >= 2:
+        return f"{d.days} days ago"
+    if d.days == 1:
+        return "yesterday"
+    h = d.seconds // 3600
+    return f"{h} hours ago" if h >= 2 else "in the last hour" if h < 1 else "1 hour ago"
+
+
+def skills():
+    rows = []
+    block = read(BASE / "TOOLS.md").split("## Skills", 1)[-1].split("\n## ", 1)[0]
+    for line in block.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] and not set(cells[0]) <= set("-: ") and cells[0] != "Command":
+            rows.append((cells[0].strip("`"), re.sub(r"`", "", cells[1])))
+    return rows
+
+
+DAYS = 30
+
+
+def activity(folders, all_tasks):
+    """Per folder ('area' or 'area/project'), per day: decisions written, tasks finished, chats that worked on it."""
+    act = {}
+    def add(where, day):
+        try:
+            d = datetime.date.fromisoformat(day)
+        except ValueError:
+            return
+        act.setdefault(where, {})
+        act[where][d] = act[where].get(d, 0) + 1
+    known = {(a if f == a else f"{a}/{f}") for a, f, _, _ in folders}
+    for a, f, _, path in folders:
+        where = a if f == a else f"{a}/{f}"
+        for day in re.findall(r"^- \*\*(\d{4}-\d{2}-\d{2})\*\*", read(path), re.M):
+            add(where, day)
+    for t in all_tasks:
+        if t["status"] == "done" and t["done"]:
+            add(T.where_of(t), t["done"])
+    inbox = T.CONTENT / "_claude" / "inbox"
+    for note in list(inbox.glob("*.md")) + list((inbox / "done").glob("*.md")):
+        m = re.match(r"(\d{4}-\d{2}-\d{2})", note.name)
+        named = re.search(r"^Folder: *(.+)$", read(note), re.M)
+        if m and named:
+            for w in (x.strip().strip("`").rstrip("/") for x in named.group(1).split(",")):
+                if w in known:
+                    add(w, m.group(1))
+    return act
+
+
+def heat_rows(rows, today):
+    """rows: (name, sub, hue, {date: n}, open count). Busiest first; shade is relative to the busiest day shown."""
+    days = [today - datetime.timedelta(days=i) for i in range(DAYS - 1, -1, -1)]
+    peak = max([n for _, _, _, per, _ in rows for d, n in per.items() if d in days] or [1])
+    def level(n):
+        return 0 if not n else 1 if n <= peak * 0.25 or n == 1 else 2 if n <= peak * 0.5 else 3 if n <= peak * 0.75 else 4
+    out = []
+    for name, sub, h, per, n_open in sorted(rows, key=lambda r: (-sum(n for d, n in r[3].items() if d in days), r[0])):
+        cells = "".join(f'<i class="l{level(per.get(d, 0))}{" now" if d == today else ""}" title="{d.strftime("%a %d %b")}: {per.get(d, 0)}"></i>' for d in days)
+        quiet = "" if any(per.get(d) for d in days) else " quiet"
+        out.append(f'<div class="hrow{quiet}" style="--h:{h}"><div class="hname"><b>{esc(T.nice(name))}</b><span>{esc(T.nice(sub))}</span></div>'
+                   f'<div class="cells">{cells}</div><div class="hopen">{n_open} open</div></div>')
+    weeks = "".join(f'<span style="grid-column:{i + 1} / span 7">{d.strftime("%b %d")}</span>' for i, d in enumerate(days) if d.weekday() == 0 and i <= DAYS - 4)
+    head = f'<div class="hrow hhead"><div class="hname"></div><div class="cells weeks">{weeks}</div><div class="hopen"></div></div>'
+    return head + "".join(out)
+
+
+ART_URL = re.compile(r"https://claude\.ai/(?:code/)?artifact/[\w-]+")
+ART_LINE = re.compile(r"^- \[(.+?)\]\((https?://[^\s)]+)\)(.*)$")
+STATUSES_ART = ("live", "draft", "archived")
+STATUS_WORDS = STATUSES_ART + ("retired", "delete")          # "retired" is the old word for archived
+
+
+def artifacts(folders):
+    """Every artifact: the entries of _claude/artifacts.md, plus artifact links found in folder files and not listed."""
+    known = {(a if f == a else f"{a}/{f}") for a, f, _, _ in folders}
+    out, seen = [], set()
+    lines = read(T.CONTENT / "_claude" / "artifacts.md").split("## Entries", 1)[-1].splitlines()
+    for i, line in enumerate(lines):
+        m = ART_LINE.match(line)
+        if not m:
+            continue
+        e = {"title": m.group(1), "url": m.group(2), "where": "", "status": "live", "date": "", "tags": [], "pinned": False,
+             "summary": "", "listed": True, "missing": False}
+        for field in (x.strip() for x in m.group(3).split(" · ") if x.strip()):
+            if field in known:
+                e["where"] = field
+            elif field in STATUS_WORDS:
+                e["status"] = "archived" if field == "retired" else field
+            elif field == "pinned":
+                e["pinned"] = True
+            elif field == "missing":
+                e["missing"] = True
+            elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", field):
+                e["date"] = field
+            else:
+                e["tags"] += [t.strip() for t in field.split(",") if t.strip()]
+        if i + 1 < len(lines) and re.match(r"^\s{2,}\S", lines[i + 1]):
+            e["summary"] = lines[i + 1].strip()
+        seen.add(e["url"].split("?")[0])
+        out.append(e)
+    for a, f, _, path in folders:
+        text = read(path)
+        for url in dict.fromkeys(ART_URL.findall(text)):
+            if url in seen:
+                continue
+            seen.add(url)
+            named = re.search(r"\[([^\]]+)\]\(" + re.escape(url), text)
+            out.append({"title": named.group(1) if named else "Untitled artifact", "url": url, "where": a if f == a else f"{a}/{f}",
+                        "status": "live", "date": "", "tags": [], "pinned": False, "listed": False, "missing": False,
+                        "summary": "Found as a link in this folder's file. Not in the artifact list yet."})
+    return out
+
+
+STAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>'
+TRASH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.8 7v3.5M9.2 7v3.5"/></svg>'
+BOX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v3H2zM3 6v7h10V6M6.5 9h3"/></svg>'
+
+
+def art_card(e, show_where=True, actions=False):
+    area = e["where"].split("/")[0] if e["where"] else ""
+    where = (f'<span class="chip" style="--h:{T.hue(area)}">{esc(T.nice(e["where"].split("/")[-1]))}</span>' if e["where"] and show_where else "")
+    tags = "".join(f'<span class="atag" title="Tag">#{esc(t)}</span>' for t in e["tags"])
+    acts = (f'<span class="aacts"><button class="abtn star" type="button" hidden aria-label="Star" title="Star">{STAR}</button>'
+            f'<button class="abtn arch" type="button" hidden aria-label="Archive" title="Archive">{BOX}</button>'
+            f'<button class="abtn del" type="button" hidden aria-label="Delete" title="Delete">{TRASH}</button></span>' if actions else "")
+    cls = "s-archived s-delete" if e["status"] == "delete" else f's-{e["status"]}'
+    return (f'<article class="art {cls}{" pinned" if e["pinned"] else ""}{"" if e["listed"] else " unlisted"}" data-url="{esc(e["url"])}" '
+            f'data-status="{e["status"]}" data-pinned="{int(e["pinned"])}" data-where="{esc(e["where"])}" data-title="{esc(e["title"])}" '
+            f'data-text="{esc((e["title"] + " " + e["summary"] + " " + " ".join(e["tags"]) + " " + e["where"]).lower())}">'
+            f'<div class="arthead"><a href="{esc(e["url"])}" target="_blank" rel="noopener">{esc(e["title"])}</a>{acts}</div>'
+            + (f'<p>{esc(e["summary"])}</p>' if e["summary"] else "")
+            + f'<div class="artmeta"><span class="pill astat">{"to delete" if e["status"] == "delete" else e["status"]}</span>'
+            + ('<span class="pill bad" title="This page no longer exists on claude.ai. Archive it, then delete the entry.">page gone</span>' if e["missing"] else "")
+            + f'{where}{tags}'
+            + (f'<span class="adate">{esc(e["date"])}</span>' if e["date"] else "") + "</div></article>")
+
+
+def library_view(entries, actions=True):
+    if not entries:
+        return ('<p class="empty">No artifacts yet. When a chat on this brain publishes a page, it is listed here with its project, '
+                'a one-line summary and its link.</p>')
+    views = (("all", "All"), ("star", "Starred"), ("draft", "Drafts"), ("arch", "Archive"))
+    radios = "".join(f'<input class="sr" type="radio" name="ls" id="ls-{k}"{" checked" if k == "all" else ""}>' for k, _ in views)
+    current = [e for e in entries if e["status"] not in ("archived", "delete")]
+    counts = {"all": len(current), "star": sum(e["pinned"] for e in current), "draft": sum(e["status"] == "draft" for e in entries),
+              "arch": len(entries) - len(current)}
+    chips = "".join(f'<label for="ls-{k}">{name} <span id="lc-{k}">{counts[k]}</span></label>' for k, name in views)
+    ordered = sorted(entries, key=lambda e: (e["where"].split("/")[0] or "~", e["date"] and "" or "~", e["title"].lower()))
+    groups = {}
+    for e in ordered:
+        groups.setdefault(e["where"].split("/")[0] if e["where"] else "No project", []).append(e)
+    body = "".join(f'<section class="libgroup"><h2>{esc(T.nice(g))}</h2><div class="arts">{"".join(art_card(e, actions=actions) for e in es)}</div></section>'
+                   for g, es in sorted(groups.items(), key=lambda kv: (kv[0] == "No project", kv[0])))
+    wheres = {}
+    for e in entries:
+        if e["where"]:
+            wheres.setdefault(e["where"].split("/")[0], set()).add(e["where"])
+    def opt(value, name, n, hue=None, sub=False):
+        dot = f'<i style="--h:{hue}"></i>' if hue is not None else ""
+        return (f'<button type="button" class="opt{" sub" if sub else ""}" data-v="{esc(value)}">{dot}<span>{esc(T.nice(name))}</span>'
+                f'<em>{n}</em></button>')
+
+    def count(w):
+        return sum(e["where"] == w or e["where"].startswith(w + "/") for e in entries)
+
+    opts = opt("", "All projects", len(entries)) + "".join(
+        opt(a, a, count(a), T.hue(a))
+        + "".join(opt(w, w.split("/")[1], count(w), sub=True) for w in sorted(ws) if "/" in w)
+        for a, ws in sorted(wheres.items()))
+    if any(not e["where"] for e in entries):
+        opts += opt("-", "No project", sum(not e["where"] for e in entries))
+    pick = (f'<details class="menu" id="lib-p" hidden><summary><span class="lbl">Project</span><span class="cur">All projects</span>'
+            f'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary><div class="pop">{opts}</div></details>')
+    return (f'{radios}<div class="libbar">'
+            f'<input id="lib-q" type="search" placeholder="Search artifacts" aria-label="Search artifacts" hidden>'
+            f'<div class="chipsbar">{chips}</div>{pick}'
+            f'<span class="libsync"><span id="lib-pending" class="pending" hidden></span></span></div>'
+            f'<div class="lib">{body}</div><p class="libnone" hidden>Nothing here.</p>')
+
+
+def apply_library(path):
+    """Write stars and archive moves made in the Artifact library into _claude/artifacts.md. Returns (applied, missing)."""
+    changes = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    f = BASE / "artifacts.md"
+    lines = read(f).split("\n")
+    applied, missing = [], []
+    for c in changes:
+        url, status, pinned = str(c.get("url") or "").split("?")[0], c.get("status"), bool(c.get("pinned"))
+        if not re.match(r"https://\S+$", url) or status not in STATUSES_ART + ("delete",):
+            missing.append(c)
+            continue
+        said = ("starred, " if pinned else "") + status
+        for i, line in enumerate(lines):
+            m = ART_LINE.match(line)
+            if not m or m.group(2).split("?")[0] != url:
+                continue
+            fields = [x.strip() for x in m.group(3).split(" · ") if x.strip() and x.strip() != "pinned"]
+            if status == "delete" and "missing" in fields:          # the page is already gone: only the entry is left to remove
+                del lines[i:i + (2 if i + 1 < len(lines) and re.match(r"^\s{2,}\S", lines[i + 1]) else 1)]
+                applied.append(f"{m.group(1)}: entry removed, its page was already gone")
+                break
+            if any(x in STATUS_WORDS for x in fields):
+                fields = [status if x in STATUS_WORDS else x for x in fields]
+            else:
+                fields.append(status)
+            lines[i] = " · ".join([f"- [{m.group(1)}]({m.group(2)})"] + fields + (["pinned"] if pinned else []))
+            applied.append(f"{m.group(1)}: {said}")
+            break
+        else:
+            title = re.sub(r"[\[\]\n]", " ", str(c.get("title") or "Untitled artifact")).strip()
+            where = str(c.get("where") or "").strip()
+            fields = ([where] if re.fullmatch(r"[a-z0-9-]+(/[a-z0-9-]+)?", where) else []) + [status, TODAY.isoformat()] + (["pinned"] if pinned else [])
+            while lines and not lines[-1].strip():
+                lines.pop()
+            lines += [" · ".join([f"- [{title}]({url})"] + fields), ""]
+            applied.append(f"{title}: {said} (added to the list)")
+    f.write_text("\n".join(lines), encoding="utf-8")
+    return applied, missing
+
+
+DECISION = re.compile(r"^- \*\*(\d{4}-\d{2}-\d{2})\*\* · (.+?)(?:\s*\[#[\w-]+\])*\s*$", re.M)
+
+
+def plain(md, limit=None):
+    """Markdown to one plain line: no backticks, links or emphasis marks."""
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", md)
+    s = re.sub(r"[`*_]", "", s)
+    s = " ".join(s.split())
+    if limit and len(s) > limit:
+        cut = s[:limit].rsplit(" ", 1)[0]
+        s = cut.rstrip(",;:") + " …"
+    return s
+
+
+def folder_card(area, folder, kind, path, all_tasks):
+    text = read(path)
+    where = area if folder == area else f"{area}/{folder}"
+    mine = [t for t in all_tasks if T.where_of(t) == where]
+    open_ = [t for t in mine if t["status"] != "done"]
+    digest = section(text, "Digest") or section(text, "Purpose") or section(text, "Context and goal")
+    first = digest.split("\n\n")[0] if digest else ""
+    decisions = sorted(DECISION.findall(text), reverse=True)
+    files = sorted((p for p in path.parent.iterdir() if p.name != "CLAUDE.md" and not p.name.startswith(".")
+                    and not (p.is_dir() and (p / "CLAUDE.md").exists())), key=lambda p: p.stat().st_mtime, reverse=True)
+    nxt = sorted(open_, key=lambda t: (T.PRIO_RANK[t["prio"]], t["due"] or "9999"))[:3]
+    why = section(text, "Purpose") or section(text, "Context and goal")
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"“])", plain(why.split("\n\n")[0])) if why else []
+    desc = " ".join(sentences[:2]) if sentences else ""
+    status = re.split(r"(?<=[.!?])\s+(?=[A-Z\"“])", plain(first)) if first else []
+    if not desc and status:                      # no purpose written: the first sentence of the digest says what it is
+        desc, status = status[0], status[1:]
+    links = [(txt, url) for txt, url in dict.fromkeys(re.findall(r"\[([^\]]+)\]\((https?://[^\s)]+)\)", text)) if not ART_URL.match(url)]
+    bare = [u.rstrip(".,;") for u in re.findall(r"(?<![(\[])https?://[^\s)>`]+", text)]
+    links += [(re.sub(r"^https?://(www\.)?", "", u).split("/")[0], u) for u in dict.fromkeys(bare)
+              if not ART_URL.match(u) and u not in {x[1] for x in links}]
+    dates = [d for d, _ in decisions] + [t["done"] for t in mine if t["done"]]
+    return {"where": where, "name": folder, "kind": kind, "summary": plain(desc or first, 200), "digest": plain(first),
+            "desc": desc, "status": status, "links": links[:6], "last": max(dates) if dates else "",
+            "open": len(open_), "decisions": decisions, "files": files, "next": nxt}
+
+
+def projects_view(folders, all_tasks, arts):
+    """The Projects page: the structure as a map, then every area with its projects, each foldable."""
+    if not folders:
+        return '<p class="empty">No areas yet. Say "set up my second brain" in a chat to create them.</p>'
+    areas = sorted({a for a, _, _, _ in folders})
+    cards = {(a, f): folder_card(a, f, k, p, all_tasks) for a, f, k, p in folders}
+
+    def short(day):
+        d = datetime.date.fromisoformat(day)
+        return f"{d.day} {d.strftime('%b')}"
+
+    def body(c):
+        mine = [e for e in arts if e["where"] == c.get("where") and e["status"] not in ("archived", "delete")]
+        stats = []
+        if c.get("last"):
+            stats.append(f'<span class="stat"><b>{short(c["last"])}</b>last activity</span>')
+        for n, label in ((c["open"], "open tasks"), (len(c["decisions"]), "decisions"), (len(mine), "artifacts"), (len(c["files"]), "files")):
+            if n:
+                stats.append(f'<span class="stat"><b>{n}</b>{label}</span>')
+        out = []
+        if c.get("desc"):
+            out.append(f'<p class="lead">{esc(c["desc"])}</p>')
+        if stats:
+            out.append(f'<div class="stats2">{"".join(stats)}</div>')
+        left, right = [], []
+        if c.get("status"):
+            head, rest = " ".join(c["status"][:2]), " ".join(c["status"][2:])
+            more = f'<details class="more"><summary>Show the rest</summary><p>{esc(rest)}</p></details>' if rest else ""
+            left.append(f'<div class="pblk"><h4>Where it stands</h4><p>{esc(head)}</p>{more}</div>')
+        if c["decisions"]:
+            left.append(f'<div class="pblk"><h4>Latest decisions <span>{len(c["decisions"])} in all</span></h4><ol class="tl">' + "".join(
+                f'<li><time>{short(d)}</time><span>{esc(plain(txt, 170))}</span></li>' for d, txt in c["decisions"][:3]) + "</ol></div>")
+        if c["next"]:
+            right.append('<div class="pblk"><h4>Next</h4><ul class="ptasks">' + "".join(
+                f'<li><i class="pd {t["prio"]}"></i><span>{esc(t["text"])}</span>'
+                + (f'<em>{short(t["due"])}</em>' if t["due"] else "") + "</li>" for t in c["next"]) + "</ul></div>")
+        if mine or c.get("links"):
+            rows = "".join(f'<li data-aurl="{esc(e["url"].split("?")[0])}"><a href="{esc(e["url"])}" target="_blank" rel="noopener">{esc(e["title"])}</a><em>{"artifact" if e["listed"] else "artifact, unlisted"}</em></li>' for e in mine)
+            rows += "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{esc(plain(txt, 60))}</a><em>link</em></li>' for txt, u in c.get("links", []))
+            right.append(f'<div class="pblk"><h4>Artifacts and links</h4><ul class="plinks">{rows}</ul></div>')
+        if c["files"]:
+            more = f'<span class="fc more">+{len(c["files"]) - 8} more</span>' if len(c["files"]) > 8 else ""
+            right.append('<div class="pblk"><h4>Content</h4><div class="fchips">' + "".join(
+                f'<span class="fc">{esc(p.name + ("/" if p.is_dir() else ""))}</span>' for p in c["files"][:8]) + more + "</div></div>")
+        if left and right:
+            out.append(f'<div class="pcols"><div class="pcol">{"".join(left)}</div><div class="pcol">{"".join(right)}</div></div>')
+        elif left or right:
+            out.append(f'<div class="pcol">{"".join(left + right)}</div>')
+        return "".join(out) or '<p class="none">Nothing written here yet.</p>'
+
+    def meta(c):
+        bits = [f'{c["open"]} open'] if c["open"] else []
+        if c["decisions"]:
+            bits.append(f'{len(c["decisions"])} decision{"s" if len(c["decisions"]) != 1 else ""}')
+        if c["files"]:
+            bits.append(f'{len(c["files"])} file{"s" if len(c["files"]) != 1 else ""}')
+        return " · ".join(bits) or "empty"
+
+    empty = {"summary": "", "digest": "", "desc": "", "status": [], "open": 0, "decisions": [], "files": [], "next": [], "links": [], "last": ""}
+    ids, n = {}, 0
+    for a in areas:
+        for f in [a] + sorted(f for (aa, f) in cards if aa == a and f != a):
+            ids[(a, f)] = f"pf-{n}"
+            n += 1
+    tree, panels, css = [], [], []
+    for a in areas:
+        ac = cards.get((a, a)) or dict(empty, where=a, name=a, kind="area")
+        subs = sorted((c for (aa, f), c in cards.items() if aa == a and f != a), key=lambda c: c["name"])
+        total_open = sum(t["area"] == a for t in all_tasks if t["status"] != "done")
+        aid = ids[(a, a)]
+        first = ' checked' if a == areas[0] else ""
+        twist = (f'<input class="sr tgl" type="checkbox" id="tg-{aid}" aria-label="Show what is inside {esc(T.nice(a))}">'
+                 f'<label class="twist" for="tg-{aid}" title="Show or hide what is inside">{CHEV}</label>' if subs else '<span class="twist none"></span>')
+        tree.append(f'<div class="tgroup"><div class="trow2">{twist}<label class="node area" style="--h:{T.hue(a)}">'
+                    f'<input class="sr" type="radio" name="pf" id="{aid}"{first}>'
+                    f'{ICON_FOLDER}<span>{esc(T.nice(a))}</span><em>{total_open or ""}</em></label></div><div class="tsubs">')
+        grid = "".join(
+            f'<label class="fcard" for="{ids[(a, c["name"])]}">{ICON_KIND.get(c["kind"], ICON_FOLDER)}'
+            f'<b>{esc(T.nice(c["name"]))}</b><span class="sum">{esc(c["summary"]) or "No summary yet."}</span>'
+            f'<span class="pmeta">{esc(c["kind"])} · {meta(c)}</span></label>' for c in subs)
+        own = body(ac) if (ac["digest"] or ac["desc"] or ac["next"] or ac["decisions"] or ac["files"]) else ""
+        panels.append(
+            f'<section class="ppanel" id="pp-{aid}" style="--h:{T.hue(a)}"><header class="phead">{ICON_FOLDER}<div>'
+            f'<h2>{esc(T.nice(a))}</h2><span class="pmeta">area · {len(subs)} inside · {total_open} open</span></div></header>'
+            + (f'<h4 class="ph">Inside</h4><div class="fgrid">{grid}</div>' if subs else "")
+            + (f'<div class="pbody">{own}</div>' if own else ("" if subs else '<p class="none">Nothing written here yet.</p>')) + "</section>")
+        for c in subs:
+            cid = ids[(a, c["name"])]
+            tree.append(f'<label class="node sub" style="--h:{T.hue(a)}"><input class="sr" type="radio" name="pf" id="{cid}">'
+                        f'{ICON_KIND.get(c["kind"], ICON_FOLDER)}<span>{esc(T.nice(c["name"]))}</span><em>{c["open"] or ""}</em></label>')
+            panels.append(
+                f'<section class="ppanel" id="pp-{cid}" style="--h:{T.hue(a)}"><p class="crumb"><label for="{aid}">{esc(T.nice(a))}</label> / '
+                f'{esc(T.nice(c["name"]))}</p><header class="phead">{ICON_KIND.get(c["kind"], ICON_FOLDER)}<div>'
+                f'<h2>{esc(T.nice(c["name"]))}</h2><span class="pmeta">{esc(c["kind"])} · {meta(c)}</span></div></header>'
+                f'<div class="pbody">{body(c)}</div></section>')
+        tree.append("</div></div>")
+    css = "".join(f'.pview:has(#{i}:checked) #pp-{i}' + ("," if k < len(ids) - 1 else "") for k, i in enumerate(ids.values())) + "{display:block}"
+    return (f'<style>{css}</style><div class="pview"><nav class="ptree" aria-label="Areas and projects">{"".join(tree)}</nav>'
+            f'<div class="pmain">{"".join(panels)}</div></div>')
+
+
+ICON_FOLDER = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/></svg>'
+ICON_DOC = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/></svg>'
+ICON_STACK = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5l6-3 6 3-6 3zM2 8.5l6 3 6-3M2 11.5l6 3 6-3"/></svg>'
+ICON_KIND = {"project": ICON_DOC, "collection": ICON_STACK}
+
+GITHUB = ('<a class="ghlink" href="https://github.com/{repo}" target="_blank" rel="noopener" title="Open the files on GitHub: {repo}" aria-label="Open the files on GitHub">'
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 00-3.160 19.490c.500.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 '
+          '1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.500 9.500 0 015 0c1.910-1.290 '
+          '2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.680-4.570 4.930.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0012 2z"/></svg></a>')
+
+CHEV = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>'
+
+STATE = {"ok": ("OK", "ok"), "running": ("Running", "run"), "never": ("Not run yet", "idle"),
+         "stopped": ("Stopped", "bad"), "died": ("Did not finish", "bad"), "quiet": ("Gone quiet", "bad")}
+
+
+def build():
+    template = read(BASE / "templates" / "second-brain-center.html")
+    set_up = "Not set up yet" not in read(ROOT / "CLAUDE.md")
+    example = T.use_examples()          # before setup the pages show an example brain, never written into the repository
+    all_tasks, _ = T.collect()
+    open_tasks = [t for t in all_tasks if t["status"] != "done"]
+    folders = T.folder_files()
+    agents = agent_status()
+    bad = [a for a in agents if a["bad"]]
+    arts = artifacts(folders)
+
+    # Overview: a heat map of what was worked on, by area and by project
+    today = NOW.date()
+    act = activity(folders, all_tasks)
+    by_area, by_project = [], []
+    for area in sorted({a for a, _, _, _ in folders}):
+        subs = sorted(f for a, f, _, _ in folders if a == area and f != area)
+        per = {}
+        for where, days_ in act.items():
+            if where.split("/")[0] == area:
+                for d, n in days_.items():
+                    per[d] = per.get(d, 0) + n
+        by_area.append((area, ", ".join(subs) or "no projects yet", T.hue(area), per, sum(t["area"] == area for t in open_tasks)))
+        for f in [area] + subs:
+            where = area if f == area else f"{area}/{f}"
+            if f == area and subs and not act.get(where) and not any(t["area"] == area and t["folder"] == area for t in open_tasks):
+                continue
+            by_project.append((f, "area" if f == area else area, T.hue(area), act.get(where, {}),
+                               sum(T.where_of(t) == where for t in open_tasks)))
+    recent = [d for per in act.values() for d, n in per.items() for _ in range(n) if (today - d).days < DAYS and d <= today]
+    active = sum(1 for r in by_area if any((today - d).days < DAYS for d in r[3]))
+    heat_sub = f"{len(recent)} entries in {DAYS} days, {active} of {len(by_area)} areas" if by_area else ""
+    if by_area:
+        areas_html = (f'<div class="hview v-area">{heat_rows(by_area, today)}</div><div class="hview v-project">{heat_rows(by_project, today)}</div>')
+    else:
+        areas_html = '<p class="empty">No areas yet. Say "set up my second brain" in a chat to create them.</p>'
+
+    last_night = read(BASE / ".last-run").strip()
+    try:
+        night = datetime.datetime.fromisoformat(last_night.replace("Z", "+00:00"))
+        night = night if night.tzinfo else night.replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        night = None
+    waiting = len(list((BASE / "inbox").glob("*.md")))
+    questions = len(re.findall(r"^## ", read(BASE / "REVIEW.md"), re.M))
+    n_projects = sum(1 for a, f, _, _ in folders if f != a)
+    tiles = [(len({a for a, _, _, _ in folders}), "Areas"), (n_projects, "Projects and collections"),
+             (len(open_tasks), "Open tasks"), (questions, "Questions for you"), (waiting, "Chat notes waiting")]
+    tiles_html = "".join(f'<div class="tile"><b>{n}</b><span>{label}</span></div>' for n, label in tiles)
+
+    # Agents
+    rows = []
+    for a in agents:
+        label, cls = STATE[a["state"]]
+        rows.append(f'<label class="acard{" isbad" if a["bad"] else ""}" for="n-agents" title="{esc(a["note"])}">'
+                    f'<span class="pill {cls}">{label}</span><b>{esc(a["title"])}</b>'
+                    f'<span class="when">Last run: {esc(ago(a["last"]))}</span></label>')
+    agents_html = "".join(rows) or '<p class="empty">No agents yet. Say /new-agent in a chat to make one.</p>'
+    if bad:
+        health = (f'<div class="health bad"><b>{len(bad)} agent{"s" if len(bad) != 1 else ""} need{"" if len(bad) != 1 else "s"} attention.</b> '
+                  f'{esc(", ".join(a["title"] for a in bad))}. Say /review in a chat to go through it.</div>')
+    elif not set_up:
+        health = ('<div class="health idle"><b>This is an example.</b> The areas, projects, tasks and pages you see are made up, to show what a brain looks like. '
+                  'Say "set up my second brain" in a chat on this brain, and they are replaced with your own.</div>')
+    elif not any(a["state"] in ("ok", "running") for a in agents):
+        health = '<div class="health idle"><b>No agent has run yet.</b> The nightly update shows here after its first run.</div>'
+    else:
+        health = (f'<div class="health ok"><b>All agents healthy.</b> Last nightly update: {esc(ago(night))}.</div>')
+
+    skills_html = "".join(f'<tr><td><code>{esc(c)}</code></td><td>{esc(d)}</td></tr>' for c, d in skills())
+
+    html = (template.replace("<!--HEALTH-->", health).replace("<!--TILES-->", tiles_html).replace("<!--AREAS-->", areas_html).replace("<!--HEAT-SUB-->", heat_sub)
+            .replace("<!--AGENTS-->", agents_html).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
+            .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() else "").replace("<!--REPO-->", esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
+    (ROOT / "second-brain-center.html").write_text(html, encoding="utf-8")
+    build_agent_center(agents)
+    return agents
+
+
+def section(text, heading):
+    """The text under one '## heading' of an agent file, without the template's angle-bracket hints."""
+    m = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    body = m.group(1).strip() if m else ""
+    return "" if body.startswith("<") and body.endswith(">") else body
+
+
+def para_html(body):
+    """Plain paragraphs, bullets and simple tables from an agent file, as safe HTML."""
+    out, items = [], []
+    def flush():
+        if items:
+            out.append("<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>")
+            items.clear()
+    for line in body.splitlines():
+        s = line.strip()
+        if not s or set(s) <= set("|-: "):
+            flush()
+            continue
+        s = re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(s))
+        if s.startswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if cells and cells[0] not in ("Kind", "Date"):
+                items.append(": ".join(c for c in cells if c))
+        elif re.match(r"^(-|\d+\.) ", s):
+            items.append(re.sub(r"^(-|\d+\.) ", "", s))
+        else:
+            flush()
+            out.append(f"<p>{s}</p>")
+    flush()
+    return "".join(out)
+
+
+def build_agent_center(agents):
+    template = read(BASE / "templates" / "agent-center.html")
+    runs = runs_by_agent()
+    cards, fixes = [], []
+    for a in sorted(agents, key=lambda a: (not a["bad"], a["title"].lower())):
+        text = read(BASE / "agents" / f"{a['name']}.md")
+        label, cls = STATE[a["state"]]
+        history = "".join(
+            f'<tr><td>{r["when"].strftime("%Y-%m-%d %H:%M")}</td><td><span class="pill {"bad" if r["state"] == "stopped" else "ok" if r["state"] == "ok" else "idle"}">{r["state"]}</span></td>'
+            f'<td>{esc(". ".join(x for x in (r["why"], r["counts"]) if x))}</td></tr>'
+            for r in reversed(runs.get(a["name"], [])[-12:])) or '<tr><td colspan="3" class="note">No run recorded yet.</td></tr>'
+        scheduled = a["runs"].lower().startswith("scheduled")
+        fix = (f"Fix the agent {a['name']}. Its status is \"{label}\": {a['note']} Read _claude/agents/{a['name']}.md and its lines in "
+               f"_claude/agents/runs.md, find the cause, apply the smallest fix, add a row to its Changes table, run it once and "
+               f"tell me what you changed and whether it finished. Ask me first only if the fix changes what it may read or write.")
+        fixes.append(fix) if a["bad"] else None
+        diagnose = (f"Diagnose the agent {a['name']}: read _claude/agents/{a['name']}.md and its lines in _claude/agents/runs.md, "
+                    f"tell me why its status is \"{label}\", and propose one fix. Change nothing until I say yes.")
+        rerun = (f"Run the agent {a['name']} once now, following _claude/agents/{a['name']}.md exactly, "
+                 f"and tell me what it read, what it wrote and whether it finished.")
+        actions = (f'<button type="button" class="act" data-copy="{esc(diagnose)}" hidden>Copy: diagnose it</button>'
+                   f'<button type="button" class="act" data-copy="{esc(rerun)}" hidden>Copy: run it again</button>'
+                   + ('<a class="act link" href="https://claude.ai/code/routines" target="_blank" rel="noopener">Open its routine</a>' if scheduled else ""))
+        blocks = "".join(f'<div class="blk"><h4>{h}</h4>{para_html(section(text, h)) or "<p class=note>Not filled in.</p>"}</div>'
+                         for h in ("What it is for", "What it reads", "What it writes", "Stop conditions"))
+        cards.append(
+            f'<details class="agent g-{"bad" if a["bad"] else "ok" if a["state"] in ("ok", "running") else "never"}{" isbad" if a["bad"] else ""}"><summary>'
+            f'<span class="pill {cls}">{label}</span><h2>{esc(a["title"])}</h2>'
+            f'<span class="meta">last run {esc(ago(a["last"]))}</span>'
+            + (f'<button type="button" class="act fix" data-copy="{esc(fix)}" hidden>Fix it</button>' if a["bad"] else "") +
+            f'<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>'
+            f'<div class="body">' + (f'<p class="why">{esc(a["note"])}</p>' if a["bad"] else "") +
+            f'<p class="facts">{esc(a["runs"])} · serves {esc(T.nice(a["area"]) if a["area"] != "all" else "all")}</p>'
+            f'<div class="actions">{actions}</div><div class="blocks">{blocks}</div>'
+            f'<h4>Runs, newest first</h4><div class="tablewrap"><table><thead><tr><th>When (UTC)</th><th>Result</th><th>Detail</th></tr></thead>'
+            f'<tbody>{history}</tbody></table></div><p class="file">File: _claude/agents/{esc(a["name"])}.md</p></div></details>')
+    bad = sum(a["bad"] for a in agents)
+    healthy = sum(a["state"] in ("ok", "running") for a in agents)
+    fix_all = ("Fix these agents, one after the other. " + " ".join(f"({i}) {f}" for i, f in enumerate(fixes, 1))) if len(fixes) > 1 else (fixes[0] if fixes else "")
+    radios = "".join(f'<input class="sr" type="radio" name="af" id="af-{k}"{" checked" if k == "all" else ""}>' for k in ("all", "ok", "bad", "never"))
+    summary = (f'{radios}<div class="tiles"><label class="tile" for="af-all"><b>{len(agents)}</b><span>Agents</span></label>'
+               f'<label class="tile ok" for="af-ok"><b>{healthy}</b><span>Healthy</span></label>'
+               f'<label class="tile {"bad" if bad else ""}" for="af-bad"><b>{bad}</b><span>To fix</span>'
+               + (f'<button type="button" class="act fix" data-copy="{esc(fix_all)}" hidden>Fix {"all " + str(bad) if bad > 1 else "it"}</button>' if bad else "")
+               + f'</label><label class="tile" for="af-never"><b>{len(agents) - healthy - bad}</b><span>Not run yet</span></label></div>'
+               if agents else '<div class="health idle"><b>No agents yet.</b> Say /new-agent in a chat to make one.</div>')
+    html = (template.replace("<!--SUMMARY-->", summary).replace("<!--AGENTS-->", "".join(cards))
+            .replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
+    (BASE / "agent-center.html").write_text(html, encoding="utf-8")
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "status":
+        for a in agent_status():
+            print(f"{a['name']}: {a['state']}" + (f" · {a['note']}" if a["bad"] else ""))
+        return 0
+    if len(sys.argv) > 2 and sys.argv[1] == "sync":
+        # everything changed on the Center's pages in one file: {"tasks": [...], "artifacts": [...]}
+        both = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
+        if isinstance(both, list):                       # a bare list is task changes, as the board alone writes them
+            both = {"tasks": both}
+        here, theirs = T.repo_slug(), str(both.get("brain") or "")
+        if "Not set up yet" in read(ROOT / "CLAUDE.md"):
+            print("refused  this brain is not set up yet")
+            return 2
+        if here and theirs and here.lower() != theirs.lower():
+            print(f"refused  these changes belong to {theirs}, and this is {here}")
+            return 2
+        tmp = pathlib.Path(sys.argv[2]).with_suffix(".part.json")
+        for key, fn in (("tasks", T.apply_changes), ("artifacts", apply_library)):
+            if both.get(key):
+                tmp.write_text(json.dumps(both[key]), encoding="utf-8")
+                applied, missing = fn(tmp)
+                for a in applied:
+                    print("applied  " + a)
+                for c in missing:
+                    print("missing  " + json.dumps(c, ensure_ascii=False))
+        tmp.unlink(missing_ok=True)
+        tasks, _ = T.collect()
+        T.write_todo(tasks)
+        T.write_board(tasks)
+    if len(sys.argv) > 2 and sys.argv[1] == "apply":
+        applied, missing = apply_library(sys.argv[2])
+        for a in applied:
+            print("applied  " + a)
+        for c in missing:
+            print("missing  " + json.dumps(c, ensure_ascii=False))
+    agents = build()
+    print(f"Center written. {len(agents)} agents, {sum(a['bad'] for a in agents)} needing attention.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

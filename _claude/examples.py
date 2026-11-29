@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""
+Example content for a brain that is not set up yet.
+
+Until setup has run, the Center and the board would be empty. So they are built from a small
+example brain instead: a few areas and projects, tasks, decisions, published pages and a month
+of activity. It is written into a temporary folder each time the pages are built, with dates
+relative to today, and never into the repository. Once the root CLAUDE.md no longer says
+"Not set up yet", the pages are built from the real folders and the examples are gone:
+there is nothing to delete.
+"""
+
+import datetime
+import pathlib
+import tempfile
+
+TODAY = datetime.date.today()
+
+
+def day(n):
+    return (TODAY + datetime.timedelta(days=n)).isoformat()
+
+
+AREAS = {
+    "travel": ("Travel", "One project per trip: dates, bookings, visas, logistics.", "One trip in planning: two weeks by train this summer."),
+    "administration": ("Administration", "Documents, insurance, contracts, taxes, renewals and their dates.", "Passport renewal is due. Last year's tax papers half sorted."),
+    "finances": ("Finances", "Budgets, recurring costs, savings goals, payment deadlines.", "One subscription to cancel. Budget reviewed last month."),
+    "health": ("Health", "My own body and mind: sport, doctors, appointments, routines.", "Running three times a week. Dentist check-up to book."),
+    "learning": ("Learning", "Courses, skills and general reading.", "Spanish course, chapter 4. A growing list of books."),
+    "home": ("Home", "Where I live: moves, household, repairs.", "Moving in spring. Collecting quotes from movers."),
+}
+
+PROJECTS = {
+    ("travel", "summer-trip"): ("Summer trip", "project", "Two weeks by night train in August. Flights home are booked; the visa and the sleeper are next.",
+                                "A slow trip instead of a flight there and back. Done when every night has a bed and every border a paper.",
+                                [(-21, "Going by train one way, flying home. The night train is half the trip", "route"),
+                                 (-9, "August, not July. Cheaper, and the heat is past its worst", "dates"),
+                                 (-2, "Flights home booked direct with the airline, flexible fare. Worth the extra for a trip this long", "bookings")]),
+    ("learning", "spanish"): ("Spanish", "project", "An online course, one chapter a week, and a conversation group on Thursdays.",
+                              "Enough Spanish to get through the summer trip without switching to English. Done at the end of the course, chapter 12.",
+                              [(-26, "One chapter a week, no more. Two a week did not stick", "pace"),
+                               (-5, "Joined the Thursday conversation group. Speaking is what the course lacks", "practice")]),
+    ("learning", "books"): ("Books", "collection", "What I read and what I took from it, one entry per book.", "", []),
+    ("home", "moving-house"): ("Moving house", "project", "Moving in spring. The new kitchen is measured; movers' quotes are coming in.",
+                               "Out of the old flat and into the new one with nothing broken and nothing forgotten. Done when the old keys are handed back.",
+                               [(-14, "Hiring movers instead of renting a van. Four floors without a lift", "movers"),
+                                (-1, "Kitchen measured: the old cupboards fit along the long wall", "kitchen")]),
+}
+
+TASKS = [
+    # (text, status, prio, due offset or None, done offset or None, area, folder, description)
+    ("Apply for the tourist visa", "open", "high", 14, None, "travel", "summer-trip",
+     "Online on the embassy portal. Needs a passport scan, the hotel booking and three months of bank statements."),
+    ("Book the night train", "in progress", "medium", 3, None, "travel", "summer-trip", "Sleeper, lower berth. Compare the two operators first."),
+    ("Buy travel insurance", "open", "low", None, None, "travel", "summer-trip", ""),
+    ("Book the flights", "done", "medium", None, -2, "travel", "summer-trip", "Booked direct with the airline, flexible fare."),
+    ("Renew the passport", "open", "high", -1, None, "administration", "administration",
+     "Appointment at the citizens' office. Bring the old passport and a biometric photo."),
+    ("Sort last year's tax documents", "in progress", "medium", 20, None, "administration", "administration", ""),
+    ("Cancel the unused streaming subscription", "open", "low", 0, None, "finances", "finances", ""),
+    ("Book the dentist check-up", "open", "medium", 9, None, "health", "health", ""),
+    ("Run three times a week", "in progress", "low", None, None, "health", "health", "Monday, Wednesday, Saturday mornings."),
+    ("Finish chapter 4 of the Spanish course", "open", "medium", 6, None, "learning", "spanish", ""),
+    ("Sign up for the conversation group", "done", "low", None, -5, "learning", "spanish", ""),
+    ("Get three quotes for the movers", "open", "high", 4, None, "home", "moving-house", "Ask for a fixed price including packing material."),
+    ("Measure the new kitchen", "done", "medium", None, -1, "home", "moving-house", ""),
+]
+
+ARTIFACTS = [
+    ("Packing list for the summer trip", "example-packing-list", "travel/summer-trip", "live", -3, "checklist", True, "What goes in the one bag, by day and by weather."),
+    ("Train route, day by day", "example-train-route", "travel/summer-trip", "draft", -8, "map", False, "Every leg with its departure, its seat and where to sleep."),
+    ("Moving checklist", "example-moving-checklist", "home/moving-house", "live", -6, "checklist", False, "Twelve weeks to moving day, week by week."),
+    ("Spanish verb chart", "example-verb-chart", "learning/spanish", "live", -12, "reference", True, "The irregular verbs of chapters 1 to 4 on one page."),
+    ("Budget overview, last year", "example-budget", "finances", "archived", -40, "yearly", False, "Where the money went, by month and by kind."),
+]
+
+# what was worked on, as (days ago, folder): feeds the dashboard's heat map
+ACTIVITY = [(1, "travel/summer-trip"), (1, "home/moving-house"), (2, "travel/summer-trip"), (3, "learning/spanish"), (4, "home/moving-house"),
+            (5, "learning/spanish"), (6, "travel/summer-trip"), (6, "finances"), (8, "travel/summer-trip"), (9, "health"), (10, "learning/spanish"),
+            (11, "home/moving-house"), (12, "learning/spanish"), (13, "administration"), (14, "home/moving-house"), (15, "travel/summer-trip"),
+            (17, "learning/spanish"), (18, "health"), (19, "travel/summer-trip"), (21, "travel/summer-trip"), (22, "finances"),
+            (24, "learning/spanish"), (26, "learning/spanish"), (27, "administration"), (28, "travel/summer-trip")]
+
+MARK = {"open": " ", "in progress": "/", "done": "x"}
+
+
+def task_lines(area, folder):
+    out = []
+    for text, status, prio, due, done, a, f, desc in TASKS:
+        if (a, f) != (area, folder):
+            continue
+        line = f"- [{MARK[status]}] {text}"
+        if due is not None:
+            line += f" · due {day(due)}"
+        if prio != "medium":
+            line += f" · prio {prio}"
+        if done is not None:
+            line += f" · done {day(done)}"
+        out.append(line)
+        if desc:
+            out.append("  " + desc)
+    return "\n".join(out) or "Nothing open."
+
+
+def build():
+    """Write the example brain into a fresh temporary folder and return its path."""
+    root = pathlib.Path(tempfile.mkdtemp(prefix="second-brain-examples-"))
+    base = root / "_claude"
+    (base / "inbox" / "done").mkdir(parents=True)
+    for area, (title, purpose, digest) in AREAS.items():
+        subs = [(f, v) for (a, f), v in PROJECTS.items() if a == area]
+        contents = "\n".join(f"| `{f}/` | {v[1]} | {v[2].split('.')[0]} | |" for f, v in subs)
+        (root / area).mkdir()
+        (root / area / "CLAUDE.md").write_text(
+            f"# {title}\n\nKind: area\nUpdated: {TODAY.isoformat()}\n\n## Digest\n\n{digest}\n\n## Purpose\n\n{purpose}\n\n## Standing rules\n\n\n"
+            f"## Contents\n\n| Folder | Kind | State in one line | Next step |\n|---|---|---|---|\n{contents}\n\n## Agents\n\n\n"
+            f"## Open\n\n{task_lines(area, area)}\n\n## Decisions\n\n", encoding="utf-8")
+        for f, (ptitle, kind, pdigest, goal, decisions) in subs:
+            (root / area / f).mkdir()
+            dec = "\n".join(f"- **{day(n)}** · {text} [#{tag}]" for n, text, tag in decisions)
+            if kind == "collection":
+                body = (f"## What goes in\n\n{pdigest}\n\n## Format\n\nTitle, author, when I read it, and three lines on what stayed.\n\n## Index\n\n"
+                        f"- A book about walking\n- A book about attention\n")
+            else:
+                body = (f"## Digest\n\n{pdigest}\n\n## Context and goal\n\n{goal}\n\n## Decisions\n\n{dec}\n\n## How we work here\n\n\n## Agents\n\n\n"
+                        f"## State and next steps\n\n{TODAY.isoformat()}. {pdigest}\n\n{task_lines(area, f)}\n\n## Ruled out, and why\n\n")
+            (root / area / f / "CLAUDE.md").write_text(f"# {ptitle}\n\nKind: {kind}\nUpdated: {TODAY.isoformat()}\n\n{body}", encoding="utf-8")
+    entries = []
+    for title, slug, where, status, n, tags, pinned, summary in ARTIFACTS:
+        entries.append(f"- [{title}](https://claude.ai/artifact/{slug}) · {where} · {status} · {day(n)} · {tags}" + (" · pinned" if pinned else "")
+                       + f"\n  {summary}")
+    (base / "artifacts.md").write_text("# Artifacts\n\n## Entries\n\n" + "\n".join(entries) + "\n", encoding="utf-8")
+    for i, (ago, where) in enumerate(ACTIVITY):
+        (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(f"# Session note\n\nFolder: {where}\n", encoding="utf-8")
+    return root

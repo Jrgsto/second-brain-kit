@@ -1,0 +1,161 @@
+# Setup
+
+Updated: 2026-11-29. The method `/setup` follows. It turns a fresh copy of the kit into one person's brain, with enough in it that the first look at the Center is not empty. Runs once, in a chat on their repository.
+
+## How you talk
+
+- Assume the person knows nothing about GitHub, Claude Code or second brains, and does not need to. They want it working.
+- Their language is the one they write in. Write their files in that language, except folder names, which stay lowercase ASCII.
+- One step per message. Say what to do as numbered clicks when they have to click, with at most one line on why. Wait for their answer before the next step.
+- Where a step says AskUserQuestion and that tool is not available, ask the same question as a short numbered list and take the numbers they answer with.
+- Never ask for a password, token or any secret, and never write one anywhere.
+- Fix what you can fix without telling them. Tell them only what they have to do.
+
+## 0. Where you are
+
+1. If the root `CLAUDE.md` has no "Not set up yet" line, the brain is already set up. Say so, and offer `/review`, `/new-area` or `/new-project` instead.
+2. Run `git status` and `git remote -v`. You need a git repository with a remote. Without one, the chat was not opened on their GitHub repository: say "This chat is not opened on your second-brain space. Open https://claude.ai/code, pick the repository second-brain, and write 'Set up my second brain' there." Stop.
+
+3. If `_claude/setup-progress.md` exists, an earlier chat started the setup. Read it, say in one line what is already done, and ask: "Shall I continue where we stopped?" Go on from the first step that is not ticked, and do not ask again what the file already answers.
+
+Open with: "This takes about 20 minutes, and you can stop at any point and continue later. I'll go one step at a time."
+
+**Stopping and continuing.** After each numbered section below, add a line to `_claude/setup-progress.md`: `- [x] <number and name>: <what was decided, in one line>`. Commit and push it together with what the section created. A later chat, also on another device, continues from that file. The file is deleted in step 8.
+
+## 0b. Show them what they are getting
+
+Before any question. Until setup is finished, the Center shows an example brain: made-up areas, projects, tasks and pages, built into the pages by `_claude/examples.py` and never stored in the repository.
+
+1. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, then publish the Center as "Publishing" in `_claude/skills/sync-second-brain.md` says, and write the link into `_claude/center-url.md`.
+2. Say: "Before we start, have a look at what you are getting: <link>. It is private, only you can open it. Everything in it is an example. Click through the side panel, and read 'How it works' at the bottom of it. Then come back here and write 'continue', now or whenever you like."
+3. Wait. When they come back with questions about what they saw, answer them first.
+4. If this chat cannot publish, say so in one line, describe the Center in three lines instead, and go on.
+
+## 1. Name and how to write
+
+Ask: "What's your name, and how should I write to you? For example short and direct, or more detailed, formal or casual."
+
+## 2. What must never be written here
+
+Explain in two lines: the brain keeps what you tell it and, if you want, what it reads in your mail. Some things should never land in it, and it is easier to say them now than to remove them later. Then show the three that are always there (credentials; bank, card and tax numbers; other people's health, money and private life) and ask: "Is there anything else that must never be written here? For example a group whose stories are confidential, a client's affairs, or a topic you want kept out." None is fine.
+
+Turn each answer into one bullet under the three fixed ones, worded as a rule.
+
+## 3. Who they are
+
+Ask: "Tell me about yourself in a few lines, as you would to a new friend: what you do, where you live, what you care about, what keeps you busy right now." Write a short "Who I am" in their voice, and write the facts into `_claude/memory/01-identity.md`. People they mention go in `_claude/memory/02-people.md`, one line each, with nothing about their health, money or private life.
+
+## 4. Areas
+
+Use AskUserQuestion, multiSelect, header "Areas", with the rows of `_claude/areas.md` as options, each with its Purpose as the description. Question: "These are the parts of life most people keep track of. Which do you want? You can add your own next."
+
+Then ask: "What else takes up your time and thinking? Projects, passions, a path you follow, something you are building. Name each in a few words." From the answer, propose a layout of areas, with projects and collections inside them, and show it as a short tree. Rules for the proposal:
+
+- Two levels at most. An area never finishes; a project has a goal and an end; a collection keeps growing (books, ideas, recipes).
+- Folder names are lowercase, ASCII, hyphenated, unique across the whole brain. Never two folders with the same name in different areas.
+- The first line of each folder's file is its name as the person writes it, for example `# My Podcast` for `my-podcast/`. The pages take their capitals from it.
+- When two areas could hold the same thing, say in each Purpose which one gets it. If they have a personal or spiritual path area and keep `learning/`, the Purpose of `learning/` says that the path's studies and reading belong in that area, not in learning.
+- Several areas that belong together, such as two ventures, may share a `Group:` line in their `CLAUDE.md`. The index lists them under that heading; there is no folder level for it.
+
+Adjust until they agree. Then create each area from `_claude/templates/area-CLAUDE.md` and each project or collection from its template, filling Digest and Purpose from what they said, and `Updated:` with today. Fill the area's Contents table. No placeholder in angle brackets stays in any of them.
+
+## 5. First things
+
+So the brain starts with something in it.
+
+1. Ask: "What are the three to five things on your mind right now? Things to do, to decide, or that are waiting for someone. One line each, with a date if there is one." Write each as a task in the area or project it belongs to, in the format of `_claude/templates/task.md`: a project's "State and next steps", an area's "Open" block. A date they named becomes `· due YYYY-MM-DD`. Something they are waiting for from another person is not a task: it goes into that folder's "Open" block as a plain line.
+2. Offer the starter tasks: for each core area they kept, the "Starter task" from `_claude/areas.md`. Show them as one list and ask: "Shall I add these as first steps? You can drop any." Add the ones they keep, without a date.
+3. Ask: "Is there something you decided recently that you want remembered, and why?" With an answer, append it to that folder's Decisions in the format `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`. None is fine.
+
+## 6. Mail and calendar
+
+Ask with AskUserQuestion, header "Reads", multiSelect, options "Gmail" and "Google Calendar": "Every night the update can also read your mail and calendar, so dates and conversations stay current. It only reads: it never writes, replies or sends. Which may it read?" None is fine.
+
+With Gmail, ask: "Is there a group of people whose mail must never be read, for example clients, patients or participants of a group you run?" With a yes, write the label into the rules and give these steps:
+
+"Mail from these people gets a label, and the update skips everything with that label without opening it.
+1. Open Gmail on a computer.
+2. In the search bar at the top, click the filter icon on the right.
+3. In 'From', enter their addresses with OR between them, or their domain, for example @clinic.example.
+4. Click 'Create filter'.
+5. Tick 'Apply the label', choose 'New label', name it private, and click 'Create'.
+6. Tick 'Also apply filter to matching conversations', then 'Create filter'.
+Write 'done' when it is there."
+
+Fill `{{SOURCES}}` in the root `CLAUDE.md`, for example:
+
+```
+- Gmail, read only, conversations with people since the last pass. Never newsletters, notifications or receipts. Threads labelled `private` are skipped entirely, never opened.
+- Google Calendar, read only, events created or moved since the last pass and the next 30 days. People in events labelled private count as a time, never a name.
+```
+
+Or, with neither: `- None. The brain knows only what I tell it in chats.`
+
+## 7. Old notes
+
+Ask: "Do you already keep notes somewhere you want brought in? A folder of files, notes from another app, an earlier second brain." With a yes, the easiest way first:
+
+- **A few files or some text**: "Attach the files to this chat, or paste the text here." Read them, route each piece to the area, project, collection or memory file it belongs to, and say what went where.
+- **A whole folder**:
+  "1. Open your second-brain page on GitHub.
+  2. Click the folder _claude, then inbox.
+  3. Click 'Add file', then 'Upload files', and drag your folder in.
+  4. Click 'Commit changes'. Write 'done'."
+  The upload lands on `main`, not in this chat: run `git fetch origin main` and `git merge origin/main`, then find the files under `_claude/inbox/`. Read them, route each piece, and move the originals to `_archive/import-YYYY-MM-DD/`.
+- **An earlier second brain built from this kit or similar**: map its folders onto the new areas, show the mapping, and move on their yes. Decisions keep their original dates.
+- Nothing from the exclusion list is imported. Say what was skipped, without its content.
+
+## 8. Write it down
+
+1. In the root `CLAUDE.md`: fill `{{NAME}}`, `{{DATE}}`, `{{IDENTITY}}`, `{{STYLE}}`, `{{EXCLUSIONS}}` (remove the line if none were added) and `{{SOURCES}}`, and remove the "Not set up yet" line.
+2. Replace every `Updated: YYYY-MM-DD` outside `_claude/templates/` with today's date: `_claude/memory/01-identity.md`, `_claude/memory/02-people.md`, `_claude/artifacts.md`, and any folder file that still has it. `grep -rn "YYYY-MM-DD" --include="*.md" . | grep -v _claude/templates | grep "Updated:"` must return nothing.
+3. Write the first diary entry and regenerate `_claude/INDEX.md`, both in the form the nightly agent's file gives.
+4. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, then `python3 _claude/check.py` until it passes. A warning that the nightly job has not run yet is expected at this point. With the "Not set up yet" line gone, this rebuild is what replaces the examples: the pages now show only their own areas, tasks and pages. There is nothing to delete. Delete `_claude/setup-progress.md`.
+5. Write this chat's session note, following `_claude/skills/session-note.md`: the areas created, the first tasks, the decisions.
+6. Commit with the message `Set up the second brain` and push. A cloud chat pushes to its own branch; the nightly job merges it into `main` on its first run.
+
+## 9. Their Center
+
+The Center is the page they will look at. In a private repository on GitHub it cannot be opened as a page, so it is published for them.
+
+1. Publish it as "Publishing" in `_claude/skills/sync-second-brain.md` says, to the link in `_claude/center-url.md` if step 0b made one, so the link they already have keeps working. Otherwise write the new link into that file. Commit and push.
+2. Say: "Your Second Brain Center is now your own: <link>. The examples are gone. It shows your areas, your first tasks, your agents and the pages you publish. Bookmark it."
+3. If this chat cannot publish, say so in one line and that "show my Center" in a later chat does it. Go on.
+
+## 10. The nightly update
+
+The nightly job is the agent in `_claude/agents/nightly.md`. It runs as a routine on claude.ai. It comes after step 8, because its first run has to find a brain that is set up.
+
+If a tool for routines is available to you (RemoteTrigger, or the `/schedule` skill), create it yourself with:
+
+- name: `Second brain nightly`
+- schedule: every day at 02:00 UTC, `0 2 * * *`
+- prompt: `Nightly pass of my second brain. Read _claude/agents/nightly.md in full and follow it exactly.`
+- a new chat for each run, push notification on
+
+Then, or if you could not create it, guide them:
+
+"Last step: switch on the nightly update.
+1. Open https://claude.ai/code/routines in your browser.
+2. If you see 'Second brain nightly', click it and then Edit. If not, click New routine, name it Second brain nightly, set it to daily at 2:00 UTC (that is 3:00 at night in Central Europe in winter, 4:00 in summer), and paste this as the instruction: Nightly pass of my second brain. Read _claude/agents/nightly.md in full and follow it exactly.
+3. Under Repository, choose second-brain.
+4. Under Connectors, add <Gmail and/or Google Calendar, only the ones they chose>. If one is missing, first connect it at https://claude.ai/customize/connectors.
+5. Save, and write 'done'."
+
+Then ask them to start one run by hand from the same page and to write when it has finished, a few minutes later. Check it from this chat: `git fetch --all`, then `git show origin/main:_claude/.last-run`.
+
+- It prints a time: the run worked. Say so.
+- It does not: read `git show origin/main:_claude/agents/runs.md` and look for a branch named `nightly/...` with `git branch -r`. Say in one line what happened. A `nightly/` branch means the routine was not allowed to write to the main branch: merge that branch into `main` yourself if you can push to `main`, tell them what "When something is off" in the README says about it, then ask for one more run.
+
+## 11. How to use it
+
+"Done. How to use it:
+- Open a new chat on second-brain whenever you want, on your phone or computer: in the Claude app, the Code tab, repository second-brain.
+- Talk to it like a friend who keeps notes: what you decided and why, what changed, what you're waiting for. Ask 'what's open in travel?', 'what did I decide about...?'.
+- Tasks: 'todo: book the flight by Friday', 'done: visa', 'what's open this week?'.
+- Your overview is the Second Brain Center, at the link I gave you: dashboard, projects, tasks, agents and the pages you publish. After changing something on it, click the bell at the top right and Sync now. 'Show my Center' in a chat gives you the link again.
+- One chat per topic. Back to the same topic the same day: continue that chat. Next day: a new one. It remembers anyway.
+- To correct it: 'remember that...', 'no, we decided...'.
+- Every morning, after the nightly update, there is a notification. If it has questions, write /review in a chat: five minutes.
+- New folders and agents: /new-area, /new-project, /new-agent.
+- If something looks wrong, the README has a short 'When something is off'."

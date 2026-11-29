@@ -1,0 +1,40 @@
+# Tools
+
+Updated: 2026-11-29. Every skill and agent in this brain. The method is always in `_claude/`; what sits in `.claude/` only points at it.
+
+## Skills
+
+| Command | What it does | Method |
+|---|---|---|
+| `/setup` | Turns a fresh copy of the kit into your brain. Once. | `_claude/skills/setup.md` |
+| `/review` | Works through the questions the nightly job left. | `_claude/skills/review.md` |
+| `/new-area` | Creates an area. | `_claude/skills/new-area.md` |
+| `/new-project` | Creates a project or collection inside an area. | `_claude/skills/new-project.md` |
+| `/new-agent` | Creates an agent from the template. | `_claude/skills/new-agent.md` |
+| `/todo` | Adds, changes and shows tasks. | `_claude/skills/todo.md` |
+| `/sync-second-brain` | Writes what you changed on the Center's pages into the files: tasks and artifacts together. The Center's Sync now button calls it. Also publishes the Center: "show my Center". | `_claude/skills/sync-second-brain.md` |
+| none | How every chat leaves its session note. | `_claude/skills/session-note.md` |
+
+## Agents
+
+| Agent | Area | Runs | Method |
+|---|---|---|---|
+| Nightly | all | Every night, 02:00 UTC, routine "Second brain nightly". Files the day, syncs the Center, lists artifacts, republishes the pages, checks the other agents | `_claude/agents/nightly.md` |
+
+## Machinery
+
+| File | What it does |
+|---|---|
+| `_claude/check.py` | Checks the wiring. |
+| `_claude/agents/runs.md` | The run log: every agent's starts, finishes and stops. |
+| `_claude/artifacts.md` | The list of every published page, which the Artifact library is built from. |
+| `_claude/center.py` | Builds `second-brain-center.html`: dashboard, projects, artifact library, agents, skills. `center.py sync <file>` writes changes made on its pages into the files. |
+| `_claude/templates/second-brain-center.html` | The look of the Center page. |
+| `_claude/templates/agent-center.html` | The look of the agent center, which `center.py` builds as `_claude/agent-center.html`. |
+| `_claude/examples.py` | The example brain the Center and the board show until setup is done. Built into the pages, never stored in the repository. |
+| `_claude/tasks.py` | Collects every task into `_claude/TODO.md` and the board `_claude/task-management-board.html`. |
+| `_claude/templates/task.md` | The task line format, with examples. |
+| `_claude/templates/task-management-board.html` | The look of the board. Edit here, never in `task-management-board.html`. |
+| `_claude/hooks/note.py` | At a chat's start: fetches the latest files on a computer, names the chat's note. At its end: rebuilds the pages if files changed, asks for the note. |
+| `.gitattributes` | Keeps the generated pages from clashing when two chats are merged. They are rebuilt anyway. |
+| `.claude/settings.json` | Runs the hook. Allows the check, the two page builders and git without asking each time. |
