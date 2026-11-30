@@ -550,8 +550,8 @@ GITHUB = ('<a class="ghlink" href="https://github.com/{repo}" target="_blank" re
 
 
 def dates_html():
-    """The header's "coming up" mark, from relationships/dates.md: `- MM-DD · Name · what it is · what I want to do`.
-    The dates travel in the page and a script picks the ones in the next 14 days when the page is opened,
+    """The header's "coming up" mark, from relationships/dates.md: `- MM-DD · Name · what it is · what I want to do`,
+    with ` · in calendar` at the end once its yearly event exists. The dates travel in the page and a script picks the ones in the next 14 days when the page is opened,
     so the mark is right on the day itself, not only on the day the page was built."""
     path = T.CONTENT / "relationships" / "dates.md"
     if T.EXAMPLE or not path.exists():
@@ -560,7 +560,7 @@ def dates_html():
     for line in read(path).split("\n"):
         m = re.match(r"- (\d\d)-(\d\d) · (.+)$", line.strip())
         if m and 1 <= int(m.group(1)) <= 12 and 1 <= int(m.group(2)) <= 31:
-            parts = [x.strip() for x in m.group(3).split(" · ")]
+            parts = [x.strip() for x in m.group(3).split(" · ") if x.strip().lower() != "in calendar"]
             rows.append({"m": int(m.group(1)), "d": int(m.group(2)), "n": parts[0], "w": parts[1] if len(parts) > 1 else "",
                          "t": " · ".join(parts[2:])})
     if not rows:
@@ -568,7 +568,7 @@ def dates_html():
     return (f'<details class="bell dates" id="dates" hidden data-d="{esc(json.dumps(rows, ensure_ascii=False))}">'
             '<summary aria-label="Dates coming up" title="Dates coming up"><svg viewBox="0 0 24 24" aria-hidden="true">'
             '<path d="M4.5 11h15v9h-15zM3.5 7.5h17V11h-17zM12 7.5V20M12 7.5c-1.2-3-5-3.6-5-1.4 0 1.6 2.6 1.4 5 1.4zm0 0c1.2-3 5-3.6 5-1.4 0 1.6-2.6 1.4-5 1.4z"/></svg>'
-            '<span class="badge" id="dates-n" hidden></span></summary>'
+            '<span class="badge" id="dates-n" hidden></span><span class="dtext" id="dates-t"></span></summary>'
             '<div class="bellpop"><h3>Coming up</h3><ul id="dates-list"></ul>'
             '<p class="bellbuilt">The next 14 days, from relationships/dates.md</p></div></details>')
 

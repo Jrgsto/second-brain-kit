@@ -246,7 +246,10 @@ body{padding:0;display:flex;flex-direction:column}
 #sync-list li{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:13px}
 #sync-list li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sync-list li em{font-style:normal;font-size:11.5px;color:var(--banner-ink);background:var(--banner);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
-.bell.dates.today > summary{color:var(--accent)} .bell.dates .badge{background:var(--accent)}
+.bell.dates > summary{width:auto;padding:0 10px;gap:8px} .bell.dates .badge{position:static;transform:none}
+.dtext{font-size:13px;font-weight:500;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.dtext{display:none} .bell.dates > summary{width:36px;padding:0} .bell.dates .badge{position:absolute}}
+.bell.dates.today > summary{color:var(--accent);background:var(--accent-soft)} .bell.dates .badge{background:var(--accent)}
 #dates-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 #dates-list li{font-size:13px;line-height:1.4;padding:8px 10px;border-radius:9px;background:var(--col)}
 #dates-list li.now{background:var(--accent-soft)} #dates-list b{display:block} #dates-list span{color:var(--muted);font-size:12px}
@@ -479,7 +482,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
           <p class="bellnote" id="sync-note">Changes you make on the task board or in the artifact library show up here until they are written into your files.</p>
           <ul id="sync-list"></ul>
           <a class="copy" id="sync-go" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Sync now</a>
-          <p class="bellbuilt">Pages last rebuilt 2026-11-30 20:28 UTC</p>
+          <p class="bellbuilt">Pages last rebuilt 2026-11-30 20:30 UTC</p>
         </div>
       </details>
     </header>
@@ -543,7 +546,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
         <div class="tablewrap">
           <table>
             <thead><tr><th>Say this in a chat</th><th>What it does</th></tr></thead>
-            <tbody><tr><td><code>/setup</code></td><td>Turns a fresh copy of the kit into your brain. Once.</td></tr><tr><td><code>/review</code></td><td>Works through the questions the nightly job left.</td></tr><tr><td><code>/new-area</code></td><td>Creates an area.</td></tr><tr><td><code>/new-project</code></td><td>Creates a project or collection inside an area.</td></tr><tr><td><code>/new-agent</code></td><td>Creates an agent from the template.</td></tr><tr><td><code>/todo</code></td><td>Adds, changes and shows tasks.</td></tr><tr><td><code>/sync-second-brain</code></td><td>Writes what you changed on the Center's pages into the files: tasks and artifacts together. The Center's Sync now button calls it. Also publishes the Center: &quot;show my Center&quot;.</td></tr><tr><td><code>/update</code></td><td>Brings the system files to the kit's current version and switches optional parts on. Never touches content.</td></tr><tr><td><code>/reader</code></td><td>What a reader is and how to trim it, switch it off, or make a designed page from a collection. Every folder with something to read has one already.</td></tr><tr><td><code>none</code></td><td>How every chat leaves its session note.</td></tr></tbody>
+            <tbody><tr><td><code>/setup</code></td><td>Turns a fresh copy of the kit into your brain. Once.</td></tr><tr><td><code>/review</code></td><td>Works through the questions the nightly job left.</td></tr><tr><td><code>/new-area</code></td><td>Creates an area.</td></tr><tr><td><code>/new-project</code></td><td>Creates a project or collection inside an area.</td></tr><tr><td><code>/new-agent</code></td><td>Creates an agent from the template.</td></tr><tr><td><code>/todo</code></td><td>Adds, changes and shows tasks.</td></tr><tr><td><code>/sync-second-brain</code></td><td>Writes what you changed on the Center's pages into the files: tasks and artifacts together. The Center's Sync now button calls it. Also publishes the Center: &quot;show my Center&quot;.</td></tr><tr><td><code>/dates</code></td><td>Adds a birthday or another date to remember, and its yearly calendar event with a reminder at 9:00 if the calendar may be written.</td></tr><tr><td><code>/update</code></td><td>Brings the system files to the kit's current version and switches optional parts on. Never touches content.</td></tr><tr><td><code>/reader</code></td><td>What a reader is and how to trim it, switch it off, or make a designed page from a collection. Every folder with something to read has one already.</td></tr><tr><td><code>none</code></td><td>How every chat leaves its session note.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -829,7 +832,9 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
     if (s.days === 0) li.className = "now";
     li.appendChild(b); li.appendChild(sp); list.appendChild(li);
   });
-  var n = document.getElementById("dates-n"); n.textContent = soon.length; n.hidden = false;
+  var n = document.getElementById("dates-n"); n.textContent = soon.length; n.hidden = soon.length < 2;
+  var f = soon[0], what = f.r.w ? f.r.w.toLowerCase() : "";
+  document.getElementById("dates-t").textContent = f.r.n + (what ? ", " + what : "") + (f.days === 0 ? " today" : f.days === 1 ? " tomorrow" : " in " + f.days + " days");
   if (soon[0].days === 0) el.classList.add("today");
   el.hidden = false;
 })();

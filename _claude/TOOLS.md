@@ -13,6 +13,7 @@ Updated: 2026-11-29. Every skill and agent in this brain. The method is always i
 | `/new-agent` | Creates an agent from the template. | `_claude/skills/new-agent.md` |
 | `/todo` | Adds, changes and shows tasks. | `_claude/skills/todo.md` |
 | `/sync-second-brain` | Writes what you changed on the Center's pages into the files: tasks and artifacts together. The Center's Sync now button calls it. Also publishes the Center: "show my Center". | `_claude/skills/sync-second-brain.md` |
+| `/dates` | Adds a birthday or another date to remember, and its yearly calendar event with a reminder at 9:00 if the calendar may be written. | `_claude/skills/dates.md` |
 | `/update` | Brings the system files to the kit's current version and switches optional parts on. Never touches content. | `_claude/skills/update.md` |
 | `/reader` | What a reader is and how to trim it, switch it off, or make a designed page from a collection. Every folder with something to read has one already. | `_claude/skills/reader.md` |
 | none | How every chat leaves its session note. | `_claude/skills/session-note.md` |
