@@ -446,9 +446,19 @@ def projects_view(folders, all_tasks, arts):
             rows += "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{esc(plain(txt, 60))}</a><em>link</em></li>' for txt, u in c.get("links", []))
             right.append(f'<div class="pblk"><h4>Artifacts and links</h4><ul class="plinks">{rows}</ul></div>')
         if c["files"]:
-            more = f'<span class="fc more">+{len(c["files"]) - 8} more</span>' if len(c["files"]) > 8 else ""
-            right.append('<div class="pblk"><h4>Content</h4><div class="fchips">' + "".join(
-                f'<span class="fc">{esc(p.name + ("/" if p.is_dir() else ""))}</span>' for p in c["files"][:8]) + more + "</div></div>")
+            # folders first, then files; each one opens: on GitHub when the brain has a repository, else the file itself
+            items = sorted(c["files"], key=lambda p: (not p.is_dir(), p.name.lower()))
+            def chip(p):
+                name = esc(p.name + ("/" if p.is_dir() else ""))
+                if T.EXAMPLE:
+                    return f'<span class="fc">{name}</span>'
+                return f'<a class="fc" href="{esc(file_link(str(p.relative_to(T.CONTENT)), p.is_dir()))}" target="_blank" rel="noopener">{name}</a>'
+            folder = path_of(c)
+            whole = (f'<a class="fc more" href="{esc(file_link(folder, True))}" target="_blank" rel="noopener">Open the folder</a>'
+                     if folder and not T.EXAMPLE else "")
+            shown = items[:14]
+            rest = (f'<span class="fc more">+{len(items) - len(shown)} more in the folder</span>' if len(items) > len(shown) else "")
+            right.append('<div class="pblk"><h4>Content</h4><div class="fchips">' + "".join(chip(p) for p in shown) + rest + whole + "</div></div>")
         if left and right:
             out.append(f'<div class="pcols"><div class="pcol">{"".join(left)}</div><div class="pcol">{"".join(right)}</div></div>')
         elif left or right:
@@ -514,10 +524,15 @@ GITHUB = ('<a class="ghlink" href="https://github.com/{repo}" target="_blank" re
 
 
 
-def file_link(rel):
-    """Where a file in the brain opens: on GitHub when the brain has a repository, else the file itself."""
+def file_link(rel, is_dir=False):
+    """Where a file or folder of the brain opens: on GitHub when the brain has a repository, else the file itself."""
     repo = T.repo_slug()
-    return f"https://github.com/{repo}/blob/main/{rel}" if repo else rel
+    return f"https://github.com/{repo}/{'tree' if is_dir else 'blob'}/main/{rel}" if repo else rel
+
+
+def path_of(c):
+    """The folder of a card, relative to the brain: 'area' or 'area/project'."""
+    return c.get("where", "")
 
 
 def reviews():
