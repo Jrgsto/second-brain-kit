@@ -25,7 +25,7 @@ On the 1st of each month, after the nightly agent. The window is the calendar mo
 
 | Kind | What |
 |---|---|
-| Files | The Mirror review of the month in `inner-journey/mirror/`, if there is one. Every file in `inner-journey/` changed during the month. The month's session notes that name `inner-journey` as their folder, and the month's diary entries. Decision, insight and learning lines dated in the month in `inner-journey/` and its folders: the insights are its main source. Last month's rollup in `inner-journey/rollups/`, and only that one. |
+| Files | The Mirror review of the month in `inner-journey/mirror/`, if there is one. Every file in `inner-journey/` changed during the month. The month's session notes that name `inner-journey` as their folder, and the month's diary entries. Decision and insight lines dated in the month in `inner-journey/` and its folders: the insights are its main source. Last month's rollup in `inner-journey/rollups/`, and only that one. |
 | Apps | None. |
 
 ## What it writes

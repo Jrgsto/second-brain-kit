@@ -238,8 +238,7 @@ def build():
             f"# {title}\n\nKind: area\nUpdated: {TODAY.isoformat()}\n\n## Digest\n\n{digest}\n\n## Purpose\n\n{purpose}\n\n## Standing rules\n\n\n"
             f"## Contents\n\n| Folder | Kind | State in one line | Next step |\n|---|---|---|---|\n{contents}\n\n## Agents\n\n\n"
             f"## Open\n\n{task_lines(area, area)}\n\n## Decisions\n\n\n## Insights\n\n"
-            + "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in INSIGHTS.get((area, area), [])) + "\n\n## Learnings\n\n"
-            + "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in LEARNINGS.get((area, area), [])) + "\n", encoding="utf-8")
+            + "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in INSIGHTS.get((area, area), []) + LEARNINGS.get((area, area), [])) + "\n", encoding="utf-8")
         for f, (ptitle, kind, pdigest, goal, decisions) in subs:
             (root / area / f).mkdir()
             dec = "\n".join(f"- **{day(n)}** · {text} [#{tag}]" for n, text, tag in decisions)
@@ -247,9 +246,8 @@ def build():
                 body = (f"## What goes in\n\n{pdigest}\n\n## Format\n\nTitle, author, when I read it, and three lines on what stayed.\n\n## Index\n\n"
                         f"- A book about walking\n- A book about attention\n")
             else:
-                seen = "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in INSIGHTS.get((area, f), []))
-                found = "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in LEARNINGS.get((area, f), []))
-                body = (f"## Digest\n\n{pdigest}\n\n## Context and goal\n\n{goal}\n\n## Decisions\n\n{dec}\n\n## Insights\n\n{seen}\n\n## Learnings\n\n{found}\n\n## How we work here\n\n\n## Agents\n\n\n"
+                seen = "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in INSIGHTS.get((area, f), []) + LEARNINGS.get((area, f), []))
+                body = (f"## Digest\n\n{pdigest}\n\n## Context and goal\n\n{goal}\n\n## Decisions\n\n{dec}\n\n## Insights\n\n{seen}\n\n## How we work here\n\n\n## Agents\n\n\n"
                         f"## State and next steps\n\n{TODAY.isoformat()}. {pdigest}\n\n{task_lines(area, f)}\n\n## Ruled out, and why\n\n")
             (root / area / f / "CLAUDE.md").write_text(f"# {ptitle}\n\nKind: {kind}\nUpdated: {TODAY.isoformat()}\n\n{body}", encoding="utf-8")
     entries = []

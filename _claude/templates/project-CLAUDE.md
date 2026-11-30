@@ -17,11 +17,7 @@ Updated: YYYY-MM-DD
 
 ## Insights
 
-<What I recognised or understood along the way, in my own words, appended and never rewritten: `- **YYYY-MM-DD** · The insight [#tag]`. Empty is fine.>
-
-## Learnings
-
-<What was found out here and is worth keeping: a finding, a fact, a way that works. Appended, never rewritten: `- **YYYY-MM-DD** · What was learned [#tag]`. Empty is fine.>
+<What I recognised, understood or found out along the way and want to keep, appended and never rewritten: `- **YYYY-MM-DD** · The insight [#tag]`. In my own words when I said it. Empty is fine.>
 
 ## How we work here
 
