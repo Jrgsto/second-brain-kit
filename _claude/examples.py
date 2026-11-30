@@ -137,6 +137,9 @@ def build():
     (base / "artifacts.md").write_text("# Artifacts\n\n## Entries\n\n" + "\n".join(entries) + "\n", encoding="utf-8")
     for i, (ago, where) in enumerate(ACTIVITY):
         (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(f"# Session note\n\nFolder: {where}\n", encoding="utf-8")
+    (root / "meetings").mkdir()
+    for ago, slug, title, where in ((2, "movers-visit", "Visit from the movers", "home/moving-house"), (6, "conversation-group", "Conversation group, first evening", "learning/spanish")):
+        (root / "meetings" / f"{day(-ago)}-{slug}.md").write_text(f"# {title}\n\nDate: {day(-ago)}\nFolder: {where}\n", encoding="utf-8")
     # reflections and rollups, so the dashboard shows where they will be linked; the files are empty
     monday = TODAY - datetime.timedelta(days=TODAY.weekday())
     for k in (1, 2, 3):

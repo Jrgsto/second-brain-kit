@@ -26,7 +26,7 @@ Every Monday, after the nightly agent has filed the Sunday. The window is the la
 
 | Kind | What |
 |---|---|
-| Files | The week's session notes in `_claude/inbox/done/` and `_claude/inbox/`, by the date in their name. The week's entries in `_claude/diary/`. Decision lines dated in the week, in every folder's `CLAUDE.md`. `_claude/TODO.md` and task lines, for what was finished, what slipped past its date and what was dropped. Every file in `inner-journey/` outside `mirror/` and `rollups/`. The section "Who I am" of the root `CLAUDE.md`, as the owner's own stated values. In `inner-journey/mirror/`: last week's review, and only that one. |
+| Files | The week's session notes in `_claude/inbox/done/` and `_claude/inbox/`, by the date in their name. The week's entries in `_claude/diary/`. Decision lines dated in the week, in every folder's `CLAUDE.md`. `_claude/TODO.md` and task lines, for what was finished, what slipped past its date and what was dropped. The week's meeting records in `meetings/`, by the date in their name, above all their "How I showed up" block. Every file in `inner-journey/` outside `mirror/` and `rollups/`. The section "Who I am" of the root `CLAUDE.md`, as the owner's own stated values. In `inner-journey/mirror/`: last week's review, and only that one. |
 | Apps | None. |
 
 ## What it writes
@@ -43,7 +43,7 @@ Nothing else. Everything else is read only.
 2. Create the empty file `_claude/.running-mirror`.
 3. `git pull`. Read the root `CLAUDE.md`: its exclusion list is binding. If `inner-journey/mirror/YYYY-Www.md` for the window exists, an earlier run got this far: write no second review, say so in the run log, and go to step 9.
 4. Read last week's review, if there is one: its patterns and its challenge, to say what held and what changed.
-5. Gather the week from the sources above. Note the plain counts first: chats, decisions, tasks finished, tasks that slipped, and which areas the week went to.
+5. Gather the week from the sources above. Note the plain counts first: chats, meetings, decisions, tasks finished, tasks that slipped, and which areas the week went to. From a meeting record take only what it says the owner did; other people appear only through what they decided or took on.
 6. Read for these, about the owner only:
    - **Patterns and behaviour.** Something that recurs twice or more this week, or that last week's review named and this week repeats. One instance is an observation, not a pattern, and is called that.
    - **Blind spots.** What the record shows and the owner did not take up: a task moved three times, a question in a note never answered, an area that went quiet, a "should" that keeps returning.
@@ -55,7 +55,7 @@ Nothing else. Everything else is read only.
    ```markdown
    # Mirror · YYYY-Www
 
-   Week YYYY-MM-DD to YYYY-MM-DD. N chat notes, N decisions, N tasks finished, N slipped. Most of the week went to: <areas>.
+   Week YYYY-MM-DD to YYYY-MM-DD. N chat notes, N meetings, N decisions, N tasks finished, N slipped. Most of the week went to: <areas>.
 
    ## Patterns and behaviour
 

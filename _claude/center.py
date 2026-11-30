@@ -145,6 +145,11 @@ def activity(folders, all_tasks):
             for w in (x.strip().strip("`").rstrip("/") for x in named.group(1).split(",")):
                 if w in known:
                     add(w, m.group(1))
+    for rec in (T.CONTENT / "meetings").glob("2*.md"):
+        named = re.search(r"^Folder: *(.+)$", read(rec), re.M)
+        for w in (x.strip().strip("`").rstrip("/") for x in (named.group(1).split(",") if named else [])):
+            if w in known:
+                add(w, rec.name[:10])
     return act
 
 
@@ -487,6 +492,13 @@ def reviews():
     mirrors = sorted(R.glob("*/mirror/2*.md"), reverse=True)[:4]
     inner = sorted(R.glob("*/rollups/2*.md"), reverse=True)[:4]
     months = sorted(set(p.with_suffix("") for p in (R / "rollups").glob("2*.*")), reverse=True)[:4]
+    meets = sorted((R / "meetings").glob("2*.md"), reverse=True)[:4]
+    if meets:
+        rows = []
+        for p in meets:
+            m = re.match(r"\s*# +(.+)", read(p))
+            rows.append((f"{p.name[:10]} · {m.group(1).strip() if m else p.stem[11:]}", file_link(str(p.relative_to(R)))))
+        out.append(("Meetings", rows))
     if mirrors:
         out.append(("Weekly mirror", [(p.stem.replace("-W", ", week "), file_link(str(p.relative_to(R)))) for p in mirrors]))
     if inner:
@@ -515,7 +527,7 @@ def reviews_html(example=False):
         return ""
     cols = "".join(f'<div class="rvcol"><h3>{esc(g)}</h3><ul>' + "".join(
         (f'<li>{esc(label)}</li>' if example else f'<li><a href="{esc(link)}" target="_blank" rel="noopener">{esc(label)}</a></li>') for label, link in rows) + "</ul></div>" for g, rows in groups)
-    return ('<details class="sec" open><summary>' + CHEV + '<h2>Reflections and rollups</h2></summary>'
+    return ('<details class="sec" open><summary>' + CHEV + '<h2>Meetings, reflections and rollups</h2></summary>'
             f'<div class="secbody"><div class="rvgrid">{cols}</div>'
             '<p class="rvnote">' + ('Examples. In your own brain each one is a link that opens the file. ' if example else 'Links open the file. ')
             + 'Weekly mirrors and the inner path are private: they are never shown or quoted on a page.</p></div></details>')
@@ -585,9 +597,10 @@ def build_rollup(month):
     chats = sum(1 for n in list(inbox.glob("*.md")) + list((inbox / "done").glob("*.md")) if n.name.startswith(month))
     done = sum(1 for t in all_tasks if t["status"] == "done" and in_month(t["done"]))
     pages = sum(1 for e in artifacts(folders) if in_month(e["date"]))
+    meetings = sum(1 for m in (T.CONTENT / "meetings").glob(f"{month}-*.md"))
     active = len({d for per in per_area.values() for d in per})
     tiles = "".join(f'<div class="tile"><b>{n}</b><span>{label}</span></div>' for n, label in
-                    ((active, "active days"), (chats, "chats"), (decisions, "decisions"), (done, "tasks finished"), (pages, "pages published")))
+                    ((active, "active days"), (chats, "chats"), (meetings, "meetings"), (decisions, "decisions"), (done, "tasks finished"), (pages, "pages published")))
     text = read(ROOT / "rollups" / f"{month}.md")
     body = "".join(f"<h2>{esc(h.strip())}</h2>{para_html(b)}" for h, b in re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", text, re.M | re.S))
     title = first.strftime("%B %Y")
@@ -660,6 +673,9 @@ def build():
         rows.append(f'<label class="acard{" isbad" if a["bad"] else ""}" for="n-agents" title="{esc(a["note"])}">'
                     f'<span class="pill {cls}">{label}</span><b>{esc(a["title"])}</b>'
                     f'<span class="when">Last run: {esc(ago(a["last"]))}</span></label>')
+    for a in available_agents():
+        rows.append(f'<label class="acard avail" for="n-agents" title="Comes with the kit. Off until you switch it on.">'
+                    f'<span class="pill idle">Available</span><b>{esc(a["title"])}</b><span class="when">Not switched on</span></label>')
     agents_html = "".join(rows) or '<p class="empty">No agents yet. Say /new-agent in a chat to make one.</p>'
     if bad:
         health = (f'<div class="health bad"><b>{len(bad)} agent{"s" if len(bad) != 1 else ""} need{"" if len(bad) != 1 else "s"} attention.</b> '
@@ -715,6 +731,18 @@ def para_html(body):
     return "".join(out)
 
 
+def available_agents():
+    """The ready-made agents of the kit that are not switched on: templates with no file in _claude/agents/."""
+    out = []
+    for f in sorted((BASE / "templates" / "agents").glob("*.md")):
+        if (BASE / "agents" / f.name).exists():
+            continue
+        text = read(f)
+        m = re.match(r"\s*# +(.+)", text)
+        out.append({"name": f.stem, "title": m.group(1).strip() if m else f.stem, "runs": header(text, "Runs") or "", "text": text})
+    return out
+
+
 def build_agent_center(agents):
     template = read(BASE / "templates" / "agent-center.html")
     runs = runs_by_agent()
@@ -751,6 +779,18 @@ def build_agent_center(agents):
             f'<div class="actions">{actions}</div><div class="blocks">{blocks}</div>'
             f'<h4>Runs, newest first</h4><div class="tablewrap"><table><thead><tr><th>When (UTC)</th><th>Result</th><th>Detail</th></tr></thead>'
             f'<tbody>{history}</tbody></table></div><p class="file">File: _claude/agents/{esc(a["name"])}.md</p></div></details>')
+    for a in available_agents():
+        when = a["runs"].split(", as the routine")[0].replace("scheduled, ", "").strip().capitalize()
+        ask = f"Add the {a['title'].lower()} agent to my second brain, as the setup's Helpers step describes."
+        blocks = "".join(f'<div class="blk"><h4>{h}</h4>{para_html(section(a["text"], h)) or "<p class=note>Not filled in.</p>"}</div>'
+                         for h in ("What it is for", "What it does not do", "What it reads", "What it writes"))
+        cards.append(
+            f'<details class="agent g-avail avail"><summary><span class="pill idle">Available</span><h2>{esc(a["title"])}</h2>'
+            f'<span class="meta">not switched on</span>'
+            f'<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>'
+            f'<div class="body"><p class="facts">{esc(when)} · comes with the kit, off until you want it</p>'
+            f'<div class="actions"><button type="button" class="act" data-copy="{esc(ask)}" hidden>Copy: switch it on</button></div>'
+            f'<div class="blocks">{blocks}</div><p class="file">Template: _claude/templates/agents/{esc(a["name"])}.md</p></div></details>')
     bad = sum(a["bad"] for a in agents)
     healthy = sum(a["state"] in ("ok", "running") for a in agents)
     fix_all = ("Fix these agents, one after the other. " + " ".join(f"({i}) {f}" for i, f in enumerate(fixes, 1))) if len(fixes) > 1 else (fixes[0] if fixes else "")

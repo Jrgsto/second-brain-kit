@@ -111,6 +111,13 @@ For each one chosen:
 4. Add its row to the Agents table in `_claude/TOOLS.md`, and its line to the "Agents" block of the area it serves (`Area: all` gets only the table row).
 5. Its routine is created in step 10, together with the nightly one.
 
+## 6c. Meetings
+
+Ask with AskUserQuestion, header "Meetings", options "Yes" and "No": "Do you want to keep records of your meetings and calls? You paste your notes or a transcript, or give me a link, and I keep the summary, the decisions and what you promised. Never the transcript itself."
+
+- **Yes.** Then ask: "Do you use a notetaker that records your calls, and is it connected to Claude? If so, which one?" With one, add a line to `{{SOURCES}}` in the root `CLAUDE.md`: `- <Notetaker>, read only, my own meetings, and only when I ask for one or saved it as a link. Never a meeting I did not attend.` and add it to the nightly routine's connectors in step 10. Tell them: "Say /meeting and paste your notes, or give me a link and I fetch it overnight."
+- **No.** Delete the folder `.claude/skills/meeting/` and the `/meeting` row in `_claude/TOOLS.md`. They can ask for it later: "switch on meetings".
+
 ## 7. Old notes
 
 Ask: "Do you already keep notes somewhere you want brought in? A folder of files, notes from another app, an earlier second brain." With a yes, the easiest way first:
@@ -187,6 +194,6 @@ Then ask them to start one run of the nightly update by hand from the same page 
 - One chat per topic. Back to the same topic the same day: continue that chat. Next day: a new one. It remembers anyway.
 - To correct it: 'remember that...', 'no, we decided...'.
 - Every morning, after the nightly update, there is a notification. If it has questions, write /review in a chat: five minutes.
-- Reflections and rollups, if you chose them, are linked on the Center's dashboard as they appear.
+- Meetings: '/meeting' and paste your notes, or give a link. Reflections, rollups and meetings are linked on the Center's dashboard as they appear.
 - New folders and agents: /new-area, /new-project, /new-agent.
 - If something looks wrong, the README has a short 'When something is off'."

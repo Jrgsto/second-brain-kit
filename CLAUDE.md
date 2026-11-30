@@ -55,6 +55,7 @@ In the library, a star marks an artifact as important and the archive button put
 - Nothing archives itself. A finished project moves to `_archive/` only when I say so.
 - New areas, projects and agents are created with `/new-area`, `/new-project` and `/new-agent`, and only when I agree.
 - When a chat turns to something that will last longer than this conversation and has no folder yet, say so once and offer to create one, naming where it would go. On a no, carry on and put the folder as "none" in the session note. Never ask twice in the same chat, and never create it unasked.
+- A meeting becomes a record in `meetings/` with `/meeting`: summary, decisions, actions, never the transcript, and nothing about what other people felt or are like. The nightly job files it.
 - A `mirror/` folder, and `rollups/` inside my inner path area, hold private reflections. Read them only when I ask for one in that chat. Never quote, summarise or copy them into another file, never publish them, and never use them as a source for the memory. The pages link to them by name and date only.
 - `python3 _claude/check.py` says whether the wiring holds. Run it after changing the system.
 

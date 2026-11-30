@@ -15,6 +15,6 @@ Updated: 2026-11-29. The areas the setup offers everyone. Setup creates only the
 
 Always created: `_archive/`, where finished projects go when I move them there. Nothing archives itself.
 
-Never an area: `rollups/`, at the top of the brain, where the monthly rollup keeps its pages. It has no `CLAUDE.md` and holds no tasks.
+Never an area: `rollups/`, at the top of the brain, where the monthly rollup keeps its pages, and `meetings/`, one record per meeting. Neither has a `CLAUDE.md` or holds tasks: a meeting's actions become tasks in the folder it belongs to.
 
 People never get an area. They cut across all of them and live in `_claude/memory/02-people.md`.

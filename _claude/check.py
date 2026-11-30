@@ -44,7 +44,7 @@ TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".csv", ".html", ".py"
 broken, warned = [], []
 
 
-NOT_AREAS = {"rollups"}          # top-level folders that are no area: the monthly rollup's pages
+NOT_AREAS = {"rollups", "meetings"}          # top-level folders that are no area: the monthly rollup's pages
 
 
 def report(level, label, ok, detail=""):

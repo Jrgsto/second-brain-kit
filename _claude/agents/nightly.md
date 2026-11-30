@@ -30,13 +30,14 @@ Once a night, unattended, in a fresh chat on the repository. It can also be star
 
 - `_claude/inbox/` on every branch, and the commits made since the last pass.
 - Gmail and Google Calendar, only if the root `CLAUDE.md` section "Mail and calendar" names them, and only within the limits written there.
+- Meeting records in `meetings/` whose `Filed:` line says `no`, and a meeting notetaker, only if the root file names one and only for records whose `Status:` is `to fetch`.
 - Any file in the brain.
 - The published Center's database, when `_claude/center-url.md` holds a link: the collections `changes`, `new` and `library`.
 - The list of the account's artifacts, titles and links only, to name new entries and find pages that are gone.
 
 ## What it writes
 
-The project, collection and area `CLAUDE.md` files and other files in those folders when a note says what changed in them, `_claude/memory/`, `_claude/diary/`, `_claude/INDEX.md`, `_claude/artifacts.md`, `second-brain-center.html`, `_claude/agent-center.html`, `_claude/TODO.md`, `_claude/task-management-board.html`, `_claude/MORNING.md`, `_claude/REVIEW.md`, `_claude/.last-run`, its lines in `_claude/agents/runs.md`, the flag file `_claude/.running-nightly` while it runs, and moves processed notes to `_claude/inbox/done/`. In the published Center's database it deletes the documents it has applied, and it republishes the Center to its existing link. Nothing else. It never creates an area, project, collection or agent: it proposes them in `REVIEW.md`.
+The project, collection and area `CLAUDE.md` files and other files in those folders when a note says what changed in them, `_claude/memory/`, `_claude/diary/`, `_claude/INDEX.md`, `_claude/artifacts.md`, `second-brain-center.html`, `_claude/agent-center.html`, `_claude/TODO.md`, `_claude/task-management-board.html`, `_claude/MORNING.md`, `_claude/REVIEW.md`, `_claude/.last-run`, the `Status:` and `Filed:` lines and, for a record it fetched, the body of meeting records in `meetings/`, its lines in `_claude/agents/runs.md`, the flag file `_claude/.running-nightly` while it runs, and moves processed notes to `_claude/inbox/done/`. In the published Center's database it deletes the documents it has applied, and it republishes the Center to its existing link. Nothing else. It never creates an area, project, collection or agent: it proposes them in `REVIEW.md`.
 
 ## Steps
 
@@ -58,7 +59,7 @@ Done first, because a chat's work, the setup included, sits on its own branch un
 
 1. Read the root `CLAUDE.md` in full. If it is missing or still says "Not set up yet", this is the first stop condition: close the run as "Stop conditions" says. The exclusion list in it is binding for everything below.
 2. Read `_claude/.last-run`, format `YYYY-MM-DDTHH:MM:SSZ`, UTC. Missing: use the last 7 days. The window runs from that stamp to now.
-3. The material is every note in `_claude/inbox/` (not in `done/`, not in `import/`), plus `git log` since the stamp for changes made without a note.
+3. The material is every note in `_claude/inbox/` (not in `done/`, not in `import/`), every meeting record in `meetings/` whose `Filed:` line says `no`, plus `git log` since the stamp for changes made without a note.
 
 ### 4. Gather mail and calendar
 
@@ -70,7 +71,9 @@ Only what the root `CLAUDE.md` allows, within the window.
 
 ### 5. File
 
-Work note by note, then mail, then calendar.
+Work note by note, then meeting records, then mail, then calendar.
+
+0. **Meetings.** First complete the records whose `Status:` is `to fetch`: read the link or the notetaker entry in their `Source:` line, fill the record as `_claude/skills/meeting.md` says, and set `Status: complete`. One that cannot be read stays as it is and is named in `MORNING.md` under "Noticed" with the reason. Then file each complete record with `Filed: no` like a note: its decisions go into the Decisions of the folder its `Folder:` line names, each `- Mine:` action becomes a task there, each other person's action becomes a plain line in that folder's "Open" block, and the diary gets the meeting under **Done**. Set `Filed:` to today. "How I showed up" is never copied anywhere.
 
 1. **Folders.** Each note names its folder. Update that folder's `CLAUDE.md`: Digest and State and next steps are rewritten and dated, Decisions are appended in the format `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`, never rewritten. A collection gets its entry and its Index line. When the note names no folder or a folder that does not exist, do not create one: add an item to `REVIEW.md` proposing where it belongs.
 2. **Areas.** Keep each area's Contents table and Digest in line with its folders.
@@ -132,7 +135,7 @@ Run `python3 _claude/center.py status`. For every agent it reports as stopped, d
 
    <the output of `python3 _claude/tasks.py due`>
 
-   Read: N chat notes, N mail conversations, N calendar changes.
+   Read: N chat notes, N meeting records, N mail conversations, N calendar changes.
    Center sync: <one of the four outcomes of step 6>
 
    ## Changed
@@ -205,5 +208,6 @@ The run log is `_claude/agents/runs.md`, one line per event, appended, never edi
 | 2026-11-29 | Syncs the Center: task and artifact changes from its database, in its own step, reported as "Center sync:" | Changes made on the pages must reach the files without a click |
 | 2026-11-29 | Lists new artifacts with their own titles, tags pages that are gone, never deletes | The Artifact library is built from the list |
 | 2026-11-29 | Merges the chat branches before checking that the brain is set up; steps renumbered 1 to 11 | The setup chat's own branch has to be merged before the first run can see a set-up brain |
+| 2026-11-30 | Files meeting records from `meetings/`, and fetches the ones saved as a link | Meetings come in through one filer, like everything else |
 | 2026-11-29 | Republishes the Center after rebuilding | The published page should match the files every morning |
 
