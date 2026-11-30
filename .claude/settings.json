@@ -4,6 +4,8 @@
       "Bash(python3 _claude/check.py:*)",
       "Bash(python3 _claude/tasks.py:*)",
       "Bash(python3 _claude/center.py:*)",
+      "Bash(python3 _claude/reader.py:*)",
+      "Bash(python3 _claude/update.py:*)",
       "Bash(git status:*)",
       "Bash(git pull:*)",
       "Bash(git add:*)",

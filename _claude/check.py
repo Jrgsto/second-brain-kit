@@ -187,6 +187,21 @@ def main():
             dangling.append(f"TOOLS.md names {t}, which does not exist")
     report("BROKEN", "skill and agent pointers resolve", not dangling, "; ".join(dangling))
 
+    # The kit's version. In the kit itself the lock must match the files, or brains would update to a stale record.
+    try:
+        import json
+        import update as U
+        lock = json.loads((BASE / "kit-lock.json").read_text(encoding="utf-8")) if (BASE / "kit-lock.json").exists() else {}
+        if not set_up:
+            _, ents, _ = U.entries(ROOT, ROOT)
+            stale = sorted(dst for src, dst, _, mod in ents if not mod and dst not in U.OWN and lock.get("files", {}).get(dst) != U.sha(ROOT / src))
+            report("BROKEN", "the kit's lock matches its files", not stale,
+                   f"run python3 _claude/update.py release ({len(stale)} behind: {', '.join(stale[:4])})")
+        else:
+            report("WARN", "this brain records its kit version", bool(lock.get("version")), "no _claude/kit-lock.json: run /update once")
+    except Exception as e:
+        report("WARN", "update.py can read the kit files", False, str(e))
+
     # 5b. Optional parts are whole: switched on with everything they need, or not there at all
     half = []
     has = lambda name: (BASE / "agents" / f"{name}.md").exists()

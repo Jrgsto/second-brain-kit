@@ -39,6 +39,7 @@ After that, open a new chat on `second-brain` whenever you want to think somethi
 - **Mornings.** The nightly update leaves a summary of what it did. If it has questions, write `/review` in a chat: five minutes.
 - **Optional parts.** If you switched them on: `/meeting` turns pasted notes, a transcript or a link into a meeting record, and what you promised becomes a task. The rollups arrive on the 1st of each month, on the Rollups page of your Center. To add one later, say "switch on meeting notes" or "add the monthly rollup".
 - **Reading what is in a folder.** In the Center, the Content card of a project or collection opens a reader over the page: the pieces listed on the left, the chosen one on the right. It builds itself from the files. `Reader: off` in a folder's `CLAUDE.md` switches it off, `Reader: without drafts` trims it.
+- **Updates.** Say "/update" or "is there a new version of the kit?". Claude shows what would change, asks, and replaces only the kit's own files: the pages, the skills, the scripts. Nothing you wrote is touched, and one `git revert` undoes it. The same command switches an optional part on later.
 - **New things.** `/new-area`, `/new-project`, `/new-agent` create a folder or an agent from the templates.
 
 Only chats opened on your `second-brain` repository reach your memory. A normal Claude chat does not.

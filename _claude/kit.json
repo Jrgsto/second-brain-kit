@@ -1,0 +1,70 @@
+{
+  "version": "1.0.0",
+  "source": "Jrgsto/second-brain-kit",
+  "core": [
+    "_claude/kit.json",
+    "_claude/update.py",
+    "_claude/center.py",
+    "_claude/tasks.py",
+    "_claude/reader.py",
+    "_claude/check.py",
+    "_claude/examples.py",
+    "_claude/hooks/*.py",
+    "_claude/templates/**/*",
+    "_claude/skills/*.md",
+    ".claude/skills/*/SKILL.md",
+    "second-brain-kit-design.html",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    ".gitattributes"
+  ],
+  "merge": [
+    "_claude/agents/nightly.md",
+    "_claude/TOOLS.md",
+    ".claude/settings.json",
+    ".gitignore"
+  ],
+  "modules": {
+    "meetings": {
+      "what": "Meeting notes: the /meeting skill and the Meeting notes page",
+      "on_if": ".claude/skills/meeting/SKILL.md",
+      "files": [
+        {
+          "from": "_claude/templates/skills/meeting/SKILL.md",
+          "to": ".claude/skills/meeting/SKILL.md"
+        }
+      ]
+    },
+    "mirror": {
+      "what": "The Mirror: a monthly look at how you work",
+      "on_if": "_claude/agents/mirror.md",
+      "merge": [
+        {
+          "from": "_claude/templates/agents/mirror.md",
+          "to": "_claude/agents/mirror.md"
+        }
+      ]
+    },
+    "inner-rollup": {
+      "what": "The monthly rollup of the inner path",
+      "on_if": "_claude/agents/inner-rollup.md",
+      "merge": [
+        {
+          "from": "_claude/templates/agents/inner-rollup.md",
+          "to": "_claude/agents/inner-rollup.md"
+        }
+      ]
+    },
+    "monthly-rollup": {
+      "what": "The monthly rollup of everything",
+      "on_if": "_claude/agents/monthly-rollup.md",
+      "merge": [
+        {
+          "from": "_claude/templates/agents/monthly-rollup.md",
+          "to": "_claude/agents/monthly-rollup.md"
+        }
+      ]
+    }
+  }
+}
