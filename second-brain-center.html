@@ -160,7 +160,12 @@ body{padding:0;display:flex;flex-direction:column}
 .topbar{position:absolute;inset:0 0 auto 0;height:48px;display:flex;align-items:center;justify-content:flex-end;padding:0 max(20px, env(safe-area-inset-right, 0px)) 0 20px;border-bottom:1px solid var(--line);background:var(--surface);z-index:30}
 .exribbon{margin-right:auto;font-size:12.5px;font-weight:600;color:var(--banner-ink);background:var(--banner);border-radius:999px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ghlink{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;color:var(--muted);margin-left:auto}
-.exribbon + .ghlink{margin-left:8px}
+.howlink{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;margin-left:auto}
+.howlink svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.howlink:hover{background:var(--col);color:var(--ink)}
+#n-how:checked ~ .shell .howlink{background:var(--accent-soft);color:var(--accent)}
+.exribbon + .howlink{margin-left:8px} .howlink + .ghlink{margin-left:2px}
+@media (max-width:640px){.howlink span{display:none} .howlink{padding:0 9px}}
 .ghlink:hover{background:var(--col);color:var(--ink)}
 .ghlink svg{width:20px;height:20px;fill:currentColor}
 .pill.wait{background:var(--banner);color:var(--banner-ink)}
@@ -461,6 +466,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
   <div class="main">
     <header class="topbar">
       <span class="exribbon">Example content. Setup replaces it with your own.</span>
+      <label class="howlink" for="n-how" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 114 2.2c-1 .7-1.5 1.2-1.5 2.3M12 17v.3"/></svg><span>How it works</span></label>
       
       <details class="bell" id="sync-all" data-repo="" data-brain="example">
         <summary aria-label="Changes not synced" title="Changes not synced"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 004 0"/></svg><span class="badge" id="sync-n" hidden></span></summary>
@@ -469,7 +475,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
           <p class="bellnote" id="sync-note">Changes you make on the task board or in the artifact library show up here until they are written into your files.</p>
           <ul id="sync-list"></ul>
           <a class="copy" id="sync-go" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Sync now</a>
-          <p class="bellbuilt">Pages last rebuilt 2026-11-30 20:15 UTC</p>
+          <p class="bellbuilt">Pages last rebuilt 2026-11-30 20:17 UTC</p>
         </div>
       </details>
     </header>
