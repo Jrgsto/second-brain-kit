@@ -28,6 +28,7 @@ AREAS = {
     "health": ("Health", "My own body and mind: sport, doctors, appointments, routines.", "Running three times a week. Dentist check-up to book."),
     "learning": ("Learning", "Courses, skills and general reading.", "Spanish course, chapter 4. A growing list of books."),
     "home": ("Home", "Where I live: moves, household, repairs.", "Moving in spring. Collecting quotes from movers."),
+    "inner-journey": ("Inner journey", "My inner path: growth, practice, what I recognise about myself.", "A morning practice, most days. A weekly mirror and a monthly look back."),
 }
 
 PROJECTS = {
@@ -41,6 +42,8 @@ PROJECTS = {
                               [(-26, "One chapter a week, no more. Two a week did not stick", "pace"),
                                (-5, "Joined the Thursday conversation group. Speaking is what the course lacks", "practice")]),
     ("learning", "books"): ("Books", "collection", "What I read and what I took from it, one entry per book.", "", []),
+    ("inner-journey", "mirror"): ("Mirror", "collection", "The weekly mirror: a private reflection on the week, one file each.", "", []),
+    ("inner-journey", "rollups"): ("Inner rollups", "collection", "A private look back over the inner path, one file per month.", "", []),
     ("home", "moving-house"): ("Moving house", "project", "Moving in spring. The new kitchen is measured; movers' quotes are coming in.",
                                "Out of the old flat and into the new one with nothing broken and nothing forgotten. Done when the old keys are handed back.",
                                [(-14, "Hiring movers instead of renting a van. Four floors without a lift", "movers"),
@@ -64,6 +67,7 @@ TASKS = [
     ("Sign up for the conversation group", "done", "low", None, -5, "learning", "spanish", ""),
     ("Get three quotes for the movers", "open", "high", 4, None, "home", "moving-house", "Ask for a fixed price including packing material."),
     ("Measure the new kitchen", "done", "medium", None, -1, "home", "moving-house", ""),
+    ("Sit for ten minutes before the day starts", "in progress", "medium", None, None, "inner-journey", "inner-journey", ""),
 ]
 
 ARTIFACTS = [
@@ -79,7 +83,8 @@ ACTIVITY = [(1, "travel/summer-trip"), (1, "home/moving-house"), (2, "travel/sum
             (5, "learning/spanish"), (6, "travel/summer-trip"), (6, "finances"), (8, "travel/summer-trip"), (9, "health"), (10, "learning/spanish"),
             (11, "home/moving-house"), (12, "learning/spanish"), (13, "administration"), (14, "home/moving-house"), (15, "travel/summer-trip"),
             (17, "learning/spanish"), (18, "health"), (19, "travel/summer-trip"), (21, "travel/summer-trip"), (22, "finances"),
-            (24, "learning/spanish"), (26, "learning/spanish"), (27, "administration"), (28, "travel/summer-trip")]
+            (24, "learning/spanish"), (26, "learning/spanish"), (27, "administration"), (28, "travel/summer-trip"),
+            (2, "inner-journey"), (7, "inner-journey"), (9, "inner-journey"), (16, "inner-journey"), (23, "inner-journey")]
 
 MARK = {"open": " ", "in progress": "/", "done": "x"}
 
@@ -132,4 +137,15 @@ def build():
     (base / "artifacts.md").write_text("# Artifacts\n\n## Entries\n\n" + "\n".join(entries) + "\n", encoding="utf-8")
     for i, (ago, where) in enumerate(ACTIVITY):
         (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(f"# Session note\n\nFolder: {where}\n", encoding="utf-8")
+    # reflections and rollups, so the dashboard shows where they will be linked; the files are empty
+    monday = TODAY - datetime.timedelta(days=TODAY.weekday())
+    for k in (1, 2, 3):
+        y, w, _ = (monday - datetime.timedelta(weeks=k)).isocalendar()
+        (root / "inner-journey" / "mirror" / f"{y}-W{w:02d}.md").write_text("Example.\n", encoding="utf-8")
+    month = TODAY.replace(day=1)
+    (root / "rollups").mkdir()
+    for k in (1, 2):
+        month = (month - datetime.timedelta(days=1)).replace(day=1)
+        (root / "inner-journey" / "rollups" / f"{month:%Y-%m}.md").write_text("Example.\n", encoding="utf-8")
+        (root / "rollups" / f"{month:%Y-%m}.md").write_text("Example.\n", encoding="utf-8")
     return root

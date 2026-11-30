@@ -483,20 +483,21 @@ def file_link(rel):
 def reviews():
     """The latest reflections and rollups, as (group, [(label, link)]). Names and dates only: their content is never read here."""
     out = []
-    mirrors = sorted(ROOT.glob("*/mirror/2*.md"), reverse=True)[:4]
-    inner = sorted(ROOT.glob("*/rollups/2*.md"), reverse=True)[:4]
-    months = sorted(set(p.with_suffix("") for p in (ROOT / "rollups").glob("2*.*")), reverse=True)[:4]
+    R = T.CONTENT          # the brain, or the example brain before setup
+    mirrors = sorted(R.glob("*/mirror/2*.md"), reverse=True)[:4]
+    inner = sorted(R.glob("*/rollups/2*.md"), reverse=True)[:4]
+    months = sorted(set(p.with_suffix("") for p in (R / "rollups").glob("2*.*")), reverse=True)[:4]
     if mirrors:
-        out.append(("Weekly mirror", [(p.stem.replace("-W", ", week "), file_link(str(p.relative_to(ROOT)))) for p in mirrors]))
+        out.append(("Weekly mirror", [(p.stem.replace("-W", ", week "), file_link(str(p.relative_to(R)))) for p in mirrors]))
     if inner:
-        out.append(("Inner path, by month", [(month_name(p.stem), file_link(str(p.relative_to(ROOT)))) for p in inner]))
+        out.append(("Inner path, by month", [(month_name(p.stem), file_link(str(p.relative_to(R)))) for p in inner]))
     if months:
         rows = []
         for p in months:
             html_, md = p.with_suffix(".html"), p.with_suffix(".md")
-            rel = str((html_ if html_.exists() else md).relative_to(ROOT))
+            rel = str((html_ if html_.exists() else md).relative_to(R))
             # a built page opens as a page from the folder; on GitHub only the text reads well
-            rows.append((month_name(p.name), rel if not T.repo_slug() else file_link(str(md.relative_to(ROOT)) if md.exists() else rel)))
+            rows.append((month_name(p.name), rel if not T.repo_slug() else file_link(str(md.relative_to(R)) if md.exists() else rel)))
         out.append(("Monthly rollup", rows))
     return out
 
@@ -508,15 +509,16 @@ def month_name(stem):
         return stem
 
 
-def reviews_html():
+def reviews_html(example=False):
     groups = reviews()
     if not groups:
         return ""
     cols = "".join(f'<div class="rvcol"><h3>{esc(g)}</h3><ul>' + "".join(
-        f'<li><a href="{esc(link)}" target="_blank" rel="noopener">{esc(label)}</a></li>' for label, link in rows) + "</ul></div>" for g, rows in groups)
+        (f'<li>{esc(label)}</li>' if example else f'<li><a href="{esc(link)}" target="_blank" rel="noopener">{esc(label)}</a></li>') for label, link in rows) + "</ul></div>" for g, rows in groups)
     return ('<details class="sec" open><summary>' + CHEV + '<h2>Reflections and rollups</h2></summary>'
             f'<div class="secbody"><div class="rvgrid">{cols}</div>'
-            '<p class="rvnote">Links open the file. Weekly mirrors and the inner path are private: they are never shown or quoted on a page.</p></div></details>')
+            '<p class="rvnote">' + ('Examples. In your own brain each one is a link that opens the file. ' if example else 'Links open the file. ')
+            + 'Weekly mirrors and the inner path are private: they are never shown or quoted on a page.</p></div></details>')
 
 
 ROLLUP_PAGE = """<meta charset="utf-8">
@@ -673,7 +675,7 @@ def build():
     skills_html = "".join(f'<tr><td><code>{esc(c)}</code></td><td>{esc(d)}</td></tr>' for c, d in skills())
 
     html = (template.replace("<!--HEALTH-->", health).replace("<!--TILES-->", tiles_html).replace("<!--AREAS-->", areas_html).replace("<!--HEAT-SUB-->", heat_sub)
-            .replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", "" if example else reviews_html()).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
+            .replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", reviews_html(example)).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
             .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() else "").replace("<!--REPO-->", esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
     (ROOT / "second-brain-center.html").write_text(html, encoding="utf-8")
     build_agent_center(agents)
