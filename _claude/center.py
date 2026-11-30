@@ -471,6 +471,130 @@ GITHUB = ('<a class="ghlink" href="https://github.com/{repo}" target="_blank" re
           '1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.500 9.500 0 015 0c1.910-1.290 '
           '2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.680-4.570 4.930.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0012 2z"/></svg></a>')
 
+PRIVATE_DIRS = ("mirror",)          # reflections: linked by name and date, never read into a page
+
+
+def file_link(rel):
+    """Where a file in the brain opens: on GitHub when the brain has a repository, else the file itself."""
+    repo = T.repo_slug()
+    return f"https://github.com/{repo}/blob/main/{rel}" if repo else rel
+
+
+def reviews():
+    """The latest reflections and rollups, as (group, [(label, link)]). Names and dates only: their content is never read here."""
+    out = []
+    mirrors = sorted(ROOT.glob("*/mirror/2*.md"), reverse=True)[:4]
+    inner = sorted(ROOT.glob("*/rollups/2*.md"), reverse=True)[:4]
+    months = sorted(set(p.with_suffix("") for p in (ROOT / "rollups").glob("2*.*")), reverse=True)[:4]
+    if mirrors:
+        out.append(("Weekly mirror", [(p.stem.replace("-W", ", week "), file_link(str(p.relative_to(ROOT)))) for p in mirrors]))
+    if inner:
+        out.append(("Inner path, by month", [(month_name(p.stem), file_link(str(p.relative_to(ROOT)))) for p in inner]))
+    if months:
+        rows = []
+        for p in months:
+            html_, md = p.with_suffix(".html"), p.with_suffix(".md")
+            rel = str((html_ if html_.exists() else md).relative_to(ROOT))
+            # a built page opens as a page from the folder; on GitHub only the text reads well
+            rows.append((month_name(p.name), rel if not T.repo_slug() else file_link(str(md.relative_to(ROOT)) if md.exists() else rel)))
+        out.append(("Monthly rollup", rows))
+    return out
+
+
+def month_name(stem):
+    try:
+        return datetime.date.fromisoformat(stem + "-01").strftime("%B %Y")
+    except ValueError:
+        return stem
+
+
+def reviews_html():
+    groups = reviews()
+    if not groups:
+        return ""
+    cols = "".join(f'<div class="rvcol"><h3>{esc(g)}</h3><ul>' + "".join(
+        f'<li><a href="{esc(link)}" target="_blank" rel="noopener">{esc(label)}</a></li>' for label, link in rows) + "</ul></div>" for g, rows in groups)
+    return ('<details class="sec" open><summary>' + CHEV + '<h2>Reflections and rollups</h2></summary>'
+            f'<div class="secbody"><div class="rvgrid">{cols}</div>'
+            '<p class="rvnote">Links open the file. Weekly mirrors and the inner path are private: they are never shown or quoted on a page.</p></div></details>')
+
+
+ROLLUP_PAGE = """<meta charset="utf-8">
+<title>{title}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{{--bg:#f6f5f1;--surface:#fff;--ink:#1e1d1a;--muted:#6a665e;--line:#e3ded4;--accent:#4f5bd5;--soft:#eceefe;--h0:#ebe8e1;--h1:#c5d8cf;--h2:#93b8a8;--h3:#5f9684;--h4:#2f6b5a}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#161513;--surface:#201f1c;--ink:#ece8e1;--muted:#a39d93;--line:#34312c;--accent:#9aa3f2;--soft:#262a45;--h0:#2a2824;--h1:#2f4a40;--h2:#3f6b5b;--h3:#5a917d;--h4:#8fcfb0;color-scheme:dark}}}}
+:root[data-theme="dark"]{{--bg:#161513;--surface:#201f1c;--ink:#ece8e1;--muted:#a39d93;--line:#34312c;--accent:#9aa3f2;--soft:#262a45;--h0:#2a2824;--h1:#2f4a40;--h2:#3f6b5b;--h3:#5a917d;--h4:#8fcfb0;color-scheme:dark}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}}
+main{{max-width:880px;margin:0 auto;padding-block:40px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+.eyebrow{{font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}}
+h1{{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:6px 0 22px;letter-spacing:-.02em}}
+h2{{font-size:19px;margin:34px 0 10px}}
+p{{margin:0 0 10px}} ul{{margin:0;padding-left:20px}} li{{margin-bottom:6px}} code{{font-size:13px}}
+.tiles{{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}}
+.tile{{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}}
+.tile b{{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}} .tile span{{font-size:12.5px;color:var(--muted)}}
+.heat{{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto}}
+.hrow{{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 64px;gap:12px;align-items:center;min-width:520px;padding:4px 0}}
+.hrow b{{font-size:14px;font-weight:600}} .hrow em{{font-style:normal;font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}}
+.cells{{display:grid;grid-template-columns:repeat({ndays},minmax(0,1fr));gap:3px}}
+.cells i{{aspect-ratio:1;border-radius:3px;background:var(--h0)}} .cells .l1{{background:var(--h1)}} .cells .l2{{background:var(--h2)}} .cells .l3{{background:var(--h3)}} .cells .l4{{background:var(--h4)}}
+.hnote,.foot{{font-size:12.5px;color:var(--muted)}} .hnote{{margin-top:10px}} .foot{{margin-top:44px}}
+</style>
+<main>
+<span class="eyebrow">Monthly rollup</span>
+<h1>{title}</h1>
+<div class="tiles">{tiles}</div>
+<h2>Where the month went</h2>
+<div class="heat">{heat}<p class="hnote">One square per day. Darker means more happened: chats on it, decisions written, tasks finished. Days, not hours.</p></div>
+{body}
+<p class="foot">Built {built} from <code>rollups/{month}.md</code>.</p>
+</main>
+"""
+
+
+def build_rollup(month):
+    """rollups/YYYY-MM.html: the month's numbers and heat map from the files, and the text the monthly agent wrote."""
+    first = datetime.date.fromisoformat(month + "-01")
+    nxt = (first.replace(day=28) + datetime.timedelta(days=4)).replace(day=1)
+    days = [first + datetime.timedelta(days=i) for i in range((nxt - first).days)]
+    folders = T.folder_files()
+    all_tasks, _ = T.collect()
+    act = activity(folders, all_tasks)
+    per_area = {}
+    for where, per in act.items():
+        a = where.split("/")[0]
+        for d, n in per.items():
+            if first <= d < nxt:
+                per_area.setdefault(a, {})
+                per_area[a][d] = per_area[a].get(d, 0) + n
+    peak = max([n for per in per_area.values() for n in per.values()] or [1])
+    def level(n):
+        return 0 if not n else 1 if n <= peak * 0.25 or n == 1 else 2 if n <= peak * 0.5 else 3 if n <= peak * 0.75 else 4
+    rows = "".join(
+        f'<div class="hrow"><b>{esc(T.nice(a))}</b><div class="cells">' + "".join(f'<i class="l{level(per.get(d, 0))}" title="{d.isoformat()}: {per.get(d, 0)}"></i>' for d in days)
+        + f'</div><em>{len(per)} day{"s" if len(per) != 1 else ""}</em></div>'
+        for a, per in sorted(per_area.items(), key=lambda kv: -len(kv[1]))) or "<p>Nothing was recorded this month.</p>"
+    in_month = lambda iso: bool(iso) and iso.startswith(month)
+    decisions = sum(1 for _, _, _, path in folders for d in re.findall(r"^- \*\*(\d{4}-\d{2}-\d{2})\*\*", read(path), re.M) if in_month(d))
+    inbox = T.CONTENT / "_claude" / "inbox"
+    chats = sum(1 for n in list(inbox.glob("*.md")) + list((inbox / "done").glob("*.md")) if n.name.startswith(month))
+    done = sum(1 for t in all_tasks if t["status"] == "done" and in_month(t["done"]))
+    pages = sum(1 for e in artifacts(folders) if in_month(e["date"]))
+    active = len({d for per in per_area.values() for d in per})
+    tiles = "".join(f'<div class="tile"><b>{n}</b><span>{label}</span></div>' for n, label in
+                    ((active, "active days"), (chats, "chats"), (decisions, "decisions"), (done, "tasks finished"), (pages, "pages published")))
+    text = read(ROOT / "rollups" / f"{month}.md")
+    body = "".join(f"<h2>{esc(h.strip())}</h2>{para_html(b)}" for h, b in re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", text, re.M | re.S))
+    title = first.strftime("%B %Y")
+    (ROOT / "rollups").mkdir(exist_ok=True)
+    (ROOT / "rollups" / f"{month}.html").write_text(ROLLUP_PAGE.format(title=title, tiles=tiles, heat=rows, body=body, ndays=len(days),
+                                                                         built=NOW.strftime("%Y-%m-%d"), month=month), encoding="utf-8")
+    return title, active
+
+
 CHEV = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>'
 
 STATE = {"ok": ("OK", "ok"), "running": ("Running", "run"), "never": ("Not run yet", "idle"),
@@ -549,7 +673,7 @@ def build():
     skills_html = "".join(f'<tr><td><code>{esc(c)}</code></td><td>{esc(d)}</td></tr>' for c, d in skills())
 
     html = (template.replace("<!--HEALTH-->", health).replace("<!--TILES-->", tiles_html).replace("<!--AREAS-->", areas_html).replace("<!--HEAT-SUB-->", heat_sub)
-            .replace("<!--AGENTS-->", agents_html).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
+            .replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", "" if example else reviews_html()).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
             .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() else "").replace("<!--REPO-->", esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
     (ROOT / "second-brain-center.html").write_text(html, encoding="utf-8")
     build_agent_center(agents)
@@ -645,6 +769,12 @@ def main():
         for a in agent_status():
             print(f"{a['name']}: {a['state']}" + (f" · {a['note']}" if a["bad"] else ""))
         return 0
+    if len(sys.argv) > 2 and sys.argv[1] == "rollup":
+        if not re.fullmatch(r"\d{4}-\d{2}", sys.argv[2]):
+            print("Usage: center.py rollup YYYY-MM")
+            return 2
+        title, active = build_rollup(sys.argv[2])
+        print(f"rollups/{sys.argv[2]}.html written: {title}, {active} active days.")
     if len(sys.argv) > 2 and sys.argv[1] == "sync":
         # everything changed on the Center's pages in one file: {"tasks": [...], "artifacts": [...]}
         both = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))

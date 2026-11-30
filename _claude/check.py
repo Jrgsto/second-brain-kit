@@ -44,6 +44,9 @@ TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".csv", ".html", ".py"
 broken, warned = [], []
 
 
+NOT_AREAS = {"rollups"}          # top-level folders that are no area: the monthly rollup's pages
+
+
 def report(level, label, ok, detail=""):
     if ok:
         print(f"  ok     {label}")
@@ -110,7 +113,7 @@ def main():
 
     # 2. Folders: areas at level 1, projects and collections at level 2, nothing deeper
     areas, level2, names, problems = [], [], {}, []
-    for d in sorted(p for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith((".", "_"))):
+    for d in sorted(p for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith((".", "_")) and p.name not in NOT_AREAS):
         text = read(d / "CLAUDE.md")
         if kind(text) != "area":
             problems.append(f"{d.name}/ needs a CLAUDE.md with 'Kind: area'")

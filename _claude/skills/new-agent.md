@@ -4,6 +4,10 @@ Updated: 2026-11-29. The method `/new-agent <name>` follows.
 
 An agent is a job Claude does on its own: either when a chat hands it work (on demand), or on a schedule (a routine on claude.ai). A skill is a method followed inside the chat; an agent works apart from the chat and reports back.
 
+## Ready-made agents
+
+Three come with the kit as templates in `_claude/templates/agents/`: `mirror` (a private weekly reflection), `inner-rollup` (a private monthly look back over the inner path) and `monthly-rollup` (where the month went, as a page). When the person asks for one of these, do not write a new file: follow "6b. Helpers" in `_claude/skills/setup.md` for that one, then create its routine with the schedule that section's table gives.
+
 ## Where agents live
 
 Every agent is one file, `_claude/agents/<name>.md`, whichever area or project it serves. Its `Area:` line ties it to one. Never an agent inside an area or project folder: Claude Code only finds agents at the top of the repository, and scattered agents get lost. The area or project sees its agents through the "Agents" block of its own `CLAUDE.md`, which this method fills.

@@ -91,6 +91,26 @@ Fill `{{SOURCES}}` in the root `CLAUDE.md`, for example:
 
 Or, with neither: `- None. The brain knows only what I tell it in chats.`
 
+## 6b. Helpers
+
+Three ready-made agents come with the kit, as templates in `_claude/templates/agents/`. None is switched on unless the person wants it.
+
+Ask with AskUserQuestion, header "Helpers", multiSelect: "Besides the nightly update, three helpers can work for you on their own. Which do you want? You can add them later too."
+
+- "Monthly rollup": "On the 1st of each month: where the month went, with a heat map, the key decisions, what was finished and what is still open. One page per month."
+- "Mirror" (only if they keep `inner-journey/`): "Every Monday: a private reflection on your week. Patterns, blind spots, shadows and lights, and one challenge for the week ahead. Only you read it."
+- "Inner rollup" (only if they keep `inner-journey/`): "On the 1st of each month: a private look back over your inner path, drawn from the weekly mirrors."
+
+For the Mirror, say before they choose: "It works from what you tell Claude during the week, and it is honest rather than kind. Its reviews stay in your private space. They are never shown on a page, never copied elsewhere and never published."
+
+For each one chosen:
+
+1. Copy `_claude/templates/agents/<name>.md` to `_claude/agents/<name>.md`. Replace `YYYY-MM-DD` in its header and its Changes table with today. If their inner path area has another folder name, replace `inner-journey` with it throughout the file.
+2. Mirror: create the collection `inner-journey/mirror/` from `_claude/templates/collection-CLAUDE.md`, titled "Mirror". Inner rollup: the collection `inner-journey/rollups/`, titled "Inner rollups". In each: "What goes in" says what the agent writes there and that it is private; "Format" says one file per week or month; the Index starts empty. Monthly rollup: nothing to create, it makes `rollups/` on its first run.
+3. Mirror or inner rollup: add to the Standing rules of `inner-journey/CLAUDE.md`: "What is written in `mirror/` and `rollups/` is private reflection. It is never quoted, summarised or copied into another file, never published, and never used as a source for the memory."
+4. Add its row to the Agents table in `_claude/TOOLS.md`, and its line to the "Agents" block of the area it serves (`Area: all` gets only the table row).
+5. Its routine is created in step 10, together with the nightly one.
+
 ## 7. Old notes
 
 Ask: "Do you already keep notes somewhere you want brought in? A folder of files, notes from another app, an earlier second brain." With a yes, the easiest way first:
@@ -142,7 +162,17 @@ Then, or if you could not create it, guide them:
 4. Under Connectors, add <Gmail and/or Google Calendar, only the ones they chose>. If one is missing, first connect it at https://claude.ai/customize/connectors.
 5. Save, and write 'done'."
 
-Then ask them to start one run by hand from the same page and to write when it has finished, a few minutes later. Check it from this chat: `git fetch --all`, then `git show origin/main:_claude/.last-run`.
+**The helpers chosen in step 6b** each get their own routine, created the same way, with the instruction `Read _claude/agents/<name>.md in full and follow it exactly.`, a new chat for each run, this repository, and no connectors:
+
+| Agent | Routine name | Schedule (UTC) |
+|---|---|---|
+| mirror | Second brain mirror | Mondays 04:00, `0 4 * * 1` |
+| inner-rollup | Second brain inner rollup | 1st of the month 04:30, `30 4 1 * *` |
+| monthly-rollup | Second brain monthly rollup | 1st of the month 05:00, `0 5 1 * *` |
+
+Do not start these by hand now: they have nothing to look back on yet. Say when each will run for the first time.
+
+Then ask them to start one run of the nightly update by hand from the same page and to write when it has finished, a few minutes later. Check it from this chat: `git fetch --all`, then `git show origin/main:_claude/.last-run`.
 
 - It prints a time: the run worked. Say so.
 - It does not: read `git show origin/main:_claude/agents/runs.md` and look for a branch named `nightly/...` with `git branch -r`. Say in one line what happened. A `nightly/` branch means the routine was not allowed to write to the main branch: merge that branch into `main` yourself if you can push to `main`, tell them what "When something is off" in the README says about it, then ask for one more run.
@@ -157,5 +187,6 @@ Then ask them to start one run by hand from the same page and to write when it h
 - One chat per topic. Back to the same topic the same day: continue that chat. Next day: a new one. It remembers anyway.
 - To correct it: 'remember that...', 'no, we decided...'.
 - Every morning, after the nightly update, there is a notification. If it has questions, write /review in a chat: five minutes.
+- Reflections and rollups, if you chose them, are linked on the Center's dashboard as they appear.
 - New folders and agents: /new-area, /new-project, /new-agent.
 - If something looks wrong, the README has a short 'When something is off'."

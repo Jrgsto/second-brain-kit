@@ -17,6 +17,7 @@ It also keeps the Second Brain Center true to the files. What the person changed
 - It does not create areas, projects, collections or agents. It proposes them in `_claude/REVIEW.md`.
 - It does not see a chat that left no session note.
 - It does not see changes made on a Center that is only a file on a computer: those live in that browser until the person clicks Sync now. It sees them when the Center is published and its database can be read.
+- It does not open the private reflections: files under a `mirror/` folder or under `rollups/` inside the inner path area. It files nothing from them and never mentions their content.
 - It does not delete a published artifact, ever. Artifacts marked for deletion wait for a chat and a yes.
 - It does not judge whether a fact is true. It files what was said and flags contradictions.
 - It does not send, reply to or draft anything in any app.
