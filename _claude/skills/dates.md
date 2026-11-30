@@ -15,7 +15,7 @@ Updated: 2026-11-30. The method `/dates` follows: birthdays and other dates to r
 - ` · in calendar` at the end means its yearly event exists. It is written only after the event was created, never before.
 - Only the date and what to do. Nothing about the person's health, money or private life, and never a participant of a group the owner runs: the root `CLAUDE.md` is binding here as everywhere.
 
-The Center shows what is within 14 days in its header, with the nearest one by name, and the morning summary lists the same under "Coming up".
+The Center shows what is within 7 days in its header, with the nearest one by name, and the morning summary lists the same under "Coming up".
 
 ## Adding or changing a date
 

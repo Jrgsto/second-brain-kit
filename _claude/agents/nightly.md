@@ -141,7 +141,7 @@ Run `python3 _claude/center.py status`. For every agent it reports as stopped, d
    Center sync: <one of the four outcomes of step 6>
 
    ## Coming up
-   - <birthdays and dates from `relationships/dates.md` in the next 14 days, one line each: the day, the name, what the file says to do; leave the section out when there is none or no such file>
+   - <birthdays and dates from `relationships/dates.md` in the next 7 days, one line each: the day, the name, what the file says to do; leave the section out when there is none or no such file>
 
    ## Changed
    - <file>: <what changed, one line>

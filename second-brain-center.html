@@ -482,7 +482,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
           <p class="bellnote" id="sync-note">Changes you make on the task board or in the artifact library show up here until they are written into your files.</p>
           <ul id="sync-list"></ul>
           <a class="copy" id="sync-go" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Sync now</a>
-          <p class="bellbuilt">Pages last rebuilt 2026-11-30 20:30 UTC</p>
+          <p class="bellbuilt">Pages last rebuilt 2026-11-30 20:32 UTC</p>
         </div>
       </details>
     </header>
@@ -809,7 +809,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
 })();
 </script>
 <script>
-/* Dates coming up: picked from the list in the page on the day it is opened. Hidden when nothing is within 14 days. */
+/* Dates coming up: picked from the list in the page on the day it is opened. Hidden when nothing is within 7 days. */
 (function () {
   var el = document.getElementById("dates"); if (!el) return;
   var rows; try { rows = JSON.parse(el.dataset.d || "[]"); } catch (e) { return; }
@@ -820,7 +820,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
     var next = new Date(today.getFullYear(), r.m - 1, r.d);
     if (next < today) next = new Date(today.getFullYear() + 1, r.m - 1, r.d);
     var days = Math.round((next - today) / 86400000);
-    if (days <= 14) soon.push({ r: r, days: days });
+    if (days <= 7) soon.push({ r: r, days: days });
   });
   if (!soon.length) return;
   soon.sort(function (a, b) { return a.days - b.days; });
