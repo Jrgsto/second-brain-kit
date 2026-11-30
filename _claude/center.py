@@ -338,6 +338,10 @@ def plain(md, limit=None):
     return s
 
 
+import itertools
+
+_HIST = itertools.count()
+HIST_SHOWN = 5          # history entries shown before "Show all"
 _ESSENCES = None
 
 
@@ -416,15 +420,29 @@ def projects_view(folders, all_tasks, arts):
             head, rest = " ".join(c["status"][:2]), " ".join(c["status"][2:])
             more = f'<details class="more"><summary>Show the rest</summary><p>{esc(rest)}</p></details>' if rest else ""
             left.append(f'<div class="pblk"><h4>Where it stands</h4><p>{esc(head)}</p>{more}</div>')
-        if c["decisions"]:
-            left.append(f'<div class="pblk"><h4>Latest decisions <span>{len(c["decisions"])} in all</span></h4><ol class="tl">' + "".join(
-                f'<li><time>{short(d)}</time><span>{esc(plain(txt, 170))}</span></li>' for d, txt in c["decisions"][:3]) + "</ol></div>")
-        if c.get("talks"):
-            left.append(f'<div class="pblk"><h4>Recent conversations <span>{len(c["talks"])} in all</span></h4><ol class="tl">' + "".join(
-                f'<li><time>{short(d)}</time><span>{esc(plain(txt, 260))}</span></li>' for d, txt in c["talks"][:3]) + "</ol></div>")
-        if c.get("insights"):
-            left.append(f'<div class="pblk"><h4>Latest insights <span>{len(c["insights"])} in all</span></h4><ol class="tl seen">' + "".join(
-                f'<li><time>{short(d)}</time><span>{esc(plain(txt, 220))}</span></li>' for d, txt in c["insights"][:3]) + "</ol></div>")
+        # one history for the folder: decisions, insights and conversations together, newest first, each with its label
+        hist = sorted([(d, "decision", txt) for d, txt in c["decisions"]] + [(d, "insight", txt) for d, txt in c.get("insights", [])]
+                      + [(d, "talk", txt) for d, txt in c.get("talks", [])], reverse=True)
+        if hist:
+            hid = f"h{next(_HIST)}"
+            kinds = [(k, name) for k, name in (("decision", "Decisions"), ("insight", "Insights"), ("talk", "Conversations")) if any(h[1] == k for h in hist)]
+            label = {"decision": "Decision", "insight": "Insight", "talk": "Conversation"}
+            def item(h):
+                d, k, txt = h
+                return (f'<li class="hk-{k}"><time>{short(d)}</time><span class="hl hl-{k}">{label[k]}</span>'
+                        f'<span class="ht">{esc(plain(txt, 320))}</span></li>')
+            radios = f'<input class="sr" type="radio" name="{hid}" id="{hid}-all" checked>' + "".join(
+                f'<input class="sr" type="radio" name="{hid}" id="{hid}-{k}">' for k, _ in kinds)
+            chips = (f'<label for="{hid}-all">All <span>{len(hist)}</span></label>' + "".join(
+                f'<label for="{hid}-{k}">{name} <span>{sum(h[1] == k for h in hist)}</span></label>' for k, name in kinds)) if len(kinds) > 1 else ""
+            css = "".join(f'#{hid}-{k}:checked ~ .hist li:not(.hk-{k}){{display:none}}#{hid}-{k}:checked ~ .hist .hmore{{display:contents}}'
+                          f'#{hid}-{k}:checked ~ .hist .hmore > summary{{display:none}}' for k, _ in kinds)
+            css += ",".join(f'#{hid}-{k}:checked ~ .hchips label[for="{hid}-{k}"]' for k in ["all"] + [k for k, _ in kinds]) + "{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}"
+            head, rest = hist[:HIST_SHOWN], hist[HIST_SHOWN:]
+            more = (f'<details class="hmore"><summary>Show all {len(hist)}</summary>{"".join(item(h) for h in rest)}</details>' if rest else "")
+            left.append(f'<div class="pblk"><h4>History <span>{len(hist)} in all</span></h4><style>{css}</style>{radios}'
+                        + (f'<div class="chipsbar hchips">{chips}</div>' if chips else "")
+                        + f'<ol class="tl hist">{"".join(item(h) for h in head)}{more}</ol></div>')
         if c["next"]:
             right.append('<div class="pblk"><h4>Next</h4><ul class="ptasks">' + "".join(
                 f'<li><i class="pd {t["prio"]}"></i><span>{esc(t["text"])}</span>'

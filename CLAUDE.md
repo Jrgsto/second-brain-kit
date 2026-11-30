@@ -50,7 +50,7 @@ In the library, a star marks an artifact as important and the archive button put
 ## Rules
 
 - A live source beats a file. If a file contradicts a newer message or document, the newer one wins and the conflict is flagged.
-- Every chat with substance leaves its essence in its session note: the key points in two to four sentences. It goes into the diary, and the Center shows it under the folder as a recent conversation.
+- A chat that mattered for an area or project leaves its essence in its session note: the key points in two to four sentences. It goes into the diary, and the Center shows it in that folder's history. A passing question, a recipe, a lookup, leaves nothing.
 - Insights are kept like decisions: what I recognised or understood, in my own words, appended to the "Insights" block of the area or project as `- **YYYY-MM-DD** · The insight [#tag]`, never rewritten and never turned into a neutral fact.
 - What I write myself in a chat, a reflection, a poem, a text, is saved word for word as a file in its folder. It is never rephrased.
 - Decisions are appended, never rewritten: `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`. A superseded one is marked, naming what replaced it.

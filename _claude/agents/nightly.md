@@ -83,7 +83,7 @@ Work note by note, then meeting records, then mail, then calendar.
    ```
    ## YYYY-MM-DD · The subject of the day
 
-   - **Essence**: the essence of each chat of the day, with its folder
+   - **Essence**: the essence of each chat that had one, with its folder
    - **Done**: what was done
    - **Decided**: YYYY-MM-DD · the decision [#tag]
    - **Seen**: the insights of the day, one line each, with their folder
@@ -152,7 +152,7 @@ Run `python3 _claude/center.py status`. For every agent it reports as stopped, d
 
 ### 11. Close
 
-1. Move every processed note to `_claude/inbox/done/`. The notes stay there: the Center shows each folder's recent conversations from their **Essence** lines.
+1. Move every processed note to `_claude/inbox/done/`. The notes stay there: the Center shows each folder's conversations in its history, from their **Essence** lines. A note without that line shows nowhere.
 2. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, which rebuild the board and the Second Brain Center. Then run `python3 _claude/check.py` and fix what it reports. What you cannot fix goes in `MORNING.md`.
 3. If the Center is published (a link in `_claude/center-url.md`), publish the rebuilt page to that same link, as "Publishing" in `_claude/skills/sync-second-brain.md` says. If this run cannot publish, say so in `MORNING.md` under "Noticed": the published page is then behind until a chat republishes it.
 4. Run the checks under "Checks before finishing".

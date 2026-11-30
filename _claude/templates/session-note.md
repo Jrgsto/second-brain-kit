@@ -3,7 +3,7 @@
 Folder: <area/project, or "none" if no folder fits>
 Where: <phone | web | mac>
 
-- **Essence**: <the key points of this chat in two to four sentences: what it was about and where it landed, so that it can be understood months later without the chat>
+- **Essence**: <only if this chat moved a folder forward: its key points in two to four sentences, what it was about and where it landed. Leave the line out for a passing question>
 - **Done**: <what was done, with the files changed>
 - **Decided**: <YYYY-MM-DD · the decision and its reason, one per line>
 - **Insights**: <what I recognised or understood in this chat, in my own words, one per line. Not a decision, not a task>

@@ -93,8 +93,15 @@ ESSENCE = {
     "learning/spanish": "Reviewed chapter 4. The past tenses are the sticking point; the conversation group helps more than the exercises.",
 }
 
+ESSENCE2 = {
+    "inner-journey": "Looked at the evenings. The plan for tomorrow keeps getting rewritten instead of started. Tried naming one first thing instead of a list.",
+    "travel/summer-trip": "Went through what the visa needs. The bank statements are the slow part; everything else is a form.",
+}
+
 INSIGHTS = {
     ("inner-journey", "inner-journey"): [(-4, "I put off whatever has an office at the other end. It is not laziness, it is the waiting room", "avoidance"),
+                                         (-8, "When I say I have no time, I mean I have not decided", "time"),
+                                         (-20, "Being tired after people is not the same as not liking them", "energy"),
                                          (-15, "The mornings I sit first are the days I do not rush anyone", "practice"),
                                          (-27, "I plan in the evening so that I do not have to begin", "planning")],
     ("travel", "summer-trip"): [(-10, "I do not want to arrive. I want the two days in between", "why")],
@@ -251,9 +258,13 @@ def build():
         entries.append(f"- [{title}](https://claude.ai/artifact/{slug}) · {where} · {status} · {day(n)} · {tags}" + (" · pinned" if pinned else "")
                        + f"\n  {summary}")
     (base / "artifacts.md").write_text("# Artifacts\n\n## Entries\n\n" + "\n".join(entries) + "\n", encoding="utf-8")
-    told = set()          # one conversation per folder carries an essence, the most recent
+    told = {}             # the two most recent conversations per folder carry an essence
     for i, (ago, where) in enumerate(sorted(ACTIVITY)):
-        (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(f"# Session note\n\nFolder: {where}\n\n" + (f"- **Essence**: {ESSENCE[where]}\n" if where in ESSENCE and where not in told and not told.add(where) else ""), encoding="utf-8")
+        n = told.get(where, 0)
+        gist = (ESSENCE.get(where) if n == 0 else ESSENCE2.get(where) if n == 1 else None)
+        told[where] = n + 1
+        (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(
+            f"# Session note\n\nFolder: {where}\n\n" + (f"- **Essence**: {gist}\n" if gist else ""), encoding="utf-8")
     (root / "meetings").mkdir()
     for ago, slug, title, where, who in ((2, "movers-visit", "Visit from the movers", "home/moving-house", "the movers' estimator"), (6, "conversation-group", "Conversation group, first evening", "learning/spanish", "the group's host"), (20, "trip-planning-call", "Trip planning call", "travel/summer-trip", "a friend who made the trip last year"), (34, "landlord", "Handover with the landlord", "home/moving-house", "the landlord"), (1, "old-friend", "Catch-up call", "none", "an old friend")):
         (root / "meetings" / f"{day(-ago)}-{slug}.md").write_text(f"# {title}\n\nDate: {day(-ago)}\nFolder: {where}\nWith: {who}\nStatus: {'to fetch' if slug == 'old-friend' else 'complete'}\nFiled: {day(-ago + 1) if ago > 3 else 'no'}\n\n" + MEETING_BODY, encoding="utf-8")
