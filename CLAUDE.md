@@ -37,6 +37,8 @@ The session-start hook names this chat's note file, in `_claude/inbox/`. Write i
 
 Tasks live where they belong: in a project's "State and next steps", or in an area's "Open" block when no project fits. One line each: `- [ ] Text · due YYYY-MM-DD · prio high`, `- [/]` for in progress, `- [x] Text · done YYYY-MM-DD` when done; the full format is `_claude/templates/task.md`. `_claude/TODO.md` and the board `_claude/task-management-board.html` are generated from them; never edit those two. Indented lines under a task are its description. `/todo` adds, moves and shows tasks. Changes made on the board itself reach the files through `/sync-second-brain`, which the Center's Sync now button calls, or through the nightly job.
 
+When something I say or do in a chat completes an open task, mark it done right then and tell me in one line. Ask once if it is unclear which task, or whether it is finished. On the board, the tick beside a task marks it done with one click.
+
 ## Artifacts
 
 Every page published from this brain is listed in `_claude/artifacts.md`, in the format that file gives: the link, the area or project it belongs to, its status, the date, tags, and one line on what it is. A chat that publishes or republishes an artifact updates its entry in the same chat. The Artifact library in the Center and each project's "Artifacts and links" block are built from that file.

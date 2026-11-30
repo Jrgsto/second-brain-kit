@@ -160,6 +160,10 @@ h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.015em}
 #p-high:checked ~ * .item:not([data-prio="high"]),#p-medium:checked ~ * .item:not([data-prio="medium"]),#p-low:checked ~ * .item:not([data-prio="low"]){display:none}
 #f-open:checked ~ * .item:not(.s-open),#f-progress:checked ~ * .item:not(.s-in-progress),#f-done:checked ~ * .item:not(.s-done){display:none}
 .ghost.danger{color:var(--bad,#c0392b);border-color:currentColor}
+.qd{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);width:22px;height:22px;border-radius:50%;padding:0;margin-left:6px;font-size:12px;line-height:1;cursor:pointer;vertical-align:middle;opacity:0;transition:opacity .12s}
+.qd::before{content:"\2713"} .item.s-done .qd::before{content:"\21BA"}
+.item > summary:hover .qd,.qd:focus-visible{opacity:1} .qd:hover{border-color:var(--s-done);color:var(--s-done)}
+@media (hover:none){.qd{opacity:.75}}
 .item.is-deleted .title{text-decoration:line-through;color:var(--faint)}
 .board,.lanes,.list,.plist,.alanes,.alist{display:none}
 #v-card:checked ~ #g-area:checked ~ .alanes,#v-list:checked ~ #g-area:checked ~ .alist{display:flex}
@@ -407,7 +411,7 @@ footer code{font:11.5px var(--mono);background:var(--col);padding:1px 5px;border
   <div class="alist"><!--ALIST--></div>
   <div class="lanes"><!--LANES--></div>
 
-  <footer>Change a task with <code>/todo</code> in a chat, or in its file. On this board, click the circle on a task or drag its card to change its status. Changes made here are marked "Not synced" until they are written into your files: by Sync now behind the bell in the Center, or overnight. In the files: <code>[ ]</code> open, <code>[/]</code> in progress, <code>[x]</code> done.</footer>
+  <footer>Change a task with <code>/todo</code> in a chat, or in its file. On this board, click the tick beside a task to mark it done, or click its circle or drag its card to change its status. Changes made here are marked "Not synced" until they are written into your files: by Sync now behind the bell in the Center, or overnight. In the files: <code>[ ]</code> open, <code>[/]</code> in progress, <code>[x]</code> done.</footer>
 </div>
 
 <dialog id="detail" aria-labelledby="d-title">
@@ -638,7 +642,24 @@ const DATA = /*TASKS*/null;
     navigator.clipboard.writeText(text).then(() => toast(filled ? "Claude opens with your changes written in. Press Enter there. They are also copied." : "Changes copied. Paste them into a chat on your second brain and press Enter."),
       () => { if (!filled) toast("Could not copy. Tell Claude which tasks you changed instead."); });
   });
+  // A tick on every task: one click marks it done, another reopens it.
+  function addQuick() {
+    if (!live || DATA.example) return;
+    document.querySelectorAll(".item .title").forEach(t => {
+      if (t.querySelector(".qd")) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "qd"; b.setAttribute("aria-label", "Mark as done, or reopen"); b.title = "Mark as done";
+      t.append(" ", b);
+    });
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".qd"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = b.closest(".item").dataset.id;
+    setStatus(id, status[id] === "done" ? "open" : "done");
+  }, true);
   function updatePending() {
+    addQuick();
     const waiting = new Set([...pendingList().map(c => c.id), ...Object.keys(news)]);
     document.querySelectorAll(".item").forEach(el => { el.classList.toggle("unsynced", waiting.has(el.dataset.id)); el.classList.toggle("is-deleted", gone(el.dataset.id)); });
     // the three tiles count what the board shows now, deletions left out

@@ -28,6 +28,10 @@ Copy `_claude/templates/session-note.md`. Leave out empty lines.
 - **Learned** is only for facts about the owner and their life that still hold in a month; they go into the memory. What was found out about a project is an insight. A chat is not summarised: if it produced no decision, no insight and no task, it leaves nothing, and a chat in passing, a recipe, a lookup, a translation, is the single line `Nothing to file.`
 - **Remember** is what the owner said to remember, in their words.
 
+## Tasks that got done
+
+When something said or done in the chat completes an open task ("I booked the flight", a file finished, a call made), mark the task done in its file right then, with the method of `/todo`, and say so in one line: "Marked done: Book the flight." If it is not clear which task is meant, or whether it is really finished, ask once. The note's **Tasks** line lists what was marked: `done: Book the flight`. Never mark a task done because it merely came up.
+
 ## Limits
 
 - The exclusion list in the root `CLAUDE.md` holds here too. A secret met in the chat is not written; the note says "secret encountered, not written".

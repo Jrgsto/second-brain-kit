@@ -106,7 +106,8 @@ What the person changed on the Center's pages and did not sync. The method is `_
 The task format is in `_claude/skills/todo.md`.
 
 1. Every task in a note's **Tasks** line, and every commitment with a date found in mail, is written into its folder: the project's "State and next steps", or the area's "Open" block. Check first that it is not already there.
-2. A ticked task without a date (`- [x] Text`) gets `· done <today>`.
+2. A ticked task without a date (`- [x] Text`) gets `· done <today>`. A task a note names as finished (`done: ...` in its **Tasks** line, or plainly in its **Done** line) is marked done with the note's date, if the chat did not already do it.
+2b. A task that looks finished but that nobody called finished, for example a booking confirmation in the mail for an open "book ..." task, or a calendar event that has passed, is not changed. List it in `MORNING.md` under a heading "Looks done", one line each with what suggests it, so the owner can say "done: ..." or tick it on the board.
 3. A done task older than 14 days leaves its file and goes into the diary entry of the day it was done, under **Done**.
 4. Run `python3 _claude/tasks.py check` and fix what it reports. Then `python3 _claude/tasks.py all`, which rewrites `TODO.md` and `task-management-board.html`.
 
@@ -141,6 +142,9 @@ Run `python3 _claude/center.py status`. For every agent it reports as stopped, d
 
    ## Changed
    - <file>: <what changed, one line>
+
+   ## Looks done
+   - <a task that seems finished, and what suggests it; leave the section out when there is none>
 
    ## Needs you
    - <N open questions in REVIEW.md, or "Nothing.">
@@ -187,7 +191,7 @@ Run on what was written in this run. A failed check means the output is correcte
 - It writes the way the owner asked to be written to.
 - It never widens what it reads or writes. A need for more goes into `REVIEW.md`.
 - Unattended, it never asks a question: it chooses the reading that writes less, and says so in `MORNING.md`.
-- It never changes a task's status or priority, or an artifact's star or status, on its own. What it may do: write a task that a note or a dated commitment in mail names, apply what the owner changed on the Center's pages, stamp the done date, move old done tasks to the diary, set an artifact to `archived` when a note says it was replaced, and tag an artifact whose page is gone.
+- It never changes a task's status or priority, or an artifact's star or status, on its own. A task is marked done only when a note says it is; one that merely looks finished is listed for the owner. What it may do: write a task that a note or a dated commitment in mail names, apply what the owner changed on the Center's pages, stamp the done date, move old done tasks to the diary, set an artifact to `archived` when a note says it was replaced, and tag an artifact whose page is gone.
 
 ## Run log
 
@@ -211,6 +215,7 @@ The run log is `_claude/agents/runs.md`, one line per event, appended, never edi
 | 2026-11-29 | Merges the chat branches before checking that the brain is set up; steps renumbered 1 to 11 | The setup chat's own branch has to be merged before the first run can see a set-up brain |
 | 2026-11-30 | Chats are not summarised: a note carries decisions, insights and tasks | A conversation is worth what came out of it |
 | 2026-11-30 | Files insights into each folder's Insights block, in the owner's words | The brain keeps what was seen, not only what was decided |
+| 2026-11-30 | Marks tasks done when a note says so, and lists the ones that only look done | Finished tasks should not stay open, and a guess should not close one |
 | 2026-11-30 | Files meeting records from `meetings/`, and fetches the ones saved as a link | Meetings come in through one filer, like everything else |
 | 2026-11-29 | Republishes the Center after rebuilding | The published page should match the files every morning |
 
