@@ -24,7 +24,7 @@
     "_claude/hooks/note.py": "5231a59fa4d757d1332cce53c9eca2424d02becf7e499bb4a83d35f9eea3e819",
     "_claude/kit.json": "d1e1b8772d48fed586eec276cfc50eaa5ea47be126181161da93e3be091080d6",
     "_claude/reader.py": "b431a99ab8eeb8eb62d0e15358a30eb2d4a94e2baa4df51b70c0fc24d59e31a3",
-    "_claude/skills/dates.md": "31c91dd5bac95482d74f3804d7336903a646b5d68bf298c2d0b94ddbcb411cd1",
+    "_claude/skills/dates.md": "8f8fbdc2338d0adcfa20d72a1d8bc2093b39eeaa0023aa189d28d5be7558ece3",
     "_claude/skills/meeting.md": "a1f76a706bc93128ed2389710fe7a35a023eedb28a6c29e2e69031ce41ab5707",
     "_claude/skills/new-agent.md": "b1eedf96afc3ddb164342f2212c7082f1408df2b3776ddc910eaf0b5a2425489",
     "_claude/skills/new-area.md": "b768deacc8b285de8203e85ba432b97aa5f2d3d65b40a63f0105b22a52190842",

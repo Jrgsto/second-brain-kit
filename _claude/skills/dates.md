@@ -20,6 +20,7 @@ The Center shows what is within 7 days at the left of its header, as a calendar 
 ## Adding or changing a date
 
 1. Write or change the line. Ask only for what is missing: the day, or whose it is.
+   If the person has no file in `relationships/people/` yet, create `people/<first-name>.md` with their name as the title and the line `About: Birthday on <day> <month>` (or what the date is), so they show under People in the Center. Later notes about them, a gift idea, something promised, go into that file. If the file exists, keep its `About:` line in step with the date.
 2. The calendar event, only if the root `CLAUDE.md` under "Mail and calendar" says that events for dates may be created, and this chat has the calendar connector:
    - One event per date, repeating yearly on that day, at 09:00 for 15 minutes in the calendar's own time zone, titled `<Name>: <what it is>`, with what the owner wants to do in the description.
    - One reminder, a notification at the start of the event, so it arrives at 9:00.
