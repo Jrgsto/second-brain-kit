@@ -238,7 +238,7 @@ def build():
         (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(f"# Session note\n\nFolder: {where}\n", encoding="utf-8")
     (root / "meetings").mkdir()
     for ago, slug, title, where, who in ((2, "movers-visit", "Visit from the movers", "home/moving-house", "the movers' estimator"), (6, "conversation-group", "Conversation group, first evening", "learning/spanish", "the group's host"), (20, "trip-planning-call", "Trip planning call", "travel/summer-trip", "a friend who made the trip last year"), (34, "landlord", "Handover with the landlord", "home/moving-house", "the landlord"), (1, "old-friend", "Catch-up call", "none", "an old friend")):
-        (root / "meetings" / f"{day(-ago)}-{slug}.md").write_text(f"# {title}\n\nDate: {day(-ago)}\nFolder: {where}\nWith: {who}\nStatus: complete\nFiled: {day(-ago + 1) if ago > 3 else 'no'}\n\n" + MEETING_BODY, encoding="utf-8")
+        (root / "meetings" / f"{day(-ago)}-{slug}.md").write_text(f"# {title}\n\nDate: {day(-ago)}\nFolder: {where}\nWith: {who}\nStatus: {'to fetch' if slug == 'old-friend' else 'complete'}\nFiled: {day(-ago + 1) if ago > 3 else 'no'}\n\n" + MEETING_BODY, encoding="utf-8")
     # reflections and rollups, so the dashboard shows where they will be linked; the files are empty
     month = TODAY.replace(day=1)
     (root / "rollups").mkdir()
