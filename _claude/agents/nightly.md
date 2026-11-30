@@ -142,7 +142,6 @@ Run `python3 _claude/center.py status`. For every agent it reports as stopped, d
 
    ## Coming up
    - <birthdays and dates from `relationships/dates.md` in the next 14 days, one line each: the day, the name, what the file says to do; leave the section out when there is none or no such file>
-   - <"Calendar: N yearly events created for new dates." or "N dates have no calendar event yet: say /dates in a chat.", as `_claude/skills/dates.md` says under "The nightly run">
 
    ## Changed
    - <file>: <what changed, one line>
@@ -221,7 +220,6 @@ The run log is `_claude/agents/runs.md`, one line per event, appended, never edi
 | 2026-11-30 | Chats are not summarised: a note carries decisions, insights and tasks | A conversation is worth what came out of it |
 | 2026-11-30 | Files insights into each folder's Insights block, in the owner's words | The brain keeps what was seen, not only what was decided |
 | 2026-11-30 | Rebuilds the readers and publishes them with the Center | A reader follows its files |
-| 2026-11-30 | Creates the yearly calendar event for a new date when the root file allows it | A date added by hand still gets its reminder |
 | 2026-11-30 | Names coming birthdays and dates, and says when a newer kit exists | Both are things to be told, not things to act on alone |
 | 2026-11-30 | Marks tasks done when a note says so, and lists the ones that only look done | Finished tasks should not stay open, and a guess should not close one |
 | 2026-11-30 | Files meeting records from `meetings/`, and fetches the ones saved as a link | Meetings come in through one filer, like everything else |

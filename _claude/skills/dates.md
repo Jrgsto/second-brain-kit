@@ -30,9 +30,9 @@ The Center shows what is within 14 days in its header, with the nearest one by n
 4. If the root file does not allow it, or the connector is missing, say that the date is saved and has no calendar event.
 5. `python3 _claude/center.py`, session note, commit and push.
 
-## The nightly run
+## Dates written by hand
 
-When the root file allows events for dates and the run can write to the calendar: for each line without ` · in calendar`, create the event as above and add the marker. Report in `MORNING.md`: "Calendar: N yearly events created for new dates." When it may not or cannot: "N dates have no calendar event yet: say /dates in a chat." It never changes or deletes an event.
+No scheduled run is involved. The Center compares the dates with today when it is opened, and an event is created when a date is added in a chat. A line someone typed into the file themselves has no ` · in calendar` yet: whenever this skill runs, and on "put the birthdays in my calendar", create the events for such lines as above and mark them.
 
 ## Showing
 
