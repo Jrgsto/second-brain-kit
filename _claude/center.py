@@ -278,8 +278,8 @@ def library_view(entries, actions=True):
     pick = (f'<details class="menu" id="lib-p" hidden><summary><span class="lbl">Project</span><span class="cur">All projects</span>'
             f'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary><div class="pop">{opts}</div></details>')
     return (f'{radios}<div class="libbar">'
-            f'<input id="lib-q" type="search" placeholder="Search artifacts" aria-label="Search artifacts" hidden>'
             f'<div class="chipsbar">{chips}</div>{pick}'
+            f'<input id="lib-q" type="search" placeholder="Search artifacts" aria-label="Search artifacts" hidden>'
             f'<span class="libsync"><span id="lib-pending" class="pending" hidden></span></span></div>'
             f'<div class="lib">{body}</div><p class="libnone" hidden>Nothing here.</p>')
 
