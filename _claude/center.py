@@ -455,26 +455,32 @@ def projects_view(folders, all_tasks, arts):
             rp = RD.plan(base) if folder and not T.EXAMPLE and (base / "reader.html").exists() else None
             rd = folder + "/reader.html"
             title = esc(c.get("title") or T.nice(folder.split("/")[-1]))
-            def chip(p):
+            rows, chips = [], []
+            for p in items:
                 if p.name == "reader.html":
-                    return ""
+                    continue
                 name = esc(p.name + ("/" if p.is_dir() else ""))
                 if T.EXAMPLE:
-                    return f'<span class="fc">{name}</span>'
-                if rp and p.is_dir() and p.name in rp["groups"]:
-                    return (f'<a class="fc rd" href="{esc(rd)}#{RD.gid(p.name)}" data-rt="{title}" target="_blank" rel="noopener">'
-                            f'{esc(T.nice(p.name))} <b>{rp["groups"][p.name]}</b></a>')
-                if rp and p.name in rp["pieces"]:
-                    return f'<a class="fc rd" href="{esc(rd)}#{rp["pieces"][p.name]}" data-rt="{title}" target="_blank" rel="noopener">{esc(T.nice(p.stem))}</a>'
-                return f'<a class="fc" href="{esc(file_link(str(p.relative_to(T.CONTENT)), p.is_dir()))}" target="_blank" rel="noopener">{name}</a>'
-            chips = [x for x in (chip(p) for p in items) if x]
-            read = (f'<a class="readbtn rd" href="{esc(rd)}" data-rt="{title}" target="_blank" rel="noopener">Read it <span>{len(rp["pieces"])}</span></a>' if rp else "")
-            whole = (f'<a class="fc more" href="{esc(file_link(folder, True))}" target="_blank" rel="noopener">Open the folder</a>'
+                    chips.append(f'<span class="fc">{name}</span>')
+                elif rp and p.is_dir() and p.name in rp["groups"]:
+                    rows.append((-rp["groups"][p.name], f'<a class="rrow rd" href="{esc(rd)}#{RD.gid(p.name)}" data-rt="{title}" target="_blank" rel="noopener">'
+                                 f'<span>{esc(T.nice(p.name))}</span><em>{rp["groups"][p.name]}</em></a>'))
+                elif rp and p.name in rp["pieces"]:
+                    rows.append((0, f'<a class="rrow rd" href="{esc(rd)}#{rp["pieces"][p.name]}" data-rt="{title}" target="_blank" rel="noopener">'
+                                 f'<span>{esc(T.nice(p.stem))}</span><em></em></a>'))
+                else:
+                    chips.append(f'<a class="fc" href="{esc(file_link(str(p.relative_to(T.CONTENT)), p.is_dir()))}" target="_blank" rel="noopener">{name}</a>')
+            rows = [r for _, r in sorted(rows, key=lambda r: r[0])]
+            whole = (f'<a class="cfold" href="{esc(file_link(folder, True))}" target="_blank" rel="noopener">Open the folder</a>'
                      if folder and not T.EXAMPLE else "")
+            read = (f'<a class="rrow rall rd" href="{esc(rd)}" data-rt="{title}" target="_blank" rel="noopener"><span>Read everything</span><em>{len(rp["pieces"])}</em></a>'
+                    if rp and len(rows) > 1 else "")
             shown = chips[:14]
             rest = (f'<span class="fc more">+{len(chips) - len(shown)} more in the folder</span>' if len(chips) > len(shown) else "")
-            right.append('<div class="pblk"><h4>Content</h4>' + (f'<p class="readrow">{read}</p>' if read else "")
-                         + '<div class="fchips">' + "".join(shown) + rest + whole + "</div></div>")
+            right.append(f'<div class="pblk"><h4 class="chead">Content{whole}</h4>'
+                         + (f'<div class="rlist">{read}{"".join(rows[:12])}</div>' if rows else "")
+                         + (('<p class="cother">Other files</p>' if rows else "") + '<div class="fchips">' + "".join(shown) + rest + "</div>" if shown else "")
+                         + "</div>")
         if left and right:
             out.append(f'<div class="pcols"><div class="pcol">{"".join(left)}</div><div class="pcol">{"".join(right)}</div></div>')
         elif left or right:

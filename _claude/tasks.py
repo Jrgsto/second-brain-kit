@@ -212,6 +212,8 @@ def add_task(c, log):
     block = [line] + ["  " + " ".join(d.split()) for d in str(c.get("description") or "").split("\n") if d.strip()]
     lines = path.read_text(encoding="utf-8").split("\n")
     heading = "## Open" if kind == "area" else "## State and next steps"
+    if heading not in lines and "## Open" in lines:          # a collection keeps its tasks under "Open"
+        heading = "## Open"
     if heading in lines:
         end = next((i for i in range(lines.index(heading) + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
         while end > 0 and not lines[end - 1].strip():

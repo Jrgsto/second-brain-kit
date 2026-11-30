@@ -10,4 +10,6 @@ Updated: 2026-11-29. The method `/new-project <area>/<name>` follows. Collection
 6. Add a row to the area's Contents table and to `_claude/INDEX.md`.
 7. Run `python3 _claude/center.py` and `python3 _claude/check.py`, write the session note, commit and push.
 
+A collection has four blocks: Digest, What goes in, Format, Index. After them it may carry `## Decisions`, `## Insights` and `## Open`, the last for its tasks, written like a project's. To turn a project into a collection, keep its dated decisions and its task lines word for word and fold the rest into the four blocks.
+
 Never a third level: a project that grows gets more files, not sub-folders with their own `CLAUDE.md`. A thread that ends within a week is not a project; it is a note.
