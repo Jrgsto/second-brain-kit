@@ -156,14 +156,16 @@ def activity(folders, all_tasks):
 def heat_rows(rows, today):
     """rows: (name, sub, hue, {date: n}, open count). Busiest first; shade is relative to the busiest day shown."""
     days = [today - datetime.timedelta(days=i) for i in range(DAYS - 1, -1, -1)]
-    peak = max([n for _, _, _, per, _ in rows for d, n in per.items() if d in days] or [1])
+    peak = max([n for r in rows for d, n in r[3].items() if d in days] or [1])
     def level(n):
         return 0 if not n else 1 if n <= peak * 0.25 or n == 1 else 2 if n <= peak * 0.5 else 3 if n <= peak * 0.75 else 4
     out = []
-    for name, sub, h, per, n_open in sorted(rows, key=lambda r: (-sum(n for d, n in r[3].items() if d in days), r[0])):
+    for name, sub, h, per, n_open, pid in sorted(rows, key=lambda r: (-sum(n for d, n in r[3].items() if d in days), r[0])):
         cells = "".join(f'<i class="l{level(per.get(d, 0))}{" now" if d == today else ""}" title="{d.strftime("%a %d %b")}: {per.get(d, 0)}"></i>' for d in days)
         quiet = "" if any(per.get(d) for d in days) else " quiet"
-        out.append(f'<div class="hrow{quiet}" style="--h:{h}"><div class="hname"><b>{esc(T.nice(name))}</b><span>{esc(T.nice(sub))}</span></div>'
+        # the name opens that folder on the Projects page: the label switches the page, the script picks the folder
+        out.append(f'<div class="hrow{quiet}" style="--h:{h}"><label class="hname hlink" for="n-projects" data-pf="{pid}" title="Open {esc(T.nice(name))}">'
+                   f'<b>{esc(T.nice(name))}</b><span>{esc(T.nice(sub))}</span></label>'
                    f'<div class="cells">{cells}</div><div class="hopen">{n_open} open</div></div>')
     weeks = "".join(f'<span style="grid-column:{i + 1} / span 7">{d.strftime("%b %d")}</span>' for i, d in enumerate(days) if d.weekday() == 0 and i <= DAYS - 4)
     head = f'<div class="hrow hhead"><div class="hname"></div><div class="cells weeks">{weeks}</div><div class="hopen"></div></div>'
@@ -374,6 +376,16 @@ def folder_card(area, folder, kind, path, all_tasks):
             "open": len(open_), "decisions": decisions, "insights": insights, "files": files, "next": nxt}
 
 
+def folder_ids(folders):
+    """The id each folder has on the Projects page, {(area, folder): 'pf-N'}: areas in order, each followed by what is inside it."""
+    ids, n = {}, 0
+    for a in sorted({a for a, _, _, _ in folders}):
+        for f in [a] + sorted(f for aa, f, _, _ in folders if aa == a and f != a):
+            ids[(a, f)] = f"pf-{n}"
+            n += 1
+    return ids
+
+
 def projects_view(folders, all_tasks, arts):
     """The Projects page: the structure as a map, then every area with its projects, each foldable."""
     if not folders:
@@ -452,11 +464,7 @@ def projects_view(folders, all_tasks, arts):
         return " · ".join(bits) or "empty"
 
     empty = {"summary": "", "digest": "", "desc": "", "status": [], "open": 0, "decisions": [], "insights": [], "files": [], "next": [], "links": [], "last": ""}
-    ids, n = {}, 0
-    for a in areas:
-        for f in [a] + sorted(f for (aa, f) in cards if aa == a and f != a):
-            ids[(a, f)] = f"pf-{n}"
-            n += 1
+    ids = folder_ids(folders)
     tree, panels, css = [], [], []
     for a in areas:
         ac = cards.get((a, a)) or dict(empty, where=a, name=a, kind="area")
@@ -821,6 +829,7 @@ def build():
     today = NOW.date()
     act = activity(folders, all_tasks)
     by_area, by_project = [], []
+    pids = folder_ids(folders)
     for area in sorted({a for a, _, _, _ in folders}):
         subs = sorted(f for a, f, _, _ in folders if a == area and f != area)
         per = {}
@@ -828,13 +837,13 @@ def build():
             if where.split("/")[0] == area:
                 for d, n in days_.items():
                     per[d] = per.get(d, 0) + n
-        by_area.append((area, ", ".join(subs) or "no projects yet", T.hue(area), per, sum(t["area"] == area for t in open_tasks)))
+        by_area.append((area, ", ".join(subs) or "no projects yet", T.hue(area), per, sum(t["area"] == area for t in open_tasks), pids[(area, area)]))
         for f in [area] + subs:
             where = area if f == area else f"{area}/{f}"
             if f == area and subs and not act.get(where) and not any(t["area"] == area and t["folder"] == area for t in open_tasks):
                 continue
             by_project.append((f, "area" if f == area else area, T.hue(area), act.get(where, {}),
-                               sum(T.where_of(t) == where for t in open_tasks)))
+                               sum(T.where_of(t) == where for t in open_tasks), pids[(area, f)]))
     recent = [d for per in act.values() for d, n in per.items() for _ in range(n) if (today - d).days < DAYS and d <= today]
     active = sum(1 for r in by_area if any((today - d).days < DAYS for d in r[3]))
     heat_sub = f"{len(recent)} entries in {DAYS} days, {active} of {len(by_area)} areas" if by_area else ""
