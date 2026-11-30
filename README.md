@@ -9,13 +9,25 @@ You look at it through one page, the Second Brain Center. Its side panel holds a
 ## What you need
 
 - A Claude account with Claude Code (the Pro or Max plan).
-- A GitHub account. Free is fine.
+- A GitHub account. Free is fine. GitHub is a service that stores files; your brain lives there, in a space only you can see. If you have none, create one at https://github.com/signup first.
 
 ## Setting it up, about 20 minutes
 
-1. **Make your own copy.** On this page, click **Use this template**, then **Create a new repository**. Name it `second-brain`, choose **Private**, and click **Create repository**.
-2. **Let Claude work in it.** Open https://claude.ai/code, connect GitHub when it asks, and give the Claude app access to your `second-brain` repository only.
-3. **Start the setup.** At https://claude.ai/code, pick your `second-brain` repository and write: *Set up my second brain*. Claude first gives you a link to the Center filled with examples, so you can look around and read how it works. Then it asks a few questions, one at a time, and does the rest: your areas, your first tasks, your Center, and the nightly update. You can stop at any point and continue in a later chat. When it is done, the examples are replaced by your own.
+Do these three steps in a browser on a computer. Afterwards your phone works just as well.
+
+1. **Make your own copy.** Sign in to GitHub. On this page, click the green **Use this template** button, then **Create a new repository**. Name it `second-brain`, choose **Private**, and click **Create repository**. You now have your own copy, and nobody else can see it.
+2. **Let Claude work in it.** Open https://claude.ai/code. When it asks, connect GitHub: click **Authorize**, then install the Claude app on GitHub, choose **Only select repositories**, pick `second-brain`, and click **Install**. If it asks you to create an environment first, keep the suggested name and settings and confirm.
+3. **Start the setup.** Still at https://claude.ai/code, check that `second-brain` is the selected repository under the message box, then write: *Set up my second brain*. It has to be a chat on that repository: a normal Claude chat cannot reach your brain.
+
+What the setup does, one step at a time:
+
+- It gives you a link to the Center filled with examples, so you can look around and read how it works first.
+- It asks who you are, what must never be written down, and which parts of your life you want to keep track of.
+- It asks about four optional parts, one by one, and adds only the ones you say yes to: meeting notes, a monthly rollup, a private monthly mirror, and a private look back over your inner path.
+- It asks whether the nightly update may read your mail and calendar. It only ever reads.
+- It switches on the nightly update. For that it asks you for a few clicks on claude.ai.
+
+You can stop at any point and continue in a later chat. When it is done, the examples are replaced by your own.
 
 After that, open a new chat on `second-brain` whenever you want to think something through, plan, or tell it what happened. In the Claude app on your phone it is the Code tab, repository `second-brain`.
 
@@ -24,9 +36,8 @@ After that, open a new chat on `second-brain` whenever you want to think somethi
 - **Talk.** "We decided...", "remember that...", "what did I plan for...?", "what is open in travel?".
 - **Tasks.** "todo: book the flight by Friday", "what's open this week?", "done: visa".
 - **The Center.** Open the link the setup gave you, or say "show my Center" in a chat. On it you can move tasks, add one, and star, archive or delete the pages you published. What you change there is counted by the bell at the top right; open it and click **Sync now** to write it into your files. The nightly update does the same by itself.
-- **Mornings.** The nightly update leaves a summary and sends a notification. If it has questions, write `/review` in a chat: five minutes.
-- **Meetings.** `/meeting` and paste your notes or a transcript, or give a link to fetch overnight. The record keeps the summary, the decisions and what you promised; your own actions become tasks.
-- **Helpers.** Three agents are ready to switch on: a monthly rollup of where the month went, a private monthly mirror, and a private monthly look back over your inner path. Setup offers them; later, say "add the monthly rollup".
+- **Mornings.** The nightly update leaves a summary of what it did. If it has questions, write `/review` in a chat: five minutes.
+- **Optional parts.** If you switched them on: `/meeting` turns pasted notes, a transcript or a link into a meeting record, and what you promised becomes a task. The rollups arrive on the 1st of each month, on the Rollups page of your Center. To add one later, say "switch on meeting notes" or "add the monthly rollup".
 - **New things.** `/new-area`, `/new-project`, `/new-agent` create a folder or an agent from the templates.
 
 Only chats opened on your `second-brain` repository reach your memory. A normal Claude chat does not.

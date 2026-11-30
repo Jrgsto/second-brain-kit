@@ -39,7 +39,7 @@ Off until asked for. Setup asks about each one; later, say "switch on meeting no
 | `_claude/check.py` | Checks the wiring. |
 | `_claude/agents/runs.md` | The run log: every agent's starts, finishes and stops. |
 | `_claude/artifacts.md` | The list of every published page, which the Artifact library is built from. |
-| `_claude/center.py` | Builds `second-brain-center.html`: dashboard, projects, artifact library, agents, skills. `center.py sync <file>` writes changes made on its pages into the files. `center.py rollup YYYY-MM` builds the month's page in `rollups/`. |
+| `_claude/center.py` | Builds `second-brain-center.html`: dashboard, projects, artifact library, agents, skills, and the meeting notes and rollups pages when those parts are on. `center.py sync <file>` writes changes made on its pages into the files. `center.py rollup YYYY-MM` builds the month's page in `rollups/`. |
 | `_claude/templates/second-brain-center.html` | The look of the Center page. |
 | `_claude/templates/agent-center.html` | The look of the agent center, which `center.py` builds as `_claude/agent-center.html`. |
 | `_claude/examples.py` | The example brain the Center and the board show until setup is done. Built into the pages, never stored in the repository. |

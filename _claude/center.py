@@ -476,7 +476,6 @@ GITHUB = ('<a class="ghlink" href="https://github.com/{repo}" target="_blank" re
           '1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.500 9.500 0 015 0c1.910-1.290 '
           '2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.680-4.570 4.930.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0012 2z"/></svg></a>')
 
-PRIVATE_DIRS = ("mirror",)          # reflections: linked by name and date, never read into a page
 
 
 def file_link(rel):
@@ -848,7 +847,7 @@ def build():
 
     html = (template.replace("<!--HEALTH-->", health).replace("<!--TILES-->", tiles_html).replace("<!--AREAS-->", areas_html).replace("<!--HEAT-SUB-->", heat_sub)
             .replace("<!--NAV-MEETINGS-->", NAV_MEETINGS.format(n=len(meeting_records()) or "") if meetings_on() else "").replace("<!--MEETINGS-->", meetings_view(example)).replace("<!--NAV-ROLLUPS-->", NAV_ROLLUPS.format(n=len(rollup_records()) or "") if rollups_on() else "").replace("<!--ROLLUPS-->", rollups_view(example)).replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", reviews_html(example)).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
-            .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() else "").replace("<!--REPO-->", esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
+            .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() and not example else "").replace("<!--REPO-->", "" if example else esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
     (ROOT / "second-brain-center.html").write_text(html, encoding="utf-8")
     build_agent_center(agents)
     return agents

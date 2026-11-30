@@ -117,7 +117,10 @@ def rebuild():
 
 def start(data):
     if not_set_up():
-        print("This second brain is not set up yet. If the person wants it, follow _claude/skills/setup.md.")
+        sid = short_id(data)
+        rel = os.path.join("_claude", "inbox", f"{datetime.date.today().isoformat()}-{sid}.md")
+        print("This second brain is not set up yet. If the person wants it, follow _claude/skills/setup.md. "
+              f"If setup finishes in this chat, its session note is `{rel}`.")
         return 0
     if agent_running():
         return 0

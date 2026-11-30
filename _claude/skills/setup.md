@@ -13,20 +13,20 @@ Updated: 2026-11-29. The method `/setup` follows. It turns a fresh copy of the k
 
 ## 0. Where you are
 
-1. If the root `CLAUDE.md` has no "Not set up yet" line, the brain is already set up. Say so, and offer `/review`, `/new-area` or `/new-project` instead.
-2. Run `git status` and `git remote -v`. You need a git repository with a remote. Without one, the chat was not opened on their GitHub repository: say "This chat is not opened on your second-brain space. Open https://claude.ai/code, pick the repository second-brain, and write 'Set up my second brain' there." Stop.
-
-3. If `_claude/setup-progress.md` exists, an earlier chat started the setup. Read it, say in one line what is already done, and ask: "Shall I continue where we stopped?" Go on from the first step that is not ticked, and do not ask again what the file already answers.
+1. Run `git status` and `git remote -v`. You need a git repository with a remote. Without one, the chat was not opened on their GitHub repository: say "This chat is not opened on your second-brain space. Open https://claude.ai/code, pick the repository second-brain, and write 'Set up my second brain' there." Stop.
+2. Look for a setup that was started earlier. Run `git fetch --all`. If `_claude/setup-progress.md` is not in this checkout, look for it on every remote branch (`git branch -r`, then `git show <branch>:_claude/setup-progress.md`). If a branch has it, merge that branch into this chat's branch before anything else.
+3. If `_claude/setup-progress.md` now exists, an earlier chat started the setup. Read it, say in one line what is already done, and ask: "Shall I continue where we stopped?" Go on from the first step that is not ticked, and do not ask again what the file already answers. This holds even when the root `CLAUDE.md` no longer says "Not set up yet": the steps after 8 may still be open.
+4. Only if there is no progress file: if the root `CLAUDE.md` has no "Not set up yet" line, the brain is already set up. Say so, and offer `/review`, `/new-area` or `/new-project` instead.
 
 Open with: "This takes about 20 minutes, and you can stop at any point and continue later. I'll go one step at a time."
 
-**Stopping and continuing.** After each numbered section below, add a line to `_claude/setup-progress.md`: `- [x] <number and name>: <what was decided, in one line>`. Commit and push it together with what the section created. A later chat, also on another device, continues from that file. The file is deleted in step 8.
+**Stopping and continuing.** After each numbered section below, add a line to `_claude/setup-progress.md`: `- [x] <number and name>: <what was decided, in one line>`. Commit it together with what the section created and push to the main branch, `git push origin HEAD:main`, so that a later chat, also on another device, starts from it. If that push is refused, push this chat's own branch instead; step 0 of the next chat finds it there. The file is deleted at the very end, in step 11.
 
 ## 0b. Show them what they are getting
 
 Before any question. Until setup is finished, the Center shows an example brain: made-up areas, projects, tasks and pages, built into the pages by `_claude/examples.py` and never stored in the repository.
 
-1. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, then publish the Center as "Publishing" in `_claude/skills/sync-second-brain.md` says, and write the link into `_claude/center-url.md`.
+1. If `_claude/center-url.md` already holds a link, an earlier chat did this: give that link again and go to point 2. Otherwise run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, then publish the Center as "Publishing" in `_claude/skills/sync-second-brain.md` says, and write the link into `_claude/center-url.md`.
 2. Say: "Before we start, have a look at what you are getting: <link>. It is private, only you can open it. Everything in it is an example. Click through the side panel, and read 'How it works' at the bottom of it. Then come back here and write 'continue', now or whenever you like."
 3. Wait. When they come back with questions about what they saw, answer them first.
 4. If this chat cannot publish, say so in one line, describe the Center in three lines instead, and go on.
@@ -107,7 +107,7 @@ Ask with AskUserQuestion, header "Meetings", options "Yes" and "No":
 
 "**Meeting notes.** After a meeting or a call you paste your notes or a transcript, or give me a link, and I keep a short record: what it was about, what was decided, and what you promised. What you promised becomes a task by itself. The transcript is never kept. You get a 'Meeting notes' page in your Center where you can open and read each one. Do you want this?"
 
-- **Yes.** Switch it on: copy `_claude/templates/skills/meeting/SKILL.md` to `.claude/skills/meeting/SKILL.md`, and add this row to the Skills table in `_claude/TOOLS.md`, above the session-note row: ``| `/meeting` | Turns a meeting into a record in `meetings/`, from pasted notes, a transcript, a link or a notetaker. The night files it. | `_claude/skills/meeting.md` |``. Then ask: "Do you use a notetaker that records your calls, and is it connected to Claude? If so, which one?" With one, add a line to `{{SOURCES}}` in the root `CLAUDE.md`: `- <Notetaker>, read only, my own meetings, and only when I ask for one or saved it as a link. Never a meeting I did not attend.` and add it to the nightly routine's connectors in step 10. Tell them: "Say /meeting and paste your notes, or give me a link and I fetch it overnight."
+- **Yes.** Switch it on: copy `_claude/templates/skills/meeting/SKILL.md` to `.claude/skills/meeting/SKILL.md`, and add this row to the Skills table in `_claude/TOOLS.md`, above the session-note row: ``| `/meeting` | Turns a meeting into a record in `meetings/`, from pasted notes, a transcript, a link or a notetaker. The night files it. | `_claude/skills/meeting.md` |``. Then ask: "Do you use a notetaker that records your calls, and is it connected to Claude? If so, which one?" With one, add a line to the section "Mail and calendar" of the root `CLAUDE.md`, replacing a "None" line if step 6 wrote one: `- <Notetaker>, read only, my own meetings, and only when I ask for one or saved it as a link. Never a meeting I did not attend.` Keep it among the nightly routine's connectors in step 10. Tell them: "Say /meeting and paste your notes, or give me a link and I fetch it overnight."
 - **No.** Do nothing. There is no `/meeting` command and the Center has no "Meeting notes" page. Say: "Left off. Say 'switch on meeting notes' whenever you want it."
 
 ### The three rollups
@@ -123,9 +123,9 @@ Each is an agent that runs by itself on the 1st of the month and writes one file
 For each one they said yes to, and only for those:
 
 1. Copy `_claude/templates/agents/<name>.md` to `_claude/agents/<name>.md`: `monthly-rollup`, `mirror` or `inner-rollup`. Replace `YYYY-MM-DD` in its header and its Changes table with today. If their inner path area has another folder name, replace `inner-journey` with it throughout the file.
-2. Mirror: create the collection `inner-journey/mirror/` from `_claude/templates/collection-CLAUDE.md`, titled "Mirror". Inner path: the collection `inner-journey/rollups/`, titled "Inner rollups". In each: "What goes in" says what the agent writes there and that it is private; "Format" says one file per month; the Index starts empty. Monthly rollup: nothing to create, it makes `rollups/` on its first run.
+2. Mirror: create the collection `inner-journey/mirror/` from `_claude/templates/collection-CLAUDE.md`, titled "Mirror". Inner path: the collection `inner-journey/rollups/`, titled "Inner rollups". In each: "What goes in" says what the agent writes there and that it is private; "Format" says one file per month; the Index starts empty. Add each new collection to the Contents table of `inner-journey/CLAUDE.md` and to `_claude/INDEX.md` under that area, or the check fails. Monthly rollup: nothing to create, it makes `rollups/` on its first run.
 3. Mirror or inner path: add to the Standing rules of `inner-journey/CLAUDE.md`: "What is written in `mirror/` and `rollups/` is private reflection. It is never quoted, summarised or copied into another file, never published on its own, and never used as a source for the memory. It is read in my own Center only."
-4. Add its row to the Agents table in `_claude/TOOLS.md`, and its line to the "Agents" block of the area it serves (`Area: all` gets only the table row).
+4. Add its row to the Agents table in `_claude/TOOLS.md`, in that table's columns: ``| Mirror | inner-journey | 1st of the month, 04:00 UTC, routine "Second brain mirror" | `_claude/agents/mirror.md` |``, and likewise for the others with the names and times of step 10's table. Add its line to the "Agents" block of the area it serves (`Area: all` gets only the table row).
 5. Its routine is created in step 10, together with the nightly one.
 
 With at least one yes, the Center gets a "Rollups" page where each one can be opened and read, with the history of all of them and a filter by kind. This is one more reason the Center is never shared. With none, it has no such page. The agents they declined still show on the Agents page as "Available", so they can be switched on later.
@@ -147,12 +147,12 @@ Ask: "Do you already keep notes somewhere you want brought in? A folder of files
 ## 8. Write it down
 
 1. In the root `CLAUDE.md`: fill `{{NAME}}`, `{{DATE}}`, `{{IDENTITY}}`, `{{STYLE}}`, `{{EXCLUSIONS}}` (remove the line if none were added) and `{{SOURCES}}`, and remove the "Not set up yet" line.
-2. Replace every `Updated: YYYY-MM-DD` outside `_claude/templates/` with today's date: `_claude/memory/01-identity.md`, `_claude/memory/02-people.md`, `_claude/artifacts.md`, and any folder file that still has it. `grep -rn "YYYY-MM-DD" --include="*.md" . | grep -v _claude/templates | grep "Updated:"` must return nothing.
-3. Write the first diary entry and regenerate `_claude/INDEX.md`, both in the form the nightly agent's file gives.
+2. Replace every `Updated: YYYY-MM-DD` outside `_claude/templates/` with today's date: `_claude/memory/01-identity.md`, `_claude/memory/02-people.md`, `_claude/artifacts.md`, and any folder or agent file that still has it. `grep -rnE "^Updated: YYYY-MM-DD" --include="*.md" . | grep -v _claude/templates` must return nothing. The sentence in the root file's Rules that mentions `Updated: YYYY-MM-DD` is a rule, not a placeholder: leave it.
+3. Write the first diary entry and regenerate `_claude/INDEX.md`, both in the form the nightly agent's file gives. The index lists every area, project and collection, the `mirror/` and `rollups/` collections included if they were created.
 4. Check the optional parts against the line written in step 6b. For each yes, what the part needs is there; for each no, nothing of it is: no `.claude/skills/meeting/` for meeting notes, no `_claude/agents/monthly-rollup.md`, `mirror.md` or `inner-rollup.md` for a rollup that was declined, and no `mirror/` or `rollups/` collection in the inner path area without its agent. Correct what does not match, then tell the person in one line which parts are on.
-4b. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, then `python3 _claude/check.py` until it passes. A warning that the nightly job has not run yet is expected at this point. With the "Not set up yet" line gone, this rebuild is what replaces the examples: the pages now show only their own areas, tasks and pages, and the side panel shows "Meeting notes" and "Rollups" only if those parts were switched on. There is nothing to delete. Delete `_claude/setup-progress.md`.
-5. Write this chat's session note, following `_claude/skills/session-note.md`: the areas created, the first tasks, the decisions.
-6. Commit with the message `Set up the second brain` and push. A cloud chat pushes to its own branch; the nightly job merges it into `main` on its first run.
+5. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, then `python3 _claude/check.py` until it passes. A warning that the nightly job has not run yet is expected at this point. With the "Not set up yet" line gone, this rebuild is what replaces the examples: the pages now show only their own areas, tasks and pages, and the side panel shows "Meeting notes" and "Rollups" only if those parts were switched on. There is nothing to delete.
+6. Write this chat's session note, following `_claude/skills/session-note.md`: the areas created, the first tasks, the decisions. Use the file name the start of this chat gave ("If setup finishes in this chat, its session note is ..."), so the reminder at the end of the chat finds it.
+7. Commit with the message `Set up the second brain` and push to the main branch, `git push origin HEAD:main`. If that is refused, push this chat's own branch; the nightly job merges it into `main` on its first run.
 
 ## 9. Their Center
 
@@ -164,38 +164,45 @@ The Center is the page they will look at. In a private repository on GitHub it c
 
 ## 10. The nightly update
 
-The nightly job is the agent in `_claude/agents/nightly.md`. It runs as a routine on claude.ai. It comes after step 8, because its first run has to find a brain that is set up.
+The nightly job is the agent in `_claude/agents/nightly.md`. It runs as a scheduled task (a "routine") on claude.ai. It comes after step 8, because its first run has to find a brain that is set up.
 
-If a tool for routines is available to you (RemoteTrigger, or the `/schedule` skill), create it yourself with:
+What it needs, whoever creates it:
 
-- name: `Second brain nightly`
-- schedule: every day at 02:00 UTC, `0 2 * * *`
-- prompt: `Nightly pass of my second brain. Read _claude/agents/nightly.md in full and follow it exactly.`
-- a new chat for each run, push notification on
+| | |
+|---|---|
+| Name | `Second brain nightly` |
+| Instruction | `Nightly pass of my second brain. Read _claude/agents/nightly.md in full and follow it exactly.` |
+| Schedule | every day at 02:00 UTC, cron `0 2 * * *` |
+| Repository | their `second-brain` |
+| Connectors | only the ones they chose in step 6 and 6b (Gmail, Google Calendar, a notetaker). Every other connector removed. |
 
-Then, or if you could not create it, guide them:
+**If a tool for scheduled tasks is available to you** (RemoteTrigger, or the `/schedule` skill), create it yourself with those values, a new chat for each run. Then still ask them to open the page and check the repository and the connectors, as below.
+
+**Otherwise guide them.** The page changes from time to time, so name what to look for and ask what they see if a label differs. Work out their local time for 02:00 UTC from where they live, and give them that time, not the UTC one: the page asks for local time.
 
 "Last step: switch on the nightly update.
 1. Open https://claude.ai/code/routines in your browser.
-2. If you see 'Second brain nightly', click it and then Edit. If not, click New routine, name it Second brain nightly, set it to daily at 2:00 UTC (that is 3:00 at night in Central Europe in winter, 4:00 in summer), and paste this as the instruction: Nightly pass of my second brain. Read _claude/agents/nightly.md in full and follow it exactly.
-3. Under Repository, choose second-brain.
-4. Under Connectors, add <Gmail and/or Google Calendar, only the ones they chose>. If one is missing, first connect it at https://claude.ai/customize/connectors.
-5. Save, and write 'done'."
+2. If you see 'Second brain nightly', open it and choose Edit. If not, click the button for a new task (it reads 'New task' or 'New routine').
+3. Name it Second brain nightly. As the instruction, paste: Nightly pass of my second brain. Read _claude/agents/nightly.md in full and follow it exactly.
+4. For the schedule choose daily, at <their local time for 02:00 UTC>.
+5. Under Repository, choose second-brain.
+6. Under Connectors, the page lists every app you have connected to Claude. Remove all of them except <the ones they chose, or 'all of them, so that none is left'>. This is what keeps the update from reading an app you did not allow.
+7. Save, and write 'done'."
 
-**The rollups chosen in step 6b** each get their own routine, created the same way, with the instruction `Read _claude/agents/<name>.md in full and follow it exactly.`, a new chat for each run, this repository, and no connectors:
+**The rollups chosen in step 6b** each get their own scheduled task, with the instruction `Read _claude/agents/<name>.md in full and follow it exactly.`, the repository `second-brain`, and no connectors at all: when guiding, have them remove every connector. A monthly schedule is not among the simple choices on the page: have them pick the custom schedule and paste the cron expression.
 
-| Agent | Routine name | Schedule (UTC) |
-|---|---|---|
-| mirror | Second brain mirror | 1st of the month 04:00, `0 4 1 * *` |
-| inner-rollup | Second brain inner rollup | 1st of the month 04:30, `30 4 1 * *` |
-| monthly-rollup | Second brain monthly rollup | 1st of the month 05:00, `0 5 1 * *` |
+| Agent | Name | Schedule (UTC) | Cron |
+|---|---|---|---|
+| mirror | Second brain mirror | 1st of the month, 04:00 | `0 4 1 * *` |
+| inner-rollup | Second brain inner rollup | 1st of the month, 04:30 | `30 4 1 * *` |
+| monthly-rollup | Second brain monthly rollup | 1st of the month, 05:00 | `0 5 1 * *` |
 
 Do not start these by hand now: they have nothing to look back on yet. Say when each will run for the first time.
 
 Then ask them to start one run of the nightly update by hand from the same page and to write when it has finished, a few minutes later. Check it from this chat: `git fetch --all`, then `git show origin/main:_claude/.last-run`.
 
 - It prints a time: the run worked. Say so.
-- It does not: read `git show origin/main:_claude/agents/runs.md` and look for a branch named `nightly/...` with `git branch -r`. Say in one line what happened. A `nightly/` branch means the routine was not allowed to write to the main branch: merge that branch into `main` yourself if you can push to `main`, tell them what "When something is off" in the README says about it, then ask for one more run.
+- It does not: read `git show origin/main:_claude/agents/runs.md` and look for a branch named `nightly/...` with `git branch -r`. Say in one line what happened. A `nightly/` branch means the run was not allowed to write to the main branch: merge that branch into `main` yourself if you can push to `main`, tell them what "When something is off" in the README says about it, then ask for one more run.
 
 ## 11. How to use it
 
@@ -206,7 +213,10 @@ Then ask them to start one run of the nightly update by hand from the same page 
 - Your overview is the Second Brain Center, at the link I gave you: dashboard, projects, tasks, agents and the pages you publish. After changing something on it, click the bell at the top right and Sync now. 'Show my Center' in a chat gives you the link again.
 - One chat per topic. Back to the same topic the same day: continue that chat. Next day: a new one. It remembers anyway.
 - To correct it: 'remember that...', 'no, we decided...'.
-- Every morning, after the nightly update, there is a notification. If it has questions, write /review in a chat: five minutes.
-- Meetings: '/meeting' and paste your notes, or give a link. Reflections, rollups and meetings are linked on the Center's dashboard as they appear.
+- Every morning, after the nightly update, there is a summary of what it did. If it has questions, write /review in a chat: five minutes.
+- <Only if they switched on meeting notes:> Meetings: '/meeting' and paste your notes, or give a link.
+- <Only if they switched on a rollup:> Your rollups appear on the 1st of each month, on the Rollups page of your Center.
 - New folders and agents: /new-area, /new-project, /new-agent.
 - If something looks wrong, the README has a short 'When something is off'."
+
+Leave out the lines for parts they did not switch on. Then delete `_claude/setup-progress.md`, commit with the message `Setup finished` and push to the main branch as before. Setup is over.

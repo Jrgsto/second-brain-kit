@@ -103,6 +103,8 @@ def repo_slug():
 def brain_id():
     """A short name for this brain, so a browser keeps each brain's unsynced changes apart."""
     import hashlib
+    if EXAMPLE:
+        return "example"          # the example pages carry no repository name
     return repo_slug() or "local-" + hashlib.sha1(str(ROOT.resolve()).encode()).hexdigest()[:8]
 
 
@@ -589,7 +591,7 @@ def write_board(tasks, demo=False):
               '<div class="banner"><strong>No tasks yet.</strong> Say "todo: book the flight by Friday" in a chat on your second brain, '
               'and it shows up here.</div>' if not tasks else "")
     folders = sorted({where_of(t) for t in tasks} | ({a if f == a else f"{a}/{f}" for a, f, _, _ in folder_files()} if not example else set()))
-    data = json.dumps({"generated": TODAY.isoformat(), "example": example, "demo": demo, "folders": folders, "repo": repo_slug(), "brain": brain_id(), "names": {x: nice(x) for w in folders for x in w.split("/")}, "tasks": tasks},
+    data = json.dumps({"generated": TODAY.isoformat(), "example": example, "demo": demo, "folders": folders, "repo": "" if example else repo_slug(), "brain": brain_id(), "names": {x: nice(x) for w in folders for x in w.split("/")}, "tasks": tasks},
                       ensure_ascii=False).replace("<", "\\u003c")
     html = (template.replace("<!--BANNER-->", banner)
             .replace("<!--WHERE-RADIOS-->", "".join(radios)).replace("<!--WHERE-ITEMS-->", "".join(items))

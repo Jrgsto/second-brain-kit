@@ -512,7 +512,7 @@ const DATA = /*TASKS*/null;
     }
     try {
       await db.doc("changes/" + id).set({id, status: s, text: t.text, file: t.file, at: new Date().toISOString()});
-      toast(`Moved to ${TITLES[s]}. The files follow with /todo sync or overnight.`);
+      toast(`Moved to ${TITLES[s]}. Not synced yet: use Sync now, or wait for the night.`);
     } catch (e) {
       place(id, before);
       toast("Could not save the change. Try again in a moment.");
@@ -600,7 +600,7 @@ const DATA = /*TASKS*/null;
       if (!text) { $("n-err").hidden = false; $("n-text").focus(); return; }
       const n = {id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, where: $("n-where").value,
                  due: $("n-due").value || "", prio: $("n-prio").value, description: $("n-desc").value.trim(), at: new Date().toISOString()};
-      if (await addNew(n)) { ndlg.close(); toast(db ? "Task added. It reaches the files overnight or with /todo sync." : "Task added. Saved in this browser."); }
+      if (await addNew(n)) { ndlg.close(); toast(db ? "Task added. Not synced yet: use Sync now, or wait for the night." : "Task added. Saved in this browser."); }
     });
   }
   const pendingList = () => Object.values(changes).filter(c => byId[c.id] && (c.delete || c.status !== byId[c.id].status));
@@ -691,7 +691,7 @@ const DATA = /*TASKS*/null;
     d.classList.toggle("none", !t.description);
     $("d-status").disabled = !live;
     paintStatus(status[id]);
-    $("d-hint").textContent = db ? "Status changes save to the board and reach the files with /todo sync or overnight."
+    $("d-hint").textContent = db ? "Status changes are saved here and reach your files with Sync now, or overnight."
       : live ? "Changes are kept in this browser. Sync now copies them for a chat, which writes them into the files."
       : "Read only here. Change the status with /todo in a chat, or open the board as an artifact.";
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");

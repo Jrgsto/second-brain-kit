@@ -53,7 +53,7 @@ Done first, because a chat's work, the setup included, sits on its own branch un
 1. `git fetch --all --prune`. Switch to `main` and bring it up to date with `origin/main`. Run `git config merge.ours.driver true`, so the generated pages named in `.gitattributes` never conflict: they are rebuilt in step 11.
 2. For every remote branch other than `main` with commits not in `main`: these are chat branches. Merge each into `main`.
 3. On a content conflict: for files under `_claude/` other than `inbox/`, keep `main`'s version; for every other file, keep both sides' content. Finish the merge and list the conflict in `MORNING.md`. Only a merge that fails for another reason is abandoned (`git merge --abort`): leave that branch alone and name it in `REVIEW.md`.
-4. Delete the remote chat branches that are now fully merged into `main`. Never delete `main` or a branch with unmerged commits.
+4. Try to delete the remote chat branches that are now fully merged into `main`. A cloud run is usually not allowed to delete a branch: if the deletion is refused, leave the branch and go on without mentioning it. A merged branch has nothing new, so the next run skips it. Never delete `main` or a branch with unmerged commits.
 
 ### 3. Read the rules and the window
 
