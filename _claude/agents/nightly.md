@@ -75,7 +75,7 @@ Work note by note, then meeting records, then mail, then calendar.
 
 0. **Meetings.** First complete the records whose `Status:` is `to fetch`: read the link or the notetaker entry in their `Source:` line, fill the record as `_claude/skills/meeting.md` says, and set `Status: complete`. One that cannot be read stays as it is and is named in `MORNING.md` under "Noticed" with the reason. Then file each complete record with `Filed: no` like a note: its decisions go into the Decisions of the folder its `Folder:` line names, each `- Mine:` action becomes a task there, each other person's action becomes a plain line in that folder's "Open" block, and the diary gets the meeting under **Done**. Set `Filed:` to today. "How I showed up" is never copied anywhere.
 
-1. **Folders.** Each note names its folder. Update that folder's `CLAUDE.md`: Digest and State and next steps are rewritten and dated, Decisions are appended in the format `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`, never rewritten. A collection gets its entry and its Index line. When the note names no folder or a folder that does not exist, do not create one: add an item to `REVIEW.md` proposing where it belongs.
+1. **Folders.** Each note names its folder. Update that folder's `CLAUDE.md`: Digest and State and next steps are rewritten and dated, Decisions are appended in the format `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`, never rewritten. Insights from the note's **Insights** line are appended the same way to the folder's "Insights" block, `- **YYYY-MM-DD** · The insight [#tag]`, in the owner's own words as the note gives them; if the file has no such block yet, add `## Insights` right after its Decisions block. A collection gets its entry and its Index line. When the note names no folder or a folder that does not exist, do not create one: add an item to `REVIEW.md` proposing where it belongs.
 2. **Areas.** Keep each area's Contents table and Digest in line with its folders.
 3. **Memory.** Only what will still hold in a month goes into `_claude/memory/`. Move the `Updated:` date of every file you touch. A new memory file is fine when a topic has no home; name it `NN-topic.md`.
 4. **Diary.** One entry per day that had material, in `_claude/diary/YYYY-H1.md` or `YYYY-H2.md`, created if missing:
@@ -83,8 +83,10 @@ Work note by note, then meeting records, then mail, then calendar.
    ```
    ## YYYY-MM-DD · The subject of the day
 
+   - **Essence**: the essence of each chat of the day, with its folder
    - **Done**: what was done
    - **Decided**: YYYY-MM-DD · the decision [#tag]
+   - **Seen**: the insights of the day, one line each, with their folder
    - **Found**: what surfaced that nobody was looking for
    - **Sources**: the notes, mail and calendar read
    ```
@@ -150,7 +152,7 @@ Run `python3 _claude/center.py status`. For every agent it reports as stopped, d
 
 ### 11. Close
 
-1. Move every processed note to `_claude/inbox/done/`.
+1. Move every processed note to `_claude/inbox/done/`. The notes stay there: the Center shows each folder's recent conversations from their **Essence** lines.
 2. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, which rebuild the board and the Second Brain Center. Then run `python3 _claude/check.py` and fix what it reports. What you cannot fix goes in `MORNING.md`.
 3. If the Center is published (a link in `_claude/center-url.md`), publish the rebuilt page to that same link, as "Publishing" in `_claude/skills/sync-second-brain.md` says. If this run cannot publish, say so in `MORNING.md` under "Noticed": the published page is then behind until a chat republishes it.
 4. Run the checks under "Checks before finishing".
@@ -208,6 +210,7 @@ The run log is `_claude/agents/runs.md`, one line per event, appended, never edi
 | 2026-11-29 | Syncs the Center: task and artifact changes from its database, in its own step, reported as "Center sync:" | Changes made on the pages must reach the files without a click |
 | 2026-11-29 | Lists new artifacts with their own titles, tags pages that are gone, never deletes | The Artifact library is built from the list |
 | 2026-11-29 | Merges the chat branches before checking that the brain is set up; steps renumbered 1 to 11 | The setup chat's own branch has to be merged before the first run can see a set-up brain |
+| 2026-11-30 | Files insights into each folder's Insights block, in the owner's words | The brain keeps what was seen, not only what was decided |
 | 2026-11-30 | Files meeting records from `meetings/`, and fetches the ones saved as a link | Meetings come in through one filer, like everything else |
 | 2026-11-29 | Republishes the Center after rebuilding | The published page should match the files every morning |
 

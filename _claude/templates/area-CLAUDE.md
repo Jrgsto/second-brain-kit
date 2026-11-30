@@ -31,3 +31,7 @@ Updated: YYYY-MM-DD
 ## Decisions
 
 <Decisions that hold for the whole area, appended as `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`.>
+
+## Insights
+
+<What I recognised or understood here, in my own words, appended and never rewritten: `- **YYYY-MM-DD** · The insight [#tag]`. Empty is fine.>

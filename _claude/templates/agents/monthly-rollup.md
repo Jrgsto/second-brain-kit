@@ -25,7 +25,7 @@ On the 1st of each month, after the nightly agent. The window is the calendar mo
 
 | Kind | What |
 |---|---|
-| Files | The month's entries in `_claude/diary/`. Decision lines dated in the month, in every folder's `CLAUDE.md`. Task lines: finished in the month, still open, past their date. The month's session notes, for their folder and one-line gist. The month's meeting records in `meetings/`: their summary and decisions, never the "How I showed up" block. `_claude/artifacts.md`, for pages published in the month. Last month's `rollups/YYYY-MM.md`, and only that one. Never a file under a `mirror/` folder or under `inner-journey/rollups/`. |
+| Files | The month's entries in `_claude/diary/`. Decision and insight lines dated in the month, in every folder's `CLAUDE.md`, the inner path's insights excepted: those are counted, not quoted. Task lines: finished in the month, still open, past their date. The month's session notes, for their folder and one-line gist. The month's meeting records in `meetings/`: their summary and decisions, never the "How I showed up" block. `_claude/artifacts.md`, for pages published in the month. Last month's `rollups/YYYY-MM.md`, and only that one. Never a file under a `mirror/` folder or under `inner-journey/rollups/`. |
 | Apps | None. |
 
 ## What it writes
@@ -57,6 +57,10 @@ On the 1st of each month, after the nightly agent. The window is the calendar mo
    ## Key decisions
 
    - YYYY-MM-DD · the decision, and its area or project.
+
+   ## Insights
+
+   - YYYY-MM-DD · an insight in the owner's words, and its area or project. Leave the heading out when there were none.
 
    ## Finished
 

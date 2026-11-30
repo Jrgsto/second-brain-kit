@@ -66,6 +66,7 @@ So the brain starts with something in it.
 1. Ask: "What are the three to five things on your mind right now? Things to do, to decide, or that are waiting for someone. One line each, with a date if there is one." Write each as a task in the area or project it belongs to, in the format of `_claude/templates/task.md`: a project's "State and next steps", an area's "Open" block. A date they named becomes `· due YYYY-MM-DD`. Something they are waiting for from another person is not a task: it goes into that folder's "Open" block as a plain line.
 2. Offer the starter tasks: for each core area they kept, the "Starter task" from `_claude/areas.md`. Show them as one list and ask: "Shall I add these as first steps? You can drop any." Add the ones they keep, without a date.
 3. Ask: "Is there something you decided recently that you want remembered, and why?" With an answer, append it to that folder's Decisions in the format `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`. None is fine.
+4. Ask: "And is there something you understood or saw recently, about yourself or about something you are working on, that you want kept? In your own words." With an answer, append it to that folder's Insights as `- **YYYY-MM-DD** · The insight [#tag]`, word for word. None is fine.
 
 ## 6. Mail and calendar
 
@@ -208,7 +209,7 @@ Then ask them to start one run of the nightly update by hand from the same page 
 
 "Done. How to use it:
 - Open a new chat on second-brain whenever you want, on your phone or computer: in the Claude app, the Code tab, repository second-brain.
-- Talk to it like a friend who keeps notes: what you decided and why, what changed, what you're waiting for. Ask 'what's open in travel?', 'what did I decide about...?'.
+- Talk to it like a friend who keeps notes: what you decided and why, what you understood, what changed, what you're waiting for. Ask 'what's open in travel?', 'what did I decide about...?'.
 - Tasks: 'todo: book the flight by Friday', 'done: visa', 'what's open this week?'.
 - Your overview is the Second Brain Center, at the link I gave you: dashboard, projects, tasks, agents and the pages you publish. After changing something on it, click the bell at the top right and Sync now. 'Show my Center' in a chat gives you the link again.
 - One chat per topic. Back to the same topic the same day: continue that chat. Next day: a new one. It remembers anyway.

@@ -15,6 +15,10 @@ Updated: YYYY-MM-DD
 
 <Appended, never rewritten: `- **YYYY-MM-DD** · The decision. The reason in one line [#tag]`.>
 
+## Insights
+
+<What I recognised or understood along the way, in my own words, appended and never rewritten: `- **YYYY-MM-DD** · The insight [#tag]`. Empty is fine.>
+
 ## How we work here
 
 <Conventions, tools, traps already found.>
