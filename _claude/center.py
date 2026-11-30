@@ -580,6 +580,14 @@ def month_name(stem):
         return stem
 
 
+def short_day(iso):
+    try:
+        d = datetime.date.fromisoformat(iso)
+        return f"{d.day} {d.strftime('%b')}"
+    except ValueError:
+        return iso
+
+
 def md_body(text, skip=()):
     """A record's sections as HTML: each '## Heading' with its paragraphs and lists. The title and the header lines are left out."""
     out = []
@@ -628,18 +636,29 @@ def meetings_view(example=False):
     groups = {}
     for r in recs:
         groups.setdefault(r["date"][:7], []).append(r)
-    out = ['<input class="mtq" id="mt-q" type="search" placeholder="Search meeting notes" aria-label="Search meeting notes" hidden>']
+    n_wait = sum(1 for r in recs if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["filed"]))
+    out = ['<input class="sr" type="radio" name="mf" id="mf-all" checked><input class="sr" type="radio" name="mf" id="mf-wait"><input class="sr" type="radio" name="mf" id="mf-done">'
+           f'<div class="libbar"><div class="chipsbar"><label for="mf-all">All <span>{len(recs)}</span></label>'
+           f'<label for="mf-wait">Waiting <span>{n_wait}</span></label><label for="mf-done">Filed <span>{len(recs) - n_wait}</span></label></div>'
+           '<input class="mtq" id="mt-q" type="search" placeholder="Search meeting notes" aria-label="Search meeting notes" hidden></div><div class="mflist">']
     for month, rows in groups.items():
         items = []
         for r in rows:
             wheres = [w.strip().strip("`").rstrip("/") for w in r["where"].split(",") if w.strip().strip("`").rstrip("/") in known]
-            chips = "".join(f'<span class="chip" style="--h:{T.hue(w.split("/")[0])}">{esc(T.nice(w.split("/")[-1]))}</span>' for w in wheres)
-            pill = ('<span class="pill idle">to fetch</span>' if r["status"].startswith("to fetch")
-                    else '<span class="pill idle">not filed yet</span>' if r["filed"] == "no" else "")
+            chips = ("".join(f'<span class="chip" style="--h:{T.hue(w.split("/")[0])}" title="Filed under {esc(T.nice_where(w))}">{esc(T.nice(w.split("/")[-1]))}</span>' for w in wheres)
+                     or '<span class="chip nochip" title="It names no folder yet. The night proposes one.">No project yet</span>')
+            filed = re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["filed"])
+            waiting = not filed
+            pill = ('<span class="pill wait" title="Saved as a link. The night fetches it.">To fetch</span>' if r["status"].startswith("to fetch")
+                    else f'<span class="pill ok" title="Its decisions and your actions are in the project.">Filed {esc(short_day(r["filed"]))}</span>' if filed
+                    else '<span class="pill wait" title="The night files its decisions and your actions into the project.">Not filed yet</span>')
             who = f'<span class="mtw">With {esc(r["with"])}</span>' if r["with"] and "<" not in r["with"] else ""
-            items.append(row("", r["date"], f'<b>{esc(r["title"])}</b>{who}', chips + pill, md_body(r["text"]), file_link(r["rel"]), example)
-                         .replace('<details class="mt "', f'<details class="mt" data-text="{esc((r["title"] + " " + r["with"] + " " + r["where"] + " " + r["date"]).lower())}"', 1))
+            text = esc((r["title"] + " " + r["with"] + " " + r["where"] + " " + r["date"]).lower())
+            items.append(row("w-yes" if waiting else "w-no", r["date"], f'<b>{esc(r["title"])}</b>{who}', chips + pill, md_body(r["text"]), file_link(r["rel"]), example)
+                         .replace("<details ", f'<details data-text="{text}" ', 1))
         out.append(f'<section class="mtgroup"><h2>{esc(month_name(month))}</h2><div class="mtlist">{"".join(items)}</div></section>')
+    out.append('</div><p class="rvnote">"Filed" means the night has put the meeting\'s decisions into its project and turned your actions into tasks. '
+               '"Waiting" ones are picked up on the next run.</p>')
     return "".join(out)
 
 
