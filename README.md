@@ -86,4 +86,4 @@ Every file is plain text. You can read and edit all of it in any editor.
 
 ## Licence
 
-The kit is under the MIT licence: use it, change it, share it, and keep the licence text with it. It comes without warranty. The short poems behind "Nurture your ♥" in the Center are not part of that: they are the author's own and stay his. See `LICENSE`.
+The kit is under the MIT licence: use it, change it, share it, and keep the licence text with it. It comes without warranty. The short poems behind "Nurture your ♥" in the Center are not part of that: they are the author's own and stay his. See `LICENSE` and `NOTICE.md`.
