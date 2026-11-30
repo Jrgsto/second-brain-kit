@@ -468,6 +468,9 @@ def projects_view(folders, all_tasks, arts):
                 elif rp and p.name in rp["pieces"]:
                     rows.append((0, f'<a class="rrow rd" href="{esc(rd)}#{rp["pieces"][p.name]}" data-rt="{title}" target="_blank" rel="noopener">'
                                  f'<span>{esc(T.nice(p.stem))}</span><em></em></a>'))
+                elif p.is_dir() and not any(q.is_file() and not q.name.startswith(".") for q in p.rglob("*")):
+                    # an empty folder is a group waiting for its first piece: shown in the list, not as a raw folder name
+                    rows.append((1, f'<span class="rrow none"><span>{esc(T.nice(p.name))}</span><em>empty</em></span>'))
                 else:
                     chips.append(f'<a class="fc" href="{esc(file_link(str(p.relative_to(T.CONTENT)), p.is_dir()))}" target="_blank" rel="noopener">{name}</a>')
             rows = [r for _, r in sorted(rows, key=lambda r: r[0])]

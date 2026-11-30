@@ -210,6 +210,7 @@ body{padding:0;display:flex;flex-direction:column}
 .rrow em{font-style:normal;font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums}
 .rrow::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--faint);border-top:1.5px solid var(--faint);transform:rotate(45deg);flex:none}
 .rrow:hover{background:var(--accent-soft);color:var(--accent)} .rrow:hover em{color:var(--accent)}
+.rrow.none{color:var(--muted)} .rrow.none::after{visibility:hidden} .rrow.none:hover{background:transparent;color:var(--muted)} .rrow.none:hover em{color:var(--faint)}
 .rrow.rall{font-weight:600;color:var(--accent)} .rrow.rall em{color:var(--accent)}
 .cother{margin:12px 0 6px;font-size:11.5px;color:var(--faint)}
 #rdr[hidden]{display:none}
