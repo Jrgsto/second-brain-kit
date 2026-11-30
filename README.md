@@ -83,3 +83,7 @@ Every file is plain text. You can read and edit all of it in any editor.
 - **Claude keeps asking for a "session note".** That is the short summary each chat leaves for the night. Say "write it" and it stops.
 - **Something looks wrong in the files.** Say "check my second brain" in a chat. It runs the wiring check and fixes what it can.
 - **The files on your computer are behind.** A chat on your computer fetches the latest files when it starts. Outside a chat, run `git pull` in the folder.
+
+## Licence
+
+The kit is under the MIT licence: use it, change it, share it, and keep the licence text with it. It comes without warranty. The short poems behind "Nurture your ♥" in the Center are not part of that: they are the author's own and stay his. See `LICENSE`.
