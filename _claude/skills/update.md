@@ -32,4 +32,4 @@ To undo an update later: `git revert` its commit.
 
 ## In the kit itself
 
-After changing any managed file, run `python3 _claude/update.py release`, with a new version number when the change is one people should notice (`release 1.1.0`). The check fails in the kit while the lock is behind the files.
+After changing any managed file, run `python3 _claude/update.py release`. It keeps the version. A new number (`release 1.1.0`) is set only when the owner of the kit says a version is released, never on every change: brains compare the files, not the number, so an update is found either way. The check fails in the kit while the lock is behind the files.

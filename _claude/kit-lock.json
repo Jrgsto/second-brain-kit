@@ -22,7 +22,7 @@
     "_claude/check.py": "f1b7cf8e1a4b87109954b6f4562dc782a876069d6511c6255e16d4999b021fd8",
     "_claude/examples.py": "5e5f1ec49543be44deaa3928c212b1af1c452c9a14ea7533e8f8e6b2a3a971f9",
     "_claude/hooks/note.py": "5231a59fa4d757d1332cce53c9eca2424d02becf7e499bb4a83d35f9eea3e819",
-    "_claude/kit.json": "2a472dee19f1525590aa24219f50bf44f7d02a4804edaa92369d935d7032aef7",
+    "_claude/kit.json": "d1e1b8772d48fed586eec276cfc50eaa5ea47be126181161da93e3be091080d6",
     "_claude/reader.py": "b431a99ab8eeb8eb62d0e15358a30eb2d4a94e2baa4df51b70c0fc24d59e31a3",
     "_claude/skills/dates.md": "30dc5b2b30347e6388738b4a872a1b5a46e95c5c5a90d4fba4b5b9606afaabb1",
     "_claude/skills/meeting.md": "a1f76a706bc93128ed2389710fe7a35a023eedb28a6c29e2e69031ce41ab5707",
@@ -35,7 +35,7 @@
     "_claude/skills/setup.md": "7f29ffa51ec6841519118356a9773cbabffeb62b11c01373098daabcb03ef9e9",
     "_claude/skills/sync-second-brain.md": "972f600c5a6ca62e5f7806208df86baeb052733ecc23021506cf40d3b0eef0f1",
     "_claude/skills/todo.md": "12c453ddf66afc3a21804e97128245e8d959412d155dd8a6b96e66b7b19de4c2",
-    "_claude/skills/update.md": "0fbf08929c097e60d61cd0c1ca1316699d55b4f09a1adc065f24d5ceb5c89c73",
+    "_claude/skills/update.md": "fcebe357833feb966876c5372dd4391c28ab2cf421f68f6a5b0a514d5ca28548",
     "_claude/tasks.py": "755e8cc28238f05a78319a4429c45b39eae1f4bf5eb2b51262ff45454c8f40c7",
     "_claude/templates/agent-center.html": "2879e6cba5b93df23e54cf591bdc9d874b3503274188d55dfc02d5b9450ecc34",
     "_claude/templates/agent.md": "c953d0a908a1e80e7e597f5f1bb9b9e8c69d2337a603c7f2e9b1a33b96842e07",
@@ -46,13 +46,13 @@
     "_claude/templates/collection-CLAUDE.md": "5e62438fc6a99e67540a8eb8fe78a4295cfa2c26091af7f4d740890724bac826",
     "_claude/templates/meeting.md": "4dd913923714e6b2a5579fd12dc7191ed455abd673adeeb4788a02277fbd73da",
     "_claude/templates/project-CLAUDE.md": "fcb2298b782261c229df4dccf28f8d116e8b3822060e81d13bc26744e3239055",
-    "_claude/templates/second-brain-center.html": "75013a6937be440668e6605f6c1fe6f527a3118963f2ccb81b7bd336f5c85983",
+    "_claude/templates/second-brain-center.html": "a6a153805b3e807dba1953f973aa523ac633cf3168454a2051df6b10b73a9325",
     "_claude/templates/session-note.md": "4357343ccffeb96e6cfd31a7a174b6f12877b22e2c3b118abd4b4bf8e7ea1ff1",
     "_claude/templates/skills/meeting/SKILL.md": "51c8ef8909fc95b91b0d21d364a84537f4cf2621315f12e1e1d2029ae8d8ad43",
-    "_claude/templates/task-management-board.html": "cb4b4878d7f5c8db667711e7ab251845ea817d569b06bc95261d984e3b031962",
+    "_claude/templates/task-management-board.html": "a8c0c4d5eb86a78f5bb4ed7e47b1a451eed1e7d4dedeb26089ac42a58bc112ba",
     "_claude/templates/task.md": "3f51edd5ea37d7a1742f3a560ceb460d0ac907c1e13cc2b447d0eb72d01e0670",
     "_claude/update.py": "7351aa90bff5a4ae049b9bc44126e5a9aad5dc13ce8b4f7a469d85895dc8cab6",
     "second-brain-kit-design.html": "caeaa6356412de855eb8aa9a85a8c37753c57d12e85987cdbd0ee46b3e461cf3"
   },
-  "version": "1.2.3"
+  "version": "1.0.0"
 }

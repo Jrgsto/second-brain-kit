@@ -483,7 +483,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
           <p class="bellnote" id="sync-note">Changes you make on the task board or in the artifact library show up here until they are written into your files.</p>
           <ul id="sync-list"></ul>
           <a class="copy" id="sync-go" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Sync now</a>
-          <p class="bellbuilt">Pages last rebuilt 2026-11-30 20:34 UTC</p>
+          <p class="bellbuilt">Pages last rebuilt 2026-11-30 20:35 UTC</p>
         </div>
       </details>
     </header>
@@ -730,6 +730,8 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
     var stay = Math.max(5200, 2600 + words * 330), gone = function () { card.classList.remove("in"); setTimeout(function () { card.remove(); }, 600); };
     var timer = setTimeout(gone, stay);
     x.addEventListener("click", function () { clearTimeout(timer); gone(); });
+    var outside = function (e) { if (!card.contains(e.target)) { document.removeEventListener("click", outside); clearTimeout(timer); gone(); } };
+    setTimeout(function () { document.addEventListener("click", outside); }, 0);
     card.addEventListener("mouseenter", function () { clearTimeout(timer); });
     card.addEventListener("mouseleave", function () { timer = setTimeout(gone, 1500); });
   });
@@ -841,5 +843,18 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
   }
   if (soon[0].days === 0) el.classList.add("today");
   el.hidden = false;
+})();
+</script>
+
+<script>
+/* General rule: a dropdown or overlay closes on a click outside it, on Escape, and when the click lands in an embedded page. */
+(function () {
+  var POP = "details.bell, details.menu";
+  function closeAll(keep) {
+    document.querySelectorAll("details.bell[open], details.menu[open]").forEach(function (d) { if (d !== keep) d.open = false; });
+  }
+  document.addEventListener("click", function (e) { closeAll(e.target.closest ? e.target.closest(POP) : null); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(null); });
+  window.addEventListener("blur", function () { closeAll(null); });
 })();
 </script>

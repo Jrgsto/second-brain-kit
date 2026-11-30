@@ -887,3 +887,16 @@ const DATA = {"generated": "2026-11-30", "example": true, "demo": false, "folder
   } else loadLocal();
 })();
 </script>
+
+<script>
+/* General rule: a dropdown or overlay closes on a click outside it, on Escape, and when the click lands in an embedded page. */
+(function () {
+  var POP = "details.bell, details.menu";
+  function closeAll(keep) {
+    document.querySelectorAll("details.bell[open], details.menu[open]").forEach(function (d) { if (d !== keep) d.open = false; });
+  }
+  document.addEventListener("click", function (e) { closeAll(e.target.closest ? e.target.closest(POP) : null); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(null); });
+  window.addEventListener("blur", function () { closeAll(null); });
+})();
+</script>
