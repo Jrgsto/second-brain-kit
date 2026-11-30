@@ -86,16 +86,13 @@ ACTIVITY = [(1, "travel/summer-trip"), (1, "home/moving-house"), (2, "travel/sum
             (24, "learning/spanish"), (26, "learning/spanish"), (27, "administration"), (28, "travel/summer-trip"),
             (2, "inner-journey"), (7, "inner-journey"), (9, "inner-journey"), (16, "inner-journey"), (23, "inner-journey")]
 
-ESSENCE = {
-    "inner-journey": "Talked through why the mornings matter. It is less about the sitting than about starting the day unhurried. Agreed to keep it at ten minutes and not make it a project.",
-    "travel/summer-trip": "Compared the two night trains. The slower one leaves later and arrives rested; the price difference is small. Leaning to the slower one, not booked yet.",
-    "home/moving-house": "Went through the movers' three quotes. Two are fixed price, one is by the hour and would cost more with four floors. The cheapest fixed one has the best reviews.",
-    "learning/spanish": "Reviewed chapter 4. The past tenses are the sticking point; the conversation group helps more than the exercises.",
-}
-
-ESSENCE2 = {
-    "inner-journey": "Looked at the evenings. The plan for tomorrow keeps getting rewritten instead of started. Tried naming one first thing instead of a list.",
-    "travel/summer-trip": "Went through what the visa needs. The bank statements are the slow part; everything else is a form.",
+LEARNINGS = {
+    ("inner-journey", "inner-journey"): [(-2, "Ten minutes is what I keep up. Twenty I skip", "practice"),
+                                         (-12, "Naming one first thing in the evening works better than a list", "planning")],
+    ("travel", "summer-trip"): [(-3, "The slower night train leaves later and arrives rested, for little more money", "trains"),
+                                (-7, "The visa needs three months of bank statements: that is the slow part", "visa")],
+    ("home", "moving-house"): [(-4, "Two of the three movers quote a fixed price. By the hour costs more with four floors", "movers")],
+    ("learning", "spanish"): [(-9, "The past tenses stick through speaking, not through the exercises", "method")],
 }
 
 INSIGHTS = {
@@ -241,7 +238,8 @@ def build():
             f"# {title}\n\nKind: area\nUpdated: {TODAY.isoformat()}\n\n## Digest\n\n{digest}\n\n## Purpose\n\n{purpose}\n\n## Standing rules\n\n\n"
             f"## Contents\n\n| Folder | Kind | State in one line | Next step |\n|---|---|---|---|\n{contents}\n\n## Agents\n\n\n"
             f"## Open\n\n{task_lines(area, area)}\n\n## Decisions\n\n\n## Insights\n\n"
-            + "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in INSIGHTS.get((area, area), [])) + "\n", encoding="utf-8")
+            + "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in INSIGHTS.get((area, area), [])) + "\n\n## Learnings\n\n"
+            + "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in LEARNINGS.get((area, area), [])) + "\n", encoding="utf-8")
         for f, (ptitle, kind, pdigest, goal, decisions) in subs:
             (root / area / f).mkdir()
             dec = "\n".join(f"- **{day(n)}** · {text} [#{tag}]" for n, text, tag in decisions)
@@ -250,7 +248,8 @@ def build():
                         f"- A book about walking\n- A book about attention\n")
             else:
                 seen = "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in INSIGHTS.get((area, f), []))
-                body = (f"## Digest\n\n{pdigest}\n\n## Context and goal\n\n{goal}\n\n## Decisions\n\n{dec}\n\n## Insights\n\n{seen}\n\n## How we work here\n\n\n## Agents\n\n\n"
+                found = "\n".join(f"- **{day(n)}** · {t} [#{tag}]" for n, t, tag in LEARNINGS.get((area, f), []))
+                body = (f"## Digest\n\n{pdigest}\n\n## Context and goal\n\n{goal}\n\n## Decisions\n\n{dec}\n\n## Insights\n\n{seen}\n\n## Learnings\n\n{found}\n\n## How we work here\n\n\n## Agents\n\n\n"
                         f"## State and next steps\n\n{TODAY.isoformat()}. {pdigest}\n\n{task_lines(area, f)}\n\n## Ruled out, and why\n\n")
             (root / area / f / "CLAUDE.md").write_text(f"# {ptitle}\n\nKind: {kind}\nUpdated: {TODAY.isoformat()}\n\n{body}", encoding="utf-8")
     entries = []
@@ -258,13 +257,8 @@ def build():
         entries.append(f"- [{title}](https://claude.ai/artifact/{slug}) · {where} · {status} · {day(n)} · {tags}" + (" · pinned" if pinned else "")
                        + f"\n  {summary}")
     (base / "artifacts.md").write_text("# Artifacts\n\n## Entries\n\n" + "\n".join(entries) + "\n", encoding="utf-8")
-    told = {}             # the two most recent conversations per folder carry an essence
-    for i, (ago, where) in enumerate(sorted(ACTIVITY)):
-        n = told.get(where, 0)
-        gist = (ESSENCE.get(where) if n == 0 else ESSENCE2.get(where) if n == 1 else None)
-        told[where] = n + 1
-        (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(
-            f"# Session note\n\nFolder: {where}\n\n" + (f"- **Essence**: {gist}\n" if gist else ""), encoding="utf-8")
+    for i, (ago, where) in enumerate(ACTIVITY):
+        (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(f"# Session note\n\nFolder: {where}\n", encoding="utf-8")
     (root / "meetings").mkdir()
     for ago, slug, title, where, who in ((2, "movers-visit", "Visit from the movers", "home/moving-house", "the movers' estimator"), (6, "conversation-group", "Conversation group, first evening", "learning/spanish", "the group's host"), (20, "trip-planning-call", "Trip planning call", "travel/summer-trip", "a friend who made the trip last year"), (34, "landlord", "Handover with the landlord", "home/moving-house", "the landlord"), (1, "old-friend", "Catch-up call", "none", "an old friend")):
         (root / "meetings" / f"{day(-ago)}-{slug}.md").write_text(f"# {title}\n\nDate: {day(-ago)}\nFolder: {where}\nWith: {who}\nStatus: {'to fetch' if slug == 'old-friend' else 'complete'}\nFiled: {day(-ago + 1) if ago > 3 else 'no'}\n\n" + MEETING_BODY, encoding="utf-8")

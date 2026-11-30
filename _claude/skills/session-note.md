@@ -23,10 +23,9 @@ Copy `_claude/templates/session-note.md`. Leave out empty lines.
 - **Folder** is the area or `area/project` the work belongs to. Several are fine, comma separated. "none" when nothing fits: the nightly job will propose a place.
 - **Done** names the files changed.
 - **Decided** carries the date and the reason, as the decision will be appended.
-- **Essence** is the chat in two to four sentences: what was thought through and where it landed. It is Claude's summary. Write it only when the chat mattered for an area or project: something was thought through, planned, weighed or changed there, also when nothing was decided. Leave it out for anything in passing: a recipe, a quick lookup, a translation, a one-off question, small talk. The test is whether the owner would want to find this again under that folder in three months. If the whole chat was in passing, the note is the single line `Nothing to file.` Insights are the owner's own words; the essence is the gist around them.
-- **Insights** are what the owner recognised or understood: a realisation, a connection seen, a shift in how they look at something. Write them the way the owner said them, in the first person, and never flatten one into a neutral fact. A chat that thought something through and decided nothing still has an insight to keep.
+- **Insights** are what the owner recognised or understood: a realisation, a connection seen, a shift in how they look at something. Write them the way the owner said them, in the first person, and never flatten one into a neutral fact. An insight is about how the owner sees something; what was merely found out goes under Learned.
 - **Written** lists the owner's own texts from this chat. Each is saved word for word as a file in its folder during the chat, before the note is written: `<folder>/YYYY-MM-DD-short-title.md`. Never rephrased, never "improved".
-- **Learned** is only what still holds in a month.
+- **Learned** is what the chat found out and is worth keeping: a finding about the project ("the slower train arrives rested and costs little more"), a fact, a way that works, or something about the owner's life. One line each, plain and specific. Only what still holds in a month. A chat is not summarised: if it produced no decision, no insight and nothing learned, it leaves nothing but its tasks, and a chat in passing, a recipe, a lookup, a translation, is the single line `Nothing to file.`
 - **Remember** is what the owner said to remember, in their words.
 
 ## Limits

@@ -26,7 +26,7 @@ On the 1st of each month, after the nightly agent has filed the last day. The wi
 
 | Kind | What |
 |---|---|
-| Files | The month's session notes in `_claude/inbox/done/` and `_claude/inbox/`, by the date in their name. The month's entries in `_claude/diary/`. Decision and insight lines dated in the month, in every folder's `CLAUDE.md`. `_claude/TODO.md` and task lines, for what was finished, what slipped past its date and what was dropped. The month's meeting records in `meetings/`, by the date in their name, above all their "How I showed up" block. Every file in `inner-journey/` outside `mirror/` and `rollups/`. The section "Who I am" of the root `CLAUDE.md`, as the owner's own stated values. In `inner-journey/mirror/`: last month's review, and only that one. |
+| Files | The month's session notes in `_claude/inbox/done/` and `_claude/inbox/`, by the date in their name. The month's entries in `_claude/diary/`. Decision, insight and learning lines dated in the month, in every folder's `CLAUDE.md`. `_claude/TODO.md` and task lines, for what was finished, what slipped past its date and what was dropped. The month's meeting records in `meetings/`, by the date in their name, above all their "How I showed up" block. Every file in `inner-journey/` outside `mirror/` and `rollups/`. The section "Who I am" of the root `CLAUDE.md`, as the owner's own stated values. In `inner-journey/mirror/`: last month's review, and only that one. |
 | Apps | None. |
 
 ## What it writes

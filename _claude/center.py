@@ -342,26 +342,6 @@ import itertools
 
 _HIST = itertools.count()
 HIST_SHOWN = 5          # history entries shown before "Show all"
-_ESSENCES = None
-
-
-def essences():
-    """The essence line of every chat note, by folder: {where: [(day, text)]}, newest first."""
-    global _ESSENCES
-    if _ESSENCES is None:
-        _ESSENCES = {}
-        inbox = T.CONTENT / "_claude" / "inbox"
-        for note in sorted(list(inbox.glob("2*.md")) + list((inbox / "done").glob("2*.md")), key=lambda p: p.name, reverse=True):
-            text = read(note)
-            gist = re.search(r"^- \*\*Essence\*\*: *(.+)$", text, re.M)
-            named = re.search(r"^Folder: *(.+)$", text, re.M)
-            if not gist or not named or gist.group(1).startswith("<"):
-                continue
-            for w in (x.strip().strip("`").rstrip("/") for x in named.group(1).split(",")):
-                _ESSENCES.setdefault(w, []).append((note.name[:10], gist.group(1).strip()))
-    return _ESSENCES
-
-
 def folder_card(area, folder, kind, path, all_tasks):
     text = read(path)
     where = area if folder == area else f"{area}/{folder}"
@@ -369,9 +349,13 @@ def folder_card(area, folder, kind, path, all_tasks):
     open_ = [t for t in mine if t["status"] != "done"]
     digest = section(text, "Digest") or section(text, "Purpose") or section(text, "Context and goal") or section(text, "What goes in")
     first = digest.split("\n\n")[0] if digest else ""
-    seen = section(text, "Insights")
+    seen, found = section(text, "Insights"), section(text, "Learnings")
     insights = sorted(DECISION.findall(seen), reverse=True) if seen else []
-    decisions = sorted(DECISION.findall(text.replace(seen, "") if seen else text), reverse=True)
+    learnings = sorted(DECISION.findall(found), reverse=True) if found else []
+    rest = text
+    for part in (seen, found):
+        rest = rest.replace(part, "") if part else rest
+    decisions = sorted(DECISION.findall(rest), reverse=True)
     files = sorted((p for p in path.parent.iterdir() if p.name != "CLAUDE.md" and not p.name.startswith(".")
                     and not (p.is_dir() and (p / "CLAUDE.md").exists())), key=lambda p: p.stat().st_mtime, reverse=True)
     nxt = sorted(open_, key=lambda t: (T.PRIO_RANK[t["prio"]], t["due"] or "9999"))[:3]
@@ -385,10 +369,10 @@ def folder_card(area, folder, kind, path, all_tasks):
     bare = [u.rstrip(".,;") for u in re.findall(r"(?<![(\[])https?://[^\s)>`]+", text)]
     links += [(re.sub(r"^https?://(www\.)?", "", u).split("/")[0], u) for u in dict.fromkeys(bare)
               if not ART_URL.match(u) and u not in {x[1] for x in links}]
-    dates = [d for d, _ in decisions] + [d for d, _ in insights] + [t["done"] for t in mine if t["done"]]
+    dates = [d for d, _ in decisions + insights + learnings] + [t["done"] for t in mine if t["done"]]
     return {"where": where, "name": folder, "kind": kind, "summary": plain(desc or first, 200), "digest": plain(first),
             "desc": desc, "status": status, "links": links[:6], "last": max(dates) if dates else "",
-            "open": len(open_), "decisions": decisions, "insights": insights, "talks": essences().get(where, []), "files": files, "next": nxt}
+            "open": len(open_), "decisions": decisions, "insights": insights, "learnings": learnings, "files": files, "next": nxt}
 
 
 def projects_view(folders, all_tasks, arts):
@@ -407,7 +391,7 @@ def projects_view(folders, all_tasks, arts):
         stats = []
         if c.get("last"):
             stats.append(f'<span class="stat"><b>{short(c["last"])}</b>last activity</span>')
-        for n, label in ((c["open"], "open tasks"), (len(c["decisions"]), "decisions"), (len(c.get("insights", [])), "insights"), (len(mine), "artifacts"), (len(c["files"]), "files")):
+        for n, label in ((c["open"], "open tasks"), (len(c["decisions"]), "decisions"), (len(c.get("insights", [])), "insights"), (len(c.get("learnings", [])), "learnings"), (len(mine), "artifacts"), (len(c["files"]), "files")):
             if n:
                 stats.append(f'<span class="stat"><b>{n}</b>{label}</span>')
         out = []
@@ -420,13 +404,13 @@ def projects_view(folders, all_tasks, arts):
             head, rest = " ".join(c["status"][:2]), " ".join(c["status"][2:])
             more = f'<details class="more"><summary>Show the rest</summary><p>{esc(rest)}</p></details>' if rest else ""
             left.append(f'<div class="pblk"><h4>Where it stands</h4><p>{esc(head)}</p>{more}</div>')
-        # one history for the folder: decisions, insights and conversations together, newest first, each with its label
+        # one history for the folder: decisions, insights and learnings together, newest first, each with its label
         hist = sorted([(d, "decision", txt) for d, txt in c["decisions"]] + [(d, "insight", txt) for d, txt in c.get("insights", [])]
-                      + [(d, "talk", txt) for d, txt in c.get("talks", [])], reverse=True)
+                      + [(d, "learning", txt) for d, txt in c.get("learnings", [])], reverse=True)
         if hist:
             hid = f"h{next(_HIST)}"
-            kinds = [(k, name) for k, name in (("decision", "Decisions"), ("insight", "Insights"), ("talk", "Conversations")) if any(h[1] == k for h in hist)]
-            label = {"decision": "Decision", "insight": "Insight", "talk": "Conversation"}
+            kinds = [(k, name) for k, name in (("decision", "Decisions"), ("insight", "Insights"), ("learning", "Learnings")) if any(h[1] == k for h in hist)]
+            label = {"decision": "Decision", "insight": "Insight", "learning": "Learning"}
             def item(h):
                 d, k, txt = h
                 return (f'<li class="hk-{k}"><time>{short(d)}</time><span class="hl hl-{k}">{label[k]}</span>'
@@ -469,7 +453,7 @@ def projects_view(folders, all_tasks, arts):
             bits.append(f'{len(c["files"])} file{"s" if len(c["files"]) != 1 else ""}')
         return " · ".join(bits) or "empty"
 
-    empty = {"summary": "", "digest": "", "desc": "", "status": [], "open": 0, "decisions": [], "insights": [], "files": [], "next": [], "links": [], "last": ""}
+    empty = {"summary": "", "digest": "", "desc": "", "status": [], "open": 0, "decisions": [], "insights": [], "learnings": [], "files": [], "next": [], "links": [], "last": ""}
     ids, n = {}, 0
     for a in areas:
         for f in [a] + sorted(f for (aa, f) in cards if aa == a and f != a):
@@ -491,7 +475,7 @@ def projects_view(folders, all_tasks, arts):
             f'<label class="fcard" for="{ids[(a, c["name"])]}">{ICON_KIND.get(c["kind"], ICON_FOLDER)}'
             f'<b>{esc(T.nice(c["name"]))}</b><span class="sum">{esc(c["summary"]) or "No summary yet."}</span>'
             f'<span class="pmeta">{esc(c["kind"])} · {meta(c)}</span></label>' for c in subs)
-        own = body(ac) if (ac["digest"] or ac["desc"] or ac["next"] or ac["decisions"] or ac.get("insights") or ac.get("talks") or ac["files"]) else ""
+        own = body(ac) if (ac["digest"] or ac["desc"] or ac["next"] or ac["decisions"] or ac.get("insights") or ac.get("learnings") or ac["files"]) else ""
         panels.append(
             f'<section class="ppanel" id="pp-{aid}" style="--h:{T.hue(a)}"><header class="phead">{ICON_FOLDER}<div>'
             f'<h2>{esc(T.nice(a))}</h2><span class="pmeta">area · {len(subs)} inside · {total_open} open</span></div></header>'
@@ -793,13 +777,15 @@ def build_rollup(month):
         + f'</div><em>{len(per)} day{"s" if len(per) != 1 else ""}</em></div>'
         for a, per in sorted(per_area.items(), key=lambda kv: -len(kv[1]))) or "<p>Nothing was recorded this month.</p>"
     in_month = lambda iso: bool(iso) and iso.startswith(month)
-    decisions = insights = 0
+    decisions = insights = learnings = 0
     for _, _, _, path in folders:
         text = read(path)
-        seen = section(text, "Insights")
+        seen, found = section(text, "Insights"), section(text, "Learnings")
         n_seen = sum(1 for d, _ in DECISION.findall(seen) if in_month(d)) if seen else 0
+        n_found = sum(1 for d, _ in DECISION.findall(found) if in_month(d)) if found else 0
         insights += n_seen
-        decisions += sum(1 for d in re.findall(r"^- \*\*(\d{4}-\d{2}-\d{2})\*\*", text, re.M) if in_month(d)) - n_seen
+        learnings += n_found
+        decisions += sum(1 for d in re.findall(r"^- \*\*(\d{4}-\d{2}-\d{2})\*\*", text, re.M) if in_month(d)) - n_seen - n_found
     inbox = T.CONTENT / "_claude" / "inbox"
     chats = sum(1 for n in list(inbox.glob("*.md")) + list((inbox / "done").glob("*.md")) if n.name.startswith(month))
     done = sum(1 for t in all_tasks if t["status"] == "done" and in_month(t["done"]))
@@ -807,7 +793,7 @@ def build_rollup(month):
     meetings = sum(1 for m in (T.CONTENT / "meetings").glob(f"{month}-*.md"))
     active = len({d for per in per_area.values() for d in per})
     tiles = "".join(f'<div class="tile"><b>{n}</b><span>{label}</span></div>' for n, label in
-                    ((active, "active days"), (chats, "chats"), (meetings, "meetings"), (decisions, "decisions"), (insights, "insights"), (done, "tasks finished"), (pages, "pages published")))
+                    ((active, "active days"), (chats, "chats"), (meetings, "meetings"), (decisions, "decisions"), (insights, "insights"), (learnings, "learnings"), (done, "tasks finished"), (pages, "pages published")))
     text = read(ROOT / "rollups" / f"{month}.md")
     body = "".join(f"<h2>{esc(h.strip())}</h2>{para_html(b)}" for h, b in re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", text, re.M | re.S))
     title = first.strftime("%B %Y")
