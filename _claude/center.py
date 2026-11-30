@@ -566,14 +566,11 @@ def rollups_view(example=False):
         items = []
         for kind, stem, link, text, built in rows:
             label, private = names[kind]
-            mark = (sync_mark("ok", "Done") if built or example
-                    else sync_mark("wait", "Waiting: the text is written, the page is built on the next run"))
-            meta = f'<span class="chip rk-{kind}">{esc(label)}</span>' + mark
+            meta = f'<span class="chip rk-{kind}">{esc(label)}</span>'
             items.append(row(f"k-{kind}", stem, f'<b>{esc(period_name(stem) + " · " + label)}</b>', meta, md_body(text, skip=("Sources",)), link, example))
         body.append(f'<section class="mtgroup"><h2>{esc(year)}</h2><div class="mtlist">{"".join(items)}</div></section>')
     return (f'<style>{css}</style>{radios}<div class="libbar"><div class="chipsbar">{chips}</div></div><div class="rklist">{"".join(body)}</div>'
-            '<p class="rvnote legendline">' + sync_mark("ok", "Done") + ' done' + sync_mark("wait", "Waiting") + ' waiting for the next run'
-            + '</p>')
+            '<p class="rvnote">Click an entry to read it.</p>')
 
 
 def month_name(stem):
