@@ -567,7 +567,7 @@ def dates_html():
         return ""
     return (f'<details class="bell dates" id="dates" hidden data-d="{esc(json.dumps(rows, ensure_ascii=False))}">'
             '<summary aria-label="Dates coming up" title="Dates coming up"><svg viewBox="0 0 24 24" aria-hidden="true">'
-            '<path d="M4.5 11h15v9h-15zM3.5 7.5h17V11h-17zM12 7.5V20M12 7.5c-1.2-3-5-3.6-5-1.4 0 1.6 2.6 1.4 5 1.4zm0 0c1.2-3 5-3.6 5-1.4 0 1.6-2.6 1.4-5 1.4z"/></svg>'
+            '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>'
             '<span class="badge" id="dates-n" hidden></span><span class="dtext" id="dates-t"></span></summary>'
             '<div class="bellpop"><h3>Coming up</h3><ul id="dates-list"></ul>'
             '<p class="bellbuilt">The next 7 days, from relationships/dates.md</p></div></details>')
