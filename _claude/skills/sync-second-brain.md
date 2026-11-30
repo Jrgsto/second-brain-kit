@@ -35,7 +35,7 @@ Only when the chat or run has the Artifact tool, and only on the owner's own Cla
 
 - The Center is published as one artifact: the page `second-brain-center.html`, with the files it shows inside, `_claude/task-management-board.html`, `_claude/agent-center.html` and `second-brain-kit-design.html`, at those same paths. Capabilities `{"db": {}, "user": {}}`, icon `brain`.
 - The first time, write the artifact's link into `_claude/center-url.md`, one line. Every later time publish to that link, so it never changes.
-- Never share it: it shows tasks, projects and the artifact list. It is the owner's alone.
+- Never share it: it shows tasks, projects, the artifact list, the meeting notes and the private reflections. It is the owner's alone.
 - The board is published only as part of the Center and uses the Center's database. It is never published on its own.
 - After publishing, give the person the link and say: "This is your Second Brain Center. It is private to you. Bookmark it, or pin it in Claude."
 

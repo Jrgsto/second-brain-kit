@@ -128,9 +128,9 @@ body{padding:0;display:flex;flex-direction:column}
 .nav .cnt{margin-left:auto;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--col);color:var(--muted);font-variant-numeric:tabular-nums}
 .nav .cnt.bad{background:var(--bad-bg);color:var(--bad)}
 .nav .cnt:empty{display:none}
-#n-library:checked ~ .shell label[for="n-library"].nav,#n-projects:checked ~ .shell label[for="n-projects"].nav,#n-dash:checked ~ .shell label[for="n-dash"].nav,#n-tasks:checked ~ .shell label[for="n-tasks"].nav,#n-agents:checked ~ .shell label[for="n-agents"].nav,
+#n-rollups:checked ~ .shell label[for="n-rollups"].nav,#n-meetings:checked ~ .shell label[for="n-meetings"].nav,#n-library:checked ~ .shell label[for="n-library"].nav,#n-projects:checked ~ .shell label[for="n-projects"].nav,#n-dash:checked ~ .shell label[for="n-dash"].nav,#n-tasks:checked ~ .shell label[for="n-tasks"].nav,#n-agents:checked ~ .shell label[for="n-agents"].nav,
 #n-skills:checked ~ .shell label[for="n-skills"].nav,#n-how:checked ~ .shell label[for="n-how"].nav{background:var(--accent-soft);color:var(--accent);font-weight:600}
-#n-library:focus-visible ~ .shell label[for="n-library"].nav,#n-projects:focus-visible ~ .shell label[for="n-projects"].nav,#n-dash:focus-visible ~ .shell label[for="n-dash"].nav,#n-tasks:focus-visible ~ .shell label[for="n-tasks"].nav,#n-agents:focus-visible ~ .shell label[for="n-agents"].nav,
+#n-rollups:focus-visible ~ .shell label[for="n-rollups"].nav,#n-meetings:focus-visible ~ .shell label[for="n-meetings"].nav,#n-library:focus-visible ~ .shell label[for="n-library"].nav,#n-projects:focus-visible ~ .shell label[for="n-projects"].nav,#n-dash:focus-visible ~ .shell label[for="n-dash"].nav,#n-tasks:focus-visible ~ .shell label[for="n-tasks"].nav,#n-agents:focus-visible ~ .shell label[for="n-agents"].nav,
 #n-skills:focus-visible ~ .shell label[for="n-skills"].nav,#n-how:focus-visible ~ .shell label[for="n-how"].nav{outline:2px solid var(--accent)}
 .side .built{margin-top:auto;padding:10px;font-size:11.5px;color:var(--faint)}
 .eggbtn{appearance:none;border:0;background:none;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
@@ -163,6 +163,26 @@ body{padding:0;display:flex;flex-direction:column}
 .exribbon + .ghlink{margin-left:8px}
 .ghlink:hover{background:var(--col);color:var(--ink)}
 .ghlink svg{width:20px;height:20px;fill:currentColor}
+.chip.rk-monthly{--h:215} .chip.rk-inner{--h:275} .chip.rk-mirror{--h:330}
+.mtgroup{margin-top:18px} .mtgroup h2{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.mtlist{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.mt{border-top:1px solid var(--line)} .mt:first-child{border-top:0}
+.mt > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:92px minmax(0,1fr) auto 16px;gap:6px 14px;align-items:center;padding:12px 16px}
+.mt > summary::-webkit-details-marker{display:none}
+.mt > summary:hover{background:var(--col)}
+.mt > summary .chev{width:14px;height:14px;fill:none;stroke:var(--faint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg);transition:transform .15s}
+.mt[open] > summary .chev{transform:none}
+.mt time{font:12.5px var(--mono);color:var(--muted)}
+.mt .mtt{min-width:0} .mt .mtt b{font-size:14.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.mt .mtw{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.mt .mtm{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mtbody{padding:4px 16px 18px 122px;max-width:820px;font-size:14.5px;line-height:1.6}
+.mtbody h4{margin:16px 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mtbody p{margin:0 0 8px} .mtbody ul{margin:0;padding-left:18px} .mtbody li{margin-bottom:4px}
+.mtfile{margin-top:14px!important;font-size:12.5px}
+.mtq{font:inherit;font-size:13.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 12px;width:min(320px,100%)}
+.mt.q-miss{display:none} .mtgroup:not(:has(.mt:not(.q-miss))){display:none}
+@media (max-width:760px){.mt > summary{grid-template-columns:minmax(0,1fr) 16px}.mt time,.mt .mtm{grid-column:1}.mt .mtm{justify-content:flex-start}.mtbody{padding-left:16px}}
 .rvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .rvcol{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
 .rvcol h3{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -185,7 +205,7 @@ body{padding:0;display:flex;flex-direction:column}
 #sync-list li em{font-style:normal;font-size:11.5px;color:var(--banner-ink);background:var(--banner);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
 .bellbuilt{margin:0;font-size:11px;color:var(--faint)}
 .bellpop .copy{justify-content:center;background:var(--accent);color:#fff}
-#n-library:checked ~ .shell .v-library,#n-projects:checked ~ .shell .v-projects,#n-dash:checked ~ .shell .v-dash,#n-tasks:checked ~ .shell .v-tasks,#n-agents:checked ~ .shell .v-agents,#n-skills:checked ~ .shell .v-skills,#n-how:checked ~ .shell .v-how{display:block}
+#n-rollups:checked ~ .shell .v-rollups,#n-meetings:checked ~ .shell .v-meetings,#n-library:checked ~ .shell .v-library,#n-projects:checked ~ .shell .v-projects,#n-dash:checked ~ .shell .v-dash,#n-tasks:checked ~ .shell .v-tasks,#n-agents:checked ~ .shell .v-agents,#n-skills:checked ~ .shell .v-skills,#n-how:checked ~ .shell .v-how{display:block}
 .view iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 .view .wrap{padding:26px max(20px, env(safe-area-inset-right, 0px)) 56px 20px}
 .acard{cursor:pointer}
@@ -374,6 +394,8 @@ a.chip:hover{filter:brightness(.96)}
 
 <input class="sr" type="radio" name="nav" id="n-dash" checked>
 <input class="sr" type="radio" name="nav" id="n-projects">
+<input class="sr" type="radio" name="nav" id="n-meetings">
+<input class="sr" type="radio" name="nav" id="n-rollups">
 <input class="sr" type="radio" name="nav" id="n-library">
 <input class="sr" type="radio" name="nav" id="n-tasks">
 <input class="sr" type="radio" name="nav" id="n-agents">
@@ -388,6 +410,8 @@ a.chip:hover{filter:brightness(.96)}
     <label class="nav" for="n-projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span class="t">Projects</span><span class="cnt"><!--N-PROJECTS--></span></label>
     <label class="nav" for="n-tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/></svg><span class="t">Tasks</span><span class="cnt"><!--N-OPEN--></span></label>
     <label class="nav" for="n-agents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9.5 13v1.5M14.5 13v1.5M2.5 12.5v3M21.5 12.5v3"/><circle cx="12" cy="3.5" r="1"/></svg><span class="t">Agents</span><span class="cnt <!--BAD-CLASS-->"><!--AGENT-BADGE--></span></label>
+    <!--NAV-MEETINGS-->
+    <!--NAV-ROLLUPS-->
     <label class="nav" for="n-library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v5"/><path d="M8 13.5h8M8 16.5h5"/></svg><span class="t">Artifact library</span><span class="cnt"><!--N-ARTS--></span></label>
     <label class="nav" for="n-skills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l9-11.5h-6z"/></svg><span class="t">Skills</span></label>
     <label class="nav" for="n-how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 114 2.2c-1 .7-1.5 1.2-1.5 2.3M12 17v.3"/></svg><span class="t">How it works</span></label>
@@ -441,6 +465,18 @@ a.chip:hover{filter:brightness(.96)}
       <div class="wrap">
         <h1>Projects</h1>
         <!--PROJECTS-->
+      </div>
+    </section>
+    <section class="view v-meetings">
+      <div class="wrap">
+        <h1>Meeting notes</h1>
+        <!--MEETINGS-->
+      </div>
+    </section>
+    <section class="view v-rollups">
+      <div class="wrap">
+        <h1>Rollups</h1>
+        <!--ROLLUPS-->
       </div>
     </section>
     <section class="view v-library">
@@ -568,6 +604,14 @@ a.chip:hover{filter:brightness(.96)}
         }, function () { toast("The library lost its connection. Reload to see the latest."); });
       }).catch(loadLocal);
     } else loadLocal();
+  }
+  var mq = document.getElementById("mt-q");
+  if (mq) {
+    mq.hidden = false;
+    mq.addEventListener("input", function () {
+      var q = mq.value.trim().toLowerCase();
+      document.querySelectorAll(".mt").forEach(function (m) { m.classList.toggle("q-miss", !!q && m.dataset.text.indexOf(q) < 0); });
+    });
   }
   var lp = document.getElementById("lib-p");
   if (lp) {

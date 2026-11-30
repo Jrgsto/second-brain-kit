@@ -91,32 +91,40 @@ Fill `{{SOURCES}}` in the root `CLAUDE.md`, for example:
 
 Or, with neither: `- None. The brain knows only what I tell it in chats.`
 
-## 6b. Helpers
+## 6b. Optional parts
 
-Three ready-made agents come with the kit, as templates in `_claude/templates/agents/`. None is switched on unless the person wants it.
+The kit has parts that are off until the person wants them: meeting notes, and three monthly rollups. Ask about each one on its own, one message each, with what it is and what it gives them. Add only what they say yes to. A part they decline leaves no page, no folder and no agent behind, and can be added later by asking.
 
-Ask with AskUserQuestion, header "Helpers", multiSelect: "Besides the nightly update, three helpers can work for you on their own. Which do you want? You can add them later too."
+Open with: "The basics are in place. There are four optional parts. I'll describe each one and you say yes or no."
 
-- "Monthly rollup": "On the 1st of each month: where the month went, with a heat map, the key decisions, what was finished and what is still open. One page per month."
-- "Mirror" (only if they keep `inner-journey/`): "Every Monday: a private reflection on your week. Patterns, blind spots, shadows and lights, and one challenge for the week ahead. Only you read it."
-- "Inner rollup" (only if they keep `inner-journey/`): "On the 1st of each month: a private look back over your inner path, drawn from the weekly mirrors."
+### Meeting notes
 
-For the Mirror, say before they choose: "It works from what you tell Claude during the week, and it is honest rather than kind. Its reviews stay in your private space. They are never shown on a page, never copied elsewhere and never published."
+Ask with AskUserQuestion, header "Meetings", options "Yes" and "No":
 
-For each one chosen:
+"**Meeting notes.** After a meeting or a call you paste your notes or a transcript, or give me a link, and I keep a short record: what it was about, what was decided, and what you promised. What you promised becomes a task by itself. The transcript is never kept. You get a 'Meeting notes' page in your Center where you can open and read each one. Do you want this?"
 
-1. Copy `_claude/templates/agents/<name>.md` to `_claude/agents/<name>.md`. Replace `YYYY-MM-DD` in its header and its Changes table with today. If their inner path area has another folder name, replace `inner-journey` with it throughout the file.
-2. Mirror: create the collection `inner-journey/mirror/` from `_claude/templates/collection-CLAUDE.md`, titled "Mirror". Inner rollup: the collection `inner-journey/rollups/`, titled "Inner rollups". In each: "What goes in" says what the agent writes there and that it is private; "Format" says one file per week or month; the Index starts empty. Monthly rollup: nothing to create, it makes `rollups/` on its first run.
-3. Mirror or inner rollup: add to the Standing rules of `inner-journey/CLAUDE.md`: "What is written in `mirror/` and `rollups/` is private reflection. It is never quoted, summarised or copied into another file, never published, and never used as a source for the memory."
+- **Yes.** Then ask: "Do you use a notetaker that records your calls, and is it connected to Claude? If so, which one?" With one, add a line to `{{SOURCES}}` in the root `CLAUDE.md`: `- <Notetaker>, read only, my own meetings, and only when I ask for one or saved it as a link. Never a meeting I did not attend.` and add it to the nightly routine's connectors in step 10. Tell them: "Say /meeting and paste your notes, or give me a link and I fetch it overnight."
+- **No.** Delete the folder `.claude/skills/meeting/` and the `/meeting` row in `_claude/TOOLS.md`. The Center then has no "Meeting notes" page.
+
+### The three rollups
+
+Each is an agent that runs by itself on the 1st of the month and writes one file. Ask about each on its own with AskUserQuestion, options "Yes" and "No". Ask about the Mirror and the inner path only if they keep `inner-journey/`.
+
+1. Header "Monthly rollup": "**Monthly rollup.** On the 1st of each month you get one page that shows where the month went: which parts of your life you worked on and on how many days, with a heat map, the key decisions, what you finished and what is still open. It lets you see a month at a glance instead of remembering it. Do you want this?"
+
+2. Header "Mirror": "**Mirror.** On the 1st of each month, a private reflection on how you lived the month: patterns in what you did and avoided, blind spots, shadows and lights, and one challenge for the month ahead. It works from what you told me during the month, and it is honest rather than kind. Only you read it, on the Rollups page of your own Center. It is never copied elsewhere and never shared. Do you want this?"
+
+3. Header "Inner path": "**Inner path rollup.** On the 1st of each month, a private look back over your inner path itself: highlights, the practices you kept and dropped, what kept returning, and one intention for the next month. Where the Mirror looks at how you behaved, this looks at the path. Private in the same way. Do you want this?"
+
+For each one they said yes to:
+
+1. Copy `_claude/templates/agents/<name>.md` to `_claude/agents/<name>.md`: `monthly-rollup`, `mirror` or `inner-rollup`. Replace `YYYY-MM-DD` in its header and its Changes table with today. If their inner path area has another folder name, replace `inner-journey` with it throughout the file.
+2. Mirror: create the collection `inner-journey/mirror/` from `_claude/templates/collection-CLAUDE.md`, titled "Mirror". Inner path: the collection `inner-journey/rollups/`, titled "Inner rollups". In each: "What goes in" says what the agent writes there and that it is private; "Format" says one file per month; the Index starts empty. Monthly rollup: nothing to create, it makes `rollups/` on its first run.
+3. Mirror or inner path: add to the Standing rules of `inner-journey/CLAUDE.md`: "What is written in `mirror/` and `rollups/` is private reflection. It is never quoted, summarised or copied into another file, never published on its own, and never used as a source for the memory. It is read in my own Center only."
 4. Add its row to the Agents table in `_claude/TOOLS.md`, and its line to the "Agents" block of the area it serves (`Area: all` gets only the table row).
 5. Its routine is created in step 10, together with the nightly one.
 
-## 6c. Meetings
-
-Ask with AskUserQuestion, header "Meetings", options "Yes" and "No": "Do you want to keep records of your meetings and calls? You paste your notes or a transcript, or give me a link, and I keep the summary, the decisions and what you promised. Never the transcript itself."
-
-- **Yes.** Then ask: "Do you use a notetaker that records your calls, and is it connected to Claude? If so, which one?" With one, add a line to `{{SOURCES}}` in the root `CLAUDE.md`: `- <Notetaker>, read only, my own meetings, and only when I ask for one or saved it as a link. Never a meeting I did not attend.` and add it to the nightly routine's connectors in step 10. Tell them: "Say /meeting and paste your notes, or give me a link and I fetch it overnight."
-- **No.** Delete the folder `.claude/skills/meeting/` and the `/meeting` row in `_claude/TOOLS.md`. They can ask for it later: "switch on meetings".
+With at least one yes, the Center gets a "Rollups" page where each one can be opened and read, with the history of all of them and a filter by kind. This is one more reason the Center is never shared. With none, it has no such page. The agents they declined still show on the Agents page as "Available", so they can be switched on later.
 
 ## 7. Old notes
 
@@ -169,11 +177,11 @@ Then, or if you could not create it, guide them:
 4. Under Connectors, add <Gmail and/or Google Calendar, only the ones they chose>. If one is missing, first connect it at https://claude.ai/customize/connectors.
 5. Save, and write 'done'."
 
-**The helpers chosen in step 6b** each get their own routine, created the same way, with the instruction `Read _claude/agents/<name>.md in full and follow it exactly.`, a new chat for each run, this repository, and no connectors:
+**The rollups chosen in step 6b** each get their own routine, created the same way, with the instruction `Read _claude/agents/<name>.md in full and follow it exactly.`, a new chat for each run, this repository, and no connectors:
 
 | Agent | Routine name | Schedule (UTC) |
 |---|---|---|
-| mirror | Second brain mirror | Mondays 04:00, `0 4 * * 1` |
+| mirror | Second brain mirror | 1st of the month 04:00, `0 4 1 * *` |
 | inner-rollup | Second brain inner rollup | 1st of the month 04:30, `30 4 1 * *` |
 | monthly-rollup | Second brain monthly rollup | 1st of the month 05:00, `0 5 1 * *` |
 

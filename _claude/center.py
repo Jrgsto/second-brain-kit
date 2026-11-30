@@ -500,7 +500,7 @@ def reviews():
             rows.append((f"{p.name[:10]} · {m.group(1).strip() if m else p.stem[11:]}", file_link(str(p.relative_to(R)))))
         out.append(("Meetings", rows))
     if mirrors:
-        out.append(("Weekly mirror", [(p.stem.replace("-W", ", week "), file_link(str(p.relative_to(R)))) for p in mirrors]))
+        out.append(("Mirror", [(period_name(p.stem), file_link(str(p.relative_to(R)))) for p in mirrors]))
     if inner:
         out.append(("Inner path, by month", [(month_name(p.stem), file_link(str(p.relative_to(R)))) for p in inner]))
     if months:
@@ -514,11 +514,133 @@ def reviews():
     return out
 
 
+def period_name(stem):
+    """'2026-11' -> 'November 2026', '2026-W47' -> '2026, week 47'."""
+    return stem.replace("-W", ", week ") if "-W" in stem else month_name(stem)
+
+
+KINDS = (("monthly", "Monthly rollup", False), ("inner", "Inner path", True), ("mirror", "Mirror", True))
+
+
+def rollup_records():
+    """Every rollup and reflection there is, newest first: (kind, period stem, link). Names and dates only."""
+    R, out = T.CONTENT, []
+    for p in set(x.with_suffix("") for x in (R / "rollups").glob("2*.*")):
+        md, page = p.with_suffix(".md"), p.with_suffix(".html")
+        rel = str((md if md.exists() else page).relative_to(R))
+        out.append(("monthly", p.name, file_link(rel), read(md)))
+    out += [("inner", p.stem, file_link(str(p.relative_to(R))), read(p)) for p in R.glob("*/rollups/2*.md")]
+    out += [("mirror", p.stem, file_link(str(p.relative_to(R))), read(p)) for p in R.glob("*/mirror/2*.md")]
+    return sorted(out, key=lambda r: (r[1], r[0]), reverse=True)
+
+
+def rollups_on():
+    return bool(rollup_records()) or any((BASE / "agents" / f"{n}.md").exists() for n in ("mirror", "inner-rollup", "monthly-rollup"))
+
+
+NAV_ROLLUPS = ('<label class="nav" for="n-rollups"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/>'
+               '<path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h3M8 16.5h6"/></svg><span class="t">Rollups</span><span class="cnt">{n}</span></label>')
+
+
+def rollups_view(example=False):
+    """The history of every rollup and reflection, with a filter by kind."""
+    recs = rollup_records()
+    if not recs:
+        return ('<p class="empty">No rollups yet. The monthly rollup, the Mirror and the inner rollup each write one on the 1st of the month, '
+                'once they are switched on. Say "add the monthly rollup" in a chat.</p>')
+    names = {k: (label, private) for k, label, private in KINDS}
+    counts = {k: sum(r[0] == k for r in recs) for k in names}
+    radios = '<input class="sr" type="radio" name="rk" id="rk-all" checked>' + "".join(f'<input class="sr" type="radio" name="rk" id="rk-{k}">' for k in names if counts[k])
+    chips = (f'<label for="rk-all">All <span>{len(recs)}</span></label>'
+             + "".join(f'<label for="rk-{k}">{names[k][0]} <span>{counts[k]}</span></label>' for k in names if counts[k]))
+    on = [k for k in names if counts[k]]
+    css = ("".join(f'#rk-{k}:checked ~ .rklist .mt:not(.k-{k}){{display:none}}' for k in on)
+           + "".join(f'#rk-{k}:checked ~ .rklist .mtgroup:not(:has(.k-{k})){{display:none}}' for k in on)
+           + ",".join(f'#rk-{k}:checked ~ .libbar label[for="rk-{k}"]' for k in ["all"] + on)
+           + "{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}")
+    groups = {}
+    for r in recs:
+        groups.setdefault(r[1][:4], []).append(r)
+    body = []
+    for year, rows in groups.items():
+        items = []
+        for kind, stem, link, text in rows:
+            label, private = names[kind]
+            meta = f'<span class="chip rk-{kind}">{esc(label)}</span>' + ('<span class="pill idle">private</span>' if private else "")
+            items.append(row(f"k-{kind}", stem, f'<b>{esc(period_name(stem) + " · " + label)}</b>', meta, md_body(text, skip=("Sources",)), link, example))
+        body.append(f'<section class="mtgroup"><h2>{esc(year)}</h2><div class="mtlist">{"".join(items)}</div></section>')
+    return (f'<style>{css}</style>{radios}<div class="libbar"><div class="chipsbar">{chips}</div></div><div class="rklist">{"".join(body)}</div>'
+            '<p class="rvnote">Click an entry to read it. The private ones are for you alone: they show here, in your own Center, and nowhere else. Never share this page.</p>')
+
+
 def month_name(stem):
     try:
         return datetime.date.fromisoformat(stem + "-01").strftime("%B %Y")
     except ValueError:
         return stem
+
+
+def md_body(text, skip=()):
+    """A record's sections as HTML: each '## Heading' with its paragraphs and lists. The title and the header lines are left out."""
+    out = []
+    for h, b in re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", text, re.M | re.S):
+        if h.strip() in skip or not b.strip():
+            continue
+        out.append(f"<h4>{esc(h.strip())}</h4>{para_html(b)}")
+    return "".join(out) or '<p class="none">Nothing written in it yet.</p>'
+
+
+def row(cls, when, title, meta, body, link, example):
+    """One openable row of the Meeting notes and Rollups pages: a line that unfolds into the record itself."""
+    foot = "" if example else f'<p class="mtfile"><a href="{esc(link)}" target="_blank" rel="noopener">Open the file</a></p>'
+    return (f'<details class="mt {cls}"><summary><time>{esc(when)}</time><div class="mtt">{title}</div><div class="mtm">{meta}</div>{CHEV}</summary>'
+            f'<div class="mtbody">{body}{foot}</div></details>')
+
+
+def meetings_on(example=False):
+    """The Meeting notes page shows when the meetings module is on: its skill is present, or there are records."""
+    return (ROOT / ".claude" / "skills" / "meeting" / "SKILL.md").exists() or any((T.CONTENT / "meetings").glob("2*.md"))
+
+
+NAV_MEETINGS = ('<label class="nav" for="n-meetings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3"/>'
+                '<path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 6.5a3 3 0 010 5.5M17.5 14.8c1.8.6 2.8 2 3.2 4.2"/></svg>'
+                '<span class="t">Meeting notes</span><span class="cnt">{n}</span></label>')
+
+
+def meeting_records():
+    out = []
+    for p in sorted((T.CONTENT / "meetings").glob("2*.md"), reverse=True):
+        text = read(p)
+        m = re.match(r"\s*# +(.+)", text)
+        out.append({"date": p.name[:10], "title": m.group(1).strip() if m else p.stem[11:].replace("-", " "), "where": header(text, "Folder") or "",
+                    "with": header(text, "With") or "", "status": (header(text, "Status") or "").lower(), "filed": (header(text, "Filed") or "").lower(),
+                    "rel": str(p.relative_to(T.CONTENT)), "text": text})
+    return out
+
+
+def meetings_view(example=False):
+    """Every meeting record, newest first, by month. Title, date, folder and who was there: the record itself opens from its link."""
+    recs = meeting_records()
+    if not recs:
+        return ('<p class="empty">No meeting notes yet. Say /meeting in a chat and paste your notes or a transcript, '
+                'or give a link to fetch overnight.</p>')
+    known = {(a if f == a else f"{a}/{f}") for a, f, _, _ in T.folder_files()}
+    groups = {}
+    for r in recs:
+        groups.setdefault(r["date"][:7], []).append(r)
+    out = ['<input class="mtq" id="mt-q" type="search" placeholder="Search meeting notes" aria-label="Search meeting notes" hidden>']
+    for month, rows in groups.items():
+        items = []
+        for r in rows:
+            wheres = [w.strip().strip("`").rstrip("/") for w in r["where"].split(",") if w.strip().strip("`").rstrip("/") in known]
+            chips = "".join(f'<span class="chip" style="--h:{T.hue(w.split("/")[0])}">{esc(T.nice(w.split("/")[-1]))}</span>' for w in wheres)
+            pill = ('<span class="pill idle">to fetch</span>' if r["status"].startswith("to fetch")
+                    else '<span class="pill idle">not filed yet</span>' if r["filed"] == "no" else "")
+            who = f'<span class="mtw">With {esc(r["with"])}</span>' if r["with"] and "<" not in r["with"] else ""
+            items.append(row("", r["date"], f'<b>{esc(r["title"])}</b>{who}', chips + pill, md_body(r["text"]), file_link(r["rel"]), example)
+                         .replace('<details class="mt "', f'<details class="mt" data-text="{esc((r["title"] + " " + r["with"] + " " + r["where"] + " " + r["date"]).lower())}"', 1))
+        out.append(f'<section class="mtgroup"><h2>{esc(month_name(month))}</h2><div class="mtlist">{"".join(items)}</div></section>')
+    return "".join(out)
 
 
 def reviews_html(example=False):
@@ -530,7 +652,7 @@ def reviews_html(example=False):
     return ('<details class="sec" open><summary>' + CHEV + '<h2>Meetings, reflections and rollups</h2></summary>'
             f'<div class="secbody"><div class="rvgrid">{cols}</div>'
             '<p class="rvnote">' + ('Examples. In your own brain each one is a link that opens the file. ' if example else 'Links open the file. ')
-            + 'Weekly mirrors and the inner path are private: they are never shown or quoted on a page.</p></div></details>')
+            + 'Read them on the Meeting notes and Rollups pages. The Mirror and the inner path are for you alone.</p></div></details>')
 
 
 ROLLUP_PAGE = """<meta charset="utf-8">
@@ -691,7 +813,7 @@ def build():
     skills_html = "".join(f'<tr><td><code>{esc(c)}</code></td><td>{esc(d)}</td></tr>' for c, d in skills())
 
     html = (template.replace("<!--HEALTH-->", health).replace("<!--TILES-->", tiles_html).replace("<!--AREAS-->", areas_html).replace("<!--HEAT-SUB-->", heat_sub)
-            .replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", reviews_html(example)).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
+            .replace("<!--NAV-MEETINGS-->", NAV_MEETINGS.format(n=len(meeting_records()) or "") if meetings_on() else "").replace("<!--MEETINGS-->", meetings_view(example)).replace("<!--NAV-ROLLUPS-->", NAV_ROLLUPS.format(n=len(rollup_records()) or "") if rollups_on() else "").replace("<!--ROLLUPS-->", rollups_view(example)).replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", reviews_html(example)).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
             .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() else "").replace("<!--REPO-->", esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
     (ROOT / "second-brain-center.html").write_text(html, encoding="utf-8")
     build_agent_center(agents)
@@ -781,7 +903,7 @@ def build_agent_center(agents):
             f'<tbody>{history}</tbody></table></div><p class="file">File: _claude/agents/{esc(a["name"])}.md</p></div></details>')
     for a in available_agents():
         when = a["runs"].split(", as the routine")[0].replace("scheduled, ", "").strip().capitalize()
-        ask = f"Add the {a['title'].lower()} agent to my second brain, as the setup's Helpers step describes."
+        ask = f"Add the {a['title'].lower()} agent to my second brain, as \"6b. Optional parts\" in the setup describes."
         blocks = "".join(f'<div class="blk"><h4>{h}</h4>{para_html(section(a["text"], h)) or "<p class=note>Not filled in.</p>"}</div>'
                          for h in ("What it is for", "What it does not do", "What it reads", "What it writes"))
         cards.append(

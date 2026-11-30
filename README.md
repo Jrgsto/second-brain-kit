@@ -26,7 +26,7 @@ After that, open a new chat on `second-brain` whenever you want to think somethi
 - **The Center.** Open the link the setup gave you, or say "show my Center" in a chat. On it you can move tasks, add one, and star, archive or delete the pages you published. What you change there is counted by the bell at the top right; open it and click **Sync now** to write it into your files. The nightly update does the same by itself.
 - **Mornings.** The nightly update leaves a summary and sends a notification. If it has questions, write `/review` in a chat: five minutes.
 - **Meetings.** `/meeting` and paste your notes or a transcript, or give a link to fetch overnight. The record keeps the summary, the decisions and what you promised; your own actions become tasks.
-- **Helpers.** Three agents are ready to switch on: a monthly rollup of where the month went, a private weekly mirror, and a private monthly look back over your inner path. Setup offers them; later, say "add the monthly rollup".
+- **Helpers.** Three agents are ready to switch on: a monthly rollup of where the month went, a private monthly mirror, and a private monthly look back over your inner path. Setup offers them; later, say "add the monthly rollup".
 - **New things.** `/new-area`, `/new-project`, `/new-agent` create a folder or an agent from the templates.
 
 Only chats opened on your `second-brain` repository reach your memory. A normal Claude chat does not.

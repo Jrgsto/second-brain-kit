@@ -2,17 +2,17 @@
 
 Kind: agent
 Updated: YYYY-MM-DD
-Runs: scheduled, on the 1st of every month at 04:30 UTC, as the routine "Second brain inner rollup" on claude.ai/code/routines
+Runs: scheduled, on the 1st of every month at 04:30 UTC, after the Mirror, as the routine "Second brain inner rollup" on claude.ai/code/routines
 Area: inner-journey
 Max gap: 40 days
 
 ## What it is for
 
-Once a month it looks back over the owner's inner path: what the month held, what kept returning, which challenges were taken up, what opened and what stayed closed. It is drawn from the weekly Mirror reviews and from what was written in `inner-journey/` during the month. The reader is the owner and nobody else.
+Once a month it looks back over the owner's inner path: what the month held, what kept returning, which challenges were taken up, what opened and what stayed closed. It is drawn from the month's Mirror review, if the Mirror is switched on, and from what was written in `inner-journey/` during the month. The Mirror looks at how the owner behaved; this looks at the path itself. The reader is the owner and nobody else.
 
 ## What it does not do
 
-- It does not add findings of its own about the owner's behaviour. It gathers what the weekly reviews and the month's notes already say, and shows the line through them.
+- It does not add findings of its own about the owner's behaviour. It gathers what the month's review and notes already say, and shows the line through them.
 - It does not judge character, diagnose, or use the language of therapy.
 - It does not say anything about another person.
 - It does not feed the memory, and it does not publish, send or share anything.
@@ -25,7 +25,7 @@ On the 1st of each month, after the nightly agent. The window is the calendar mo
 
 | Kind | What |
 |---|---|
-| Files | The Mirror reviews in `inner-journey/mirror/` whose week falls in the month. Every file in `inner-journey/` changed during the month. The month's session notes that name `inner-journey` as their folder, and the month's diary entries. Decision lines dated in the month in `inner-journey/` and its folders. Last month's rollup in `inner-journey/rollups/`, and only that one. |
+| Files | The Mirror review of the month in `inner-journey/mirror/`, if there is one. Every file in `inner-journey/` changed during the month. The month's session notes that name `inner-journey` as their folder, and the month's diary entries. Decision lines dated in the month in `inner-journey/` and its folders. Last month's rollup in `inner-journey/rollups/`, and only that one. |
 | Apps | None. |
 
 ## What it writes
@@ -45,21 +45,21 @@ On the 1st of each month, after the nightly agent. The window is the calendar mo
    ```markdown
    # Inner path · YYYY-MM
 
-   <Month> <year>. N weekly reviews, N notes, N entries in inner-journey.
+   <Month> <year>. N notes, N entries in inner-journey, with or without the month's Mirror review.
 
    ## The month in a few lines
 
    ## Highlights
 
-   What stood out, each with its week or day.
+   What stood out, each with its day.
 
    ## What kept returning
 
-   Patterns the weekly reviews named more than once, and whether they loosened, held or grew.
+   Themes that came up again and again in the notes, and patterns the Mirror named, and whether they loosened, held or grew.
 
-   ## Challenges taken
+   ## The month's challenge
 
-   Each week's challenge and what came of it.
+   The challenge the Mirror set, and what came of it. Leave the heading out when the Mirror is not switched on.
 
    ## Shadows and lights
 
@@ -95,11 +95,11 @@ On the 1st of each month, after the nightly agent. The window is the calendar mo
 ## Stop conditions
 
 - The root `CLAUDE.md` is missing or says "Not set up yet", or there is no `inner-journey/rollups/` folder: stop.
-- The month holds no weekly review and nothing written in `inner-journey/`: write the rollup with its header and every heading reading `Nothing this month.`
+- The month holds no Mirror review and nothing written in `inner-journey/`: write the rollup with its header and every heading reading `Nothing this month.`
 
 ## Limits
 
-- Its rollups are private, like the Mirror's reviews: never published as an artifact, never quoted or summarised into another file, never a source for the memory or for another agent.
+- Its rollups are private, like the Mirror's reviews: never published on their own, never quoted or summarised into another file, never a source for the memory or for another agent. The owner reads them in their own Center, on the Rollups page; the Center is never shared.
 - It records and reflects. It sends nothing and answers nobody.
 - It never widens what it reads or writes.
 - Unattended, it never asks a question: it chooses the reading that claims less.

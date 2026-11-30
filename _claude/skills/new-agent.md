@@ -6,7 +6,7 @@ An agent is a job Claude does on its own: either when a chat hands it work (on d
 
 ## Ready-made agents
 
-Three come with the kit as templates in `_claude/templates/agents/`: `mirror` (a private weekly reflection), `inner-rollup` (a private monthly look back over the inner path) and `monthly-rollup` (where the month went, as a page). When the person asks for one of these, do not write a new file: follow "6b. Helpers" in `_claude/skills/setup.md` for that one, then create its routine with the schedule that section's table gives.
+Three come with the kit as templates in `_claude/templates/agents/`: `mirror` (a private monthly reflection), `inner-rollup` (a private monthly look back over the inner path) and `monthly-rollup` (where the month went, as a page). When the person asks for one of these, do not write a new file: follow "The three rollups" under "6b. Optional parts" in `_claude/skills/setup.md` for that one, then create its routine with the schedule that section's table gives.
 
 ## Where agents live
 

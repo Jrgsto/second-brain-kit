@@ -28,7 +28,7 @@ AREAS = {
     "health": ("Health", "My own body and mind: sport, doctors, appointments, routines.", "Running three times a week. Dentist check-up to book."),
     "learning": ("Learning", "Courses, skills and general reading.", "Spanish course, chapter 4. A growing list of books."),
     "home": ("Home", "Where I live: moves, household, repairs.", "Moving in spring. Collecting quotes from movers."),
-    "inner-journey": ("Inner journey", "My inner path: growth, practice, what I recognise about myself.", "A morning practice, most days. A weekly mirror and a monthly look back."),
+    "inner-journey": ("Inner journey", "My inner path: growth, practice, what I recognise about myself.", "A morning practice, most days. A monthly mirror and a monthly look back."),
 }
 
 PROJECTS = {
@@ -42,7 +42,7 @@ PROJECTS = {
                               [(-26, "One chapter a week, no more. Two a week did not stick", "pace"),
                                (-5, "Joined the Thursday conversation group. Speaking is what the course lacks", "practice")]),
     ("learning", "books"): ("Books", "collection", "What I read and what I took from it, one entry per book.", "", []),
-    ("inner-journey", "mirror"): ("Mirror", "collection", "The weekly mirror: a private reflection on the week, one file each.", "", []),
+    ("inner-journey", "mirror"): ("Mirror", "collection", "The monthly mirror: a private reflection on the month, one file each.", "", []),
     ("inner-journey", "rollups"): ("Inner rollups", "collection", "A private look back over the inner path, one file per month.", "", []),
     ("home", "moving-house"): ("Moving house", "project", "Moving in spring. The new kitchen is measured; movers' quotes are coming in.",
                                "Out of the old flat and into the new one with nothing broken and nothing forgotten. Done when the old keys are handed back.",
@@ -85,6 +85,105 @@ ACTIVITY = [(1, "travel/summer-trip"), (1, "home/moving-house"), (2, "travel/sum
             (17, "learning/spanish"), (18, "health"), (19, "travel/summer-trip"), (21, "travel/summer-trip"), (22, "finances"),
             (24, "learning/spanish"), (26, "learning/spanish"), (27, "administration"), (28, "travel/summer-trip"),
             (2, "inner-journey"), (7, "inner-journey"), (9, "inner-journey"), (16, "inner-journey"), (23, "inner-journey")]
+
+MEETING_BODY = """## Summary
+
+An example record. We went through what is needed, agreed on the next step and fixed a date for it. The open point is the price, which comes in writing this week.
+
+## Decisions
+
+- We go ahead, on the date we discussed.
+- The offer comes in writing before anything is signed.
+
+## Actions
+
+- Mine: send the two dates that work · due in a week
+- Them: send the written offer
+
+## Open questions
+
+- Whether the earlier date is still free.
+"""
+
+ROLLUP_BODY = {
+    "monthly": """## Summary
+
+An example month. Most of it went to the trip and the move, with Spanish kept up every week.
+
+## Highlights
+
+- The flights home are booked (travel)
+- The new kitchen is measured (home)
+
+## Key decisions
+
+- Going by train one way, flying home (summer trip)
+
+## Finished
+
+- Signed up for the conversation group (learning)
+
+## Still open
+
+- The passport renewal is past its date.
+
+## Next month
+
+- The visa application is due.
+""",
+    "mirror": """## Patterns and behaviour
+
+An example. The passport renewal was moved three times this month, each time on the day it was due. The same happened with the tax papers. Both are tasks with an office at the other end.
+
+## Blind spots
+
+Three notes mention being tired after the conversation group. None says what to do about it.
+
+## Shadows
+
+On two evenings the plan for the next day was rewritten instead of started.
+
+## Lights
+
+Spanish was kept up every single week, without a reminder. That is what a habit looks like.
+
+## Said and lived
+
+You wrote that mornings are for the body. Running happened on nine of twelve planned days.
+
+## Last month's challenge
+
+Taken up on most days.
+
+## This month's challenge
+
+Book the passport appointment on the 1st, before anything else that day.
+
+## Questions for you
+
+- What is it about offices?
+""",
+    "inner": """## The month in a few lines
+
+An example. A steady month: the morning practice held, and one theme kept coming back.
+
+## Highlights
+
+- Twelve mornings in a row, the longest run so far.
+
+## What kept returning
+
+Putting off whatever has an office at the other end.
+
+## Practices
+
+Sitting in the morning was kept. The evening review fell away in the second week.
+
+## Carried into next month
+
+One intention, as a proposal: one small thing done before the first screen.
+""",
+}
 
 MARK = {"open": " ", "in progress": "/", "done": "x"}
 
@@ -138,17 +237,14 @@ def build():
     for i, (ago, where) in enumerate(ACTIVITY):
         (base / "inbox" / "done" / f"{day(-ago)}-example{i:02d}.md").write_text(f"# Session note\n\nFolder: {where}\n", encoding="utf-8")
     (root / "meetings").mkdir()
-    for ago, slug, title, where in ((2, "movers-visit", "Visit from the movers", "home/moving-house"), (6, "conversation-group", "Conversation group, first evening", "learning/spanish")):
-        (root / "meetings" / f"{day(-ago)}-{slug}.md").write_text(f"# {title}\n\nDate: {day(-ago)}\nFolder: {where}\n", encoding="utf-8")
+    for ago, slug, title, where, who in ((2, "movers-visit", "Visit from the movers", "home/moving-house", "the movers' estimator"), (6, "conversation-group", "Conversation group, first evening", "learning/spanish", "the group's host"), (20, "trip-planning-call", "Trip planning call", "travel/summer-trip", "a friend who made the trip last year"), (34, "landlord", "Handover with the landlord", "home/moving-house", "the landlord")):
+        (root / "meetings" / f"{day(-ago)}-{slug}.md").write_text(f"# {title}\n\nDate: {day(-ago)}\nFolder: {where}\nWith: {who}\nStatus: complete\nFiled: {day(-ago + 1)}\n\n" + MEETING_BODY, encoding="utf-8")
     # reflections and rollups, so the dashboard shows where they will be linked; the files are empty
-    monday = TODAY - datetime.timedelta(days=TODAY.weekday())
-    for k in (1, 2, 3):
-        y, w, _ = (monday - datetime.timedelta(weeks=k)).isocalendar()
-        (root / "inner-journey" / "mirror" / f"{y}-W{w:02d}.md").write_text("Example.\n", encoding="utf-8")
     month = TODAY.replace(day=1)
     (root / "rollups").mkdir()
-    for k in (1, 2):
+    for k in (1, 2, 3):
         month = (month - datetime.timedelta(days=1)).replace(day=1)
-        (root / "inner-journey" / "rollups" / f"{month:%Y-%m}.md").write_text("Example.\n", encoding="utf-8")
-        (root / "rollups" / f"{month:%Y-%m}.md").write_text("Example.\n", encoding="utf-8")
+        (root / "inner-journey" / "rollups" / f"{month:%Y-%m}.md").write_text(ROLLUP_BODY["inner"], encoding="utf-8")
+        (root / "inner-journey" / "mirror" / f"{month:%Y-%m}.md").write_text(ROLLUP_BODY["mirror"], encoding="utf-8")
+        (root / "rollups" / f"{month:%Y-%m}.md").write_text(ROLLUP_BODY["monthly"], encoding="utf-8")
     return root
