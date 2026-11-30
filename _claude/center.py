@@ -583,12 +583,11 @@ def month_name(stem):
 SYNC_ICONS = {
     "ok": '<path d="M4.5 12.5l4.5 4.5L19.5 6.5"/>',
     "wait": '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
-    "fetch": '<path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.500M5 19h14"/>'.replace("4.500", "4.5"),
 }
 
 
 def sync_mark(kind, label):
-    """A small round mark instead of a word: done, waiting, or to fetch. The words are in its tooltip and for screen readers."""
+    """A small round mark instead of a word: done, or waiting. The words are in its tooltip and for screen readers."""
     return (f'<span class="smark s-{kind}" role="img" aria-label="{esc(label)}" title="{esc(label)}">'
             f'<svg viewBox="0 0 24 24" aria-hidden="true">{SYNC_ICONS[kind]}</svg></span>')
 
@@ -663,18 +662,18 @@ def meetings_view(example=False):
             filed = re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["filed"])
             waiting = not filed
             if r["status"].startswith("to fetch"):
-                pill = sync_mark("fetch", "To fetch: saved as a link, the night fetches it")
+                pill = sync_mark("wait", "Waiting: saved as a link, the night fetches and files it")
             elif filed:
                 pill = sync_mark("ok", f"Filed {short_day(r['filed'])}: its decisions and your actions are in the project")
             else:
-                pill = sync_mark("wait", "Not filed yet: the night files it on its next run")
+                pill = sync_mark("wait", "Waiting: the night files it on its next run")
             who = f'<span class="mtw">With {esc(r["with"])}</span>' if r["with"] and "<" not in r["with"] else ""
             text = esc((r["title"] + " " + r["with"] + " " + r["where"] + " " + r["date"]).lower())
             items.append(row("w-yes" if waiting else "w-no", r["date"], f'<b>{esc(r["title"])}</b>{who}', chips + pill, md_body(r["text"]), file_link(r["rel"]), example)
                          .replace("<details ", f'<details data-text="{text}" ', 1))
         out.append(f'<section class="mtgroup"><h2>{esc(month_name(month))}</h2><div class="mtlist">{"".join(items)}</div></section>')
     out.append('</div><p class="rvnote legendline">' + sync_mark("ok", "Filed") + ' filed: its decisions are in the project and your actions are tasks'
-               + sync_mark("wait", "Waiting") + ' waiting for the next nightly run' + sync_mark("fetch", "To fetch") + ' saved as a link, to be fetched</p>')
+               + sync_mark("wait", "Waiting") + ' waiting for the next nightly run</p>')
     return "".join(out)
 
 
