@@ -852,7 +852,7 @@ def build():
             if where.split("/")[0] == area:
                 for d, n in days_.items():
                     per[d] = per.get(d, 0) + n
-        by_area.append((area, ", ".join(subs) or "no projects yet", T.hue(area), per, sum(t["area"] == area for t in open_tasks), pids[(area, area)]))
+        by_area.append((area, ", ".join(T.nice(x) for x in subs) or "no projects yet", T.hue(area), per, sum(t["area"] == area for t in open_tasks), pids[(area, area)]))
         for f in [area] + subs:
             where = area if f == area else f"{area}/{f}"
             if f == area and subs and not act.get(where) and not any(t["area"] == area and t["folder"] == area for t in open_tasks):
