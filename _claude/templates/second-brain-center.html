@@ -836,11 +836,8 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
     li.appendChild(b); li.appendChild(sp); list.appendChild(li);
   });
   var n = document.getElementById("dates-n"); n.textContent = soon.length; n.hidden = false;
-  var now_ = soon.filter(function (s) { return s.days === 0; });       /* a short message only for what is today */
-  if (now_.length) {
-    var f = now_[0], what = f.r.w ? f.r.w.toLowerCase() : "";
-    document.getElementById("dates-t").textContent = f.r.n + (what ? ", " + what : "") + " today" + (now_.length > 1 ? " +" + (now_.length - 1) : "");
-  }
+  var f = soon[0], what = f.r.w ? f.r.w.toLowerCase() : "";        /* the nearest one by name; highlighted when it is today */
+  document.getElementById("dates-t").textContent = f.r.n + (what ? ", " + what : "") + (f.days === 0 ? " today" : f.days === 1 ? " tomorrow" : " in " + f.days + " days");
   if (soon[0].days === 0) el.classList.add("today");
   el.hidden = false;
 })();
