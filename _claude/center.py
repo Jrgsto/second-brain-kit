@@ -566,15 +566,14 @@ def rollups_view(example=False):
         items = []
         for kind, stem, link, text, built in rows:
             label, private = names[kind]
-            mark = (sync_mark("lock", "Private: for you alone, shown only in your own Center") if private
-                    else sync_mark("ok", "Done: the month's page is built") if built or example
+            mark = (sync_mark("ok", "Done") if built or example
                     else sync_mark("wait", "Waiting: the text is written, the page is built on the next run"))
             meta = f'<span class="chip rk-{kind}">{esc(label)}</span>' + mark
             items.append(row(f"k-{kind}", stem, f'<b>{esc(period_name(stem) + " · " + label)}</b>', meta, md_body(text, skip=("Sources",)), link, example))
         body.append(f'<section class="mtgroup"><h2>{esc(year)}</h2><div class="mtlist">{"".join(items)}</div></section>')
     return (f'<style>{css}</style>{radios}<div class="libbar"><div class="chipsbar">{chips}</div></div><div class="rklist">{"".join(body)}</div>'
             '<p class="rvnote legendline">' + sync_mark("ok", "Done") + ' done' + sync_mark("wait", "Waiting") + ' waiting for the next run'
-            + sync_mark("lock", "Private") + ' private: for you alone, shown here and nowhere else. Never share this page.</p>')
+            + '</p>')
 
 
 def month_name(stem):
@@ -587,7 +586,6 @@ def month_name(stem):
 SYNC_ICONS = {
     "ok": '<path d="M4.5 12.5l4.5 4.5L19.5 6.5"/>',
     "wait": '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
-    "lock": '<rect x="6" y="11" width="12" height="8.5" rx="2"/><path d="M8.5 11V8.5a3.5 3.5 0 017 0V11"/>',
 }
 
 
