@@ -34,4 +34,4 @@ If the root `CLAUDE.md` names a notetaker under "Mail and calendar", "debrief my
 
 A record is edited in its file. Set `Filed: no` again if decisions or actions changed, so the nightly agent files the difference. A record is deleted only when the owner says so.
 
-To switch meetings off: delete `.claude/skills/meeting/`, the `/meeting` row in `_claude/TOOLS.md`, and the notetaker line in the root `CLAUDE.md`. The records stay as they are.
+Meeting notes are an optional part: this method is only reached once the part is switched on, as "6b. Optional parts" in `_claude/skills/setup.md` describes. To switch it off again: delete `.claude/skills/meeting/`, the `/meeting` row in `_claude/TOOLS.md`, and the notetaker line in the root `CLAUDE.md`. The records stay as they are, and so does the "Meeting notes" page while there are records.

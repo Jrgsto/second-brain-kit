@@ -13,7 +13,6 @@ Updated: 2026-11-29. Every skill and agent in this brain. The method is always i
 | `/new-agent` | Creates an agent from the template. | `_claude/skills/new-agent.md` |
 | `/todo` | Adds, changes and shows tasks. | `_claude/skills/todo.md` |
 | `/sync-second-brain` | Writes what you changed on the Center's pages into the files: tasks and artifacts together. The Center's Sync now button calls it. Also publishes the Center: "show my Center". | `_claude/skills/sync-second-brain.md` |
-| `/meeting` | Turns a meeting into a record in `meetings/`, from pasted notes, a transcript, a link or a notetaker. The night files it. Optional. | `_claude/skills/meeting.md` |
 | none | How every chat leaves its session note. | `_claude/skills/session-note.md` |
 
 ## Agents
@@ -22,7 +21,16 @@ Updated: 2026-11-29. Every skill and agent in this brain. The method is always i
 |---|---|---|---|
 | Nightly | all | Every night, 02:00 UTC, routine "Second brain nightly". Files the day, syncs the Center, lists artifacts, republishes the pages, checks the other agents | `_claude/agents/nightly.md` |
 
-Ready to switch on, as templates in `_claude/templates/agents/`: `mirror`, `inner-rollup`, `monthly-rollup`. Setup offers them; later, say "add the mirror" or "add the monthly rollup".
+## Optional parts
+
+Off until asked for. Setup asks about each one; later, say "switch on meeting notes", "add the monthly rollup", "add the mirror" or "add the inner path rollup", and Claude follows "6b. Optional parts" in `_claude/skills/setup.md` for that one part.
+
+| Part | What it adds | Kept ready in |
+|---|---|---|
+| Meeting notes | The command `/meeting`, the folder `meetings/`, the "Meeting notes" page | `_claude/templates/skills/meeting/SKILL.md`, method `_claude/skills/meeting.md` |
+| Monthly rollup | An agent, the folder `rollups/`, the "Rollups" page | `_claude/templates/agents/monthly-rollup.md` |
+| Mirror | An agent, the collection `mirror/` in the inner path area | `_claude/templates/agents/mirror.md` |
+| Inner path rollup | An agent, the collection `rollups/` in the inner path area | `_claude/templates/agents/inner-rollup.md` |
 
 ## Machinery
 

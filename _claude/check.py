@@ -187,6 +187,18 @@ def main():
             dangling.append(f"TOOLS.md names {t}, which does not exist")
     report("BROKEN", "skill and agent pointers resolve", not dangling, "; ".join(dangling))
 
+    # 5b. Optional parts are whole: switched on with everything they need, or not there at all
+    half = []
+    has = lambda name: (BASE / "agents" / f"{name}.md").exists()
+    inner = lambda sub: any(p.is_dir() and (p / sub / "CLAUDE.md").exists() for p in areas)
+    if has("mirror") != inner("mirror"):
+        half.append("the mirror agent and a mirror/ collection in the inner path area belong together")
+    if has("inner-rollup") != inner("rollups"):
+        half.append("the inner-rollup agent and a rollups/ collection in the inner path area belong together")
+    if (ROOT / ".claude" / "skills" / "meeting" / "SKILL.md").exists() != ("| `/meeting` |" in tools):
+        half.append("the /meeting command and its row in TOOLS.md belong together")
+    report("BROKEN", "optional parts are switched on whole or not at all", not half, "; ".join(half))
+
     # 6. The nightly job is alive
     if set_up:
         stamp = read(BASE / ".last-run").strip()

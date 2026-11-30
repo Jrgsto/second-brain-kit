@@ -93,7 +93,11 @@ Or, with neither: `- None. The brain knows only what I tell it in chats.`
 
 ## 6b. Optional parts
 
-The kit has parts that are off until the person wants them: meeting notes, and three monthly rollups. Ask about each one on its own, one message each, with what it is and what it gives them. Add only what they say yes to. A part they decline leaves no page, no folder and no agent behind, and can be added later by asking.
+The kit has parts that are off until the person wants them: meeting notes, and three monthly rollups. Before this step none of them exists in the brain: no `/meeting` command, no rollup agent, no folder and no page. They are kept as templates.
+
+Ask about each one on its own, one message each, with what it is and what it gives them. Wait for the answer before the next question, and do not go on to step 7 until every part has a yes or a no. Create a part only after its yes. A no creates nothing. Never switch a part on because it seems useful.
+
+Write the answers into `_claude/setup-progress.md` as one line: `- [x] 6b Optional parts: meeting notes yes|no · monthly rollup yes|no · mirror yes|no|not asked · inner path yes|no|not asked`. Step 8 checks the brain against this line.
 
 Open with: "The basics are in place. There are four optional parts. I'll describe each one and you say yes or no."
 
@@ -103,8 +107,8 @@ Ask with AskUserQuestion, header "Meetings", options "Yes" and "No":
 
 "**Meeting notes.** After a meeting or a call you paste your notes or a transcript, or give me a link, and I keep a short record: what it was about, what was decided, and what you promised. What you promised becomes a task by itself. The transcript is never kept. You get a 'Meeting notes' page in your Center where you can open and read each one. Do you want this?"
 
-- **Yes.** Then ask: "Do you use a notetaker that records your calls, and is it connected to Claude? If so, which one?" With one, add a line to `{{SOURCES}}` in the root `CLAUDE.md`: `- <Notetaker>, read only, my own meetings, and only when I ask for one or saved it as a link. Never a meeting I did not attend.` and add it to the nightly routine's connectors in step 10. Tell them: "Say /meeting and paste your notes, or give me a link and I fetch it overnight."
-- **No.** Delete the folder `.claude/skills/meeting/` and the `/meeting` row in `_claude/TOOLS.md`. The Center then has no "Meeting notes" page.
+- **Yes.** Switch it on: copy `_claude/templates/skills/meeting/SKILL.md` to `.claude/skills/meeting/SKILL.md`, and add this row to the Skills table in `_claude/TOOLS.md`, above the session-note row: ``| `/meeting` | Turns a meeting into a record in `meetings/`, from pasted notes, a transcript, a link or a notetaker. The night files it. | `_claude/skills/meeting.md` |``. Then ask: "Do you use a notetaker that records your calls, and is it connected to Claude? If so, which one?" With one, add a line to `{{SOURCES}}` in the root `CLAUDE.md`: `- <Notetaker>, read only, my own meetings, and only when I ask for one or saved it as a link. Never a meeting I did not attend.` and add it to the nightly routine's connectors in step 10. Tell them: "Say /meeting and paste your notes, or give me a link and I fetch it overnight."
+- **No.** Do nothing. There is no `/meeting` command and the Center has no "Meeting notes" page. Say: "Left off. Say 'switch on meeting notes' whenever you want it."
 
 ### The three rollups
 
@@ -116,7 +120,7 @@ Each is an agent that runs by itself on the 1st of the month and writes one file
 
 3. Header "Inner path": "**Inner path rollup.** On the 1st of each month, a private look back over your inner path itself: highlights, the practices you kept and dropped, what kept returning, and one intention for the next month. Where the Mirror looks at how you behaved, this looks at the path. Private in the same way. Do you want this?"
 
-For each one they said yes to:
+For each one they said yes to, and only for those:
 
 1. Copy `_claude/templates/agents/<name>.md` to `_claude/agents/<name>.md`: `monthly-rollup`, `mirror` or `inner-rollup`. Replace `YYYY-MM-DD` in its header and its Changes table with today. If their inner path area has another folder name, replace `inner-journey` with it throughout the file.
 2. Mirror: create the collection `inner-journey/mirror/` from `_claude/templates/collection-CLAUDE.md`, titled "Mirror". Inner path: the collection `inner-journey/rollups/`, titled "Inner rollups". In each: "What goes in" says what the agent writes there and that it is private; "Format" says one file per month; the Index starts empty. Monthly rollup: nothing to create, it makes `rollups/` on its first run.
@@ -145,7 +149,8 @@ Ask: "Do you already keep notes somewhere you want brought in? A folder of files
 1. In the root `CLAUDE.md`: fill `{{NAME}}`, `{{DATE}}`, `{{IDENTITY}}`, `{{STYLE}}`, `{{EXCLUSIONS}}` (remove the line if none were added) and `{{SOURCES}}`, and remove the "Not set up yet" line.
 2. Replace every `Updated: YYYY-MM-DD` outside `_claude/templates/` with today's date: `_claude/memory/01-identity.md`, `_claude/memory/02-people.md`, `_claude/artifacts.md`, and any folder file that still has it. `grep -rn "YYYY-MM-DD" --include="*.md" . | grep -v _claude/templates | grep "Updated:"` must return nothing.
 3. Write the first diary entry and regenerate `_claude/INDEX.md`, both in the form the nightly agent's file gives.
-4. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, then `python3 _claude/check.py` until it passes. A warning that the nightly job has not run yet is expected at this point. With the "Not set up yet" line gone, this rebuild is what replaces the examples: the pages now show only their own areas, tasks and pages. There is nothing to delete. Delete `_claude/setup-progress.md`.
+4. Check the optional parts against the line written in step 6b. For each yes, what the part needs is there; for each no, nothing of it is: no `.claude/skills/meeting/` for meeting notes, no `_claude/agents/monthly-rollup.md`, `mirror.md` or `inner-rollup.md` for a rollup that was declined, and no `mirror/` or `rollups/` collection in the inner path area without its agent. Correct what does not match, then tell the person in one line which parts are on.
+4b. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, then `python3 _claude/check.py` until it passes. A warning that the nightly job has not run yet is expected at this point. With the "Not set up yet" line gone, this rebuild is what replaces the examples: the pages now show only their own areas, tasks and pages, and the side panel shows "Meeting notes" and "Rollups" only if those parts were switched on. There is nothing to delete. Delete `_claude/setup-progress.md`.
 5. Write this chat's session note, following `_claude/skills/session-note.md`: the areas created, the first tasks, the decisions.
 6. Commit with the message `Set up the second brain` and push. A cloud chat pushes to its own branch; the nightly job merges it into `main` on its first run.
 
