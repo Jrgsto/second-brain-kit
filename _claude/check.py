@@ -241,7 +241,8 @@ def main():
         for pattern, what in SECRETS:
             if re.search(pattern, text):
                 hits.append(f"{f.relative_to(ROOT)} ({what})")
-        for m in re.finditer(r"\b(?:\d[ -]?){13,19}\b", text):
+        # a card number is 13 to 19 digits in one run, or in groups of four: not any digits with spaces, which also matches drawing coordinates
+        for m in re.finditer(r"\b\d{13,19}\b|\b(?:\d{4}[ -]){3}\d{1,7}\b", text):
             digits = re.sub(r"\D", "", m.group(0))
             if 13 <= len(digits) <= 19 and luhn(digits) and len(set(digits)) > 3:
                 hits.append(f"{f.relative_to(ROOT)} (card-like number)")
