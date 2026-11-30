@@ -13,6 +13,7 @@ Updated: 2026-11-29. Every skill and agent in this brain. The method is always i
 | `/new-agent` | Creates an agent from the template. | `_claude/skills/new-agent.md` |
 | `/todo` | Adds, changes and shows tasks. | `_claude/skills/todo.md` |
 | `/sync-second-brain` | Writes what you changed on the Center's pages into the files: tasks and artifacts together. The Center's Sync now button calls it. Also publishes the Center: "show my Center". | `_claude/skills/sync-second-brain.md` |
+| `/reader` | What a reader is and how to trim it, switch it off, or make a designed page from a collection. Every folder with something to read has one already. | `_claude/skills/reader.md` |
 | none | How every chat leaves its session note. | `_claude/skills/session-note.md` |
 
 ## Agents
@@ -43,6 +44,7 @@ Off until asked for. Setup asks about each one; later, say "switch on meeting no
 | `_claude/templates/second-brain-center.html` | The look of the Center page. |
 | `_claude/templates/agent-center.html` | The look of the agent center, which `center.py` builds as `_claude/agent-center.html`. |
 | `_claude/examples.py` | The example brain the Center and the board show until setup is done. Built into the pages, never stored in the repository. |
+| `_claude/reader.py` | Builds `reader.html` in every area, project and collection that has something to read. The Center opens it over the page. |
 | `_claude/tasks.py` | Collects every task into `_claude/TODO.md` and the board `_claude/task-management-board.html`. |
 | `_claude/templates/meeting.md` | The form of a meeting record. |
 | `_claude/templates/task.md` | The task line format, with examples. |

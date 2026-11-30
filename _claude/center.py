@@ -19,6 +19,7 @@ BASE = pathlib.Path(__file__).resolve().parent          # _claude/
 ROOT = BASE.parent
 sys.path.insert(0, str(BASE))
 import tasks as T                                        # noqa: E402
+import reader as RD
 
 TODAY = T.TODAY
 
@@ -446,19 +447,34 @@ def projects_view(folders, all_tasks, arts):
             rows += "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{esc(plain(txt, 60))}</a><em>link</em></li>' for txt, u in c.get("links", []))
             right.append(f'<div class="pblk"><h4>Artifacts and links</h4><ul class="plinks">{rows}</ul></div>')
         if c["files"]:
-            # folders first, then files; each one opens: on GitHub when the brain has a repository, else the file itself
+            # folders first, then files. What the folder's reader holds opens in it, over the page; anything else
+            # opens on GitHub when the brain has a repository, else as the file itself
             items = sorted(c["files"], key=lambda p: (not p.is_dir(), p.name.lower()))
+            folder = path_of(c)
+            base = T.CONTENT / folder
+            rp = RD.plan(base) if folder and not T.EXAMPLE and (base / "reader.html").exists() else None
+            rd = folder + "/reader.html"
+            title = esc(c.get("title") or T.nice(folder.split("/")[-1]))
             def chip(p):
+                if p.name == "reader.html":
+                    return ""
                 name = esc(p.name + ("/" if p.is_dir() else ""))
                 if T.EXAMPLE:
                     return f'<span class="fc">{name}</span>'
+                if rp and p.is_dir() and p.name in rp["groups"]:
+                    return (f'<a class="fc rd" href="{esc(rd)}#{RD.gid(p.name)}" data-rt="{title}" target="_blank" rel="noopener">'
+                            f'{esc(T.nice(p.name))} <b>{rp["groups"][p.name]}</b></a>')
+                if rp and p.name in rp["pieces"]:
+                    return f'<a class="fc rd" href="{esc(rd)}#{rp["pieces"][p.name]}" data-rt="{title}" target="_blank" rel="noopener">{esc(T.nice(p.stem))}</a>'
                 return f'<a class="fc" href="{esc(file_link(str(p.relative_to(T.CONTENT)), p.is_dir()))}" target="_blank" rel="noopener">{name}</a>'
-            folder = path_of(c)
+            chips = [x for x in (chip(p) for p in items) if x]
+            read = (f'<a class="readbtn rd" href="{esc(rd)}" data-rt="{title}" target="_blank" rel="noopener">Read it <span>{len(rp["pieces"])}</span></a>' if rp else "")
             whole = (f'<a class="fc more" href="{esc(file_link(folder, True))}" target="_blank" rel="noopener">Open the folder</a>'
                      if folder and not T.EXAMPLE else "")
-            shown = items[:14]
-            rest = (f'<span class="fc more">+{len(items) - len(shown)} more in the folder</span>' if len(items) > len(shown) else "")
-            right.append('<div class="pblk"><h4>Content</h4><div class="fchips">' + "".join(chip(p) for p in shown) + rest + whole + "</div></div>")
+            shown = chips[:14]
+            rest = (f'<span class="fc more">+{len(chips) - len(shown)} more in the folder</span>' if len(chips) > len(shown) else "")
+            right.append('<div class="pblk"><h4>Content</h4>' + (f'<p class="readrow">{read}</p>' if read else "")
+                         + '<div class="fchips">' + "".join(shown) + rest + whole + "</div></div>")
         if left and right:
             out.append(f'<div class="pcols"><div class="pcol">{"".join(left)}</div><div class="pcol">{"".join(right)}</div></div>')
         elif left or right:

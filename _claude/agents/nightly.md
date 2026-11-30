@@ -37,7 +37,7 @@ Once a night, unattended, in a fresh chat on the repository. It can also be star
 
 ## What it writes
 
-The project, collection and area `CLAUDE.md` files and other files in those folders when a note says what changed in them, `_claude/memory/`, `_claude/diary/`, `_claude/INDEX.md`, `_claude/artifacts.md`, `second-brain-center.html`, `_claude/agent-center.html`, `_claude/TODO.md`, `_claude/task-management-board.html`, `_claude/MORNING.md`, `_claude/REVIEW.md`, `_claude/.last-run`, the `Status:` and `Filed:` lines and, for a record it fetched, the body of meeting records in `meetings/`, its lines in `_claude/agents/runs.md`, the flag file `_claude/.running-nightly` while it runs, and moves processed notes to `_claude/inbox/done/`. In the published Center's database it deletes the documents it has applied, and it republishes the Center to its existing link. Nothing else. It never creates an area, project, collection or agent: it proposes them in `REVIEW.md`.
+The project, collection and area `CLAUDE.md` files and other files in those folders when a note says what changed in them, `_claude/memory/`, `_claude/diary/`, `_claude/INDEX.md`, `_claude/artifacts.md`, `second-brain-center.html`, `_claude/agent-center.html`, every `reader.html`, `_claude/TODO.md`, `_claude/task-management-board.html`, `_claude/MORNING.md`, `_claude/REVIEW.md`, `_claude/.last-run`, the `Status:` and `Filed:` lines and, for a record it fetched, the body of meeting records in `meetings/`, its lines in `_claude/agents/runs.md`, the flag file `_claude/.running-nightly` while it runs, and moves processed notes to `_claude/inbox/done/`. In the published Center's database it deletes the documents it has applied, and it republishes the Center to its existing link. Nothing else. It never creates an area, project, collection or agent: it proposes them in `REVIEW.md`.
 
 ## Steps
 
@@ -156,8 +156,8 @@ Run `python3 _claude/center.py status`. For every agent it reports as stopped, d
 ### 11. Close
 
 1. Move every processed note to `_claude/inbox/done/`.
-2. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py`, which rebuild the board and the Second Brain Center. Then run `python3 _claude/check.py` and fix what it reports. What you cannot fix goes in `MORNING.md`.
-3. If the Center is published (a link in `_claude/center-url.md`), publish the rebuilt page to that same link, as "Publishing" in `_claude/skills/sync-second-brain.md` says. If this run cannot publish, say so in `MORNING.md` under "Noticed": the published page is then behind until a chat republishes it.
+2. Run `python3 _claude/tasks.py all`, `python3 _claude/reader.py all` and `python3 _claude/center.py`, in that order, which rebuild the board, the readers and the Second Brain Center. Then run `python3 _claude/check.py` and fix what it reports. What you cannot fix goes in `MORNING.md`.
+3. If the Center is published (a link in `_claude/center-url.md`), publish the rebuilt page to that same link, as "Publishing" in `_claude/skills/sync-second-brain.md` says. The readers go with it, each `reader.html` at its own path, as `_claude/skills/sync-second-brain.md` says. If this run cannot publish, say so in `MORNING.md` under "Noticed": the published page is then behind until a chat republishes it.
 4. Run the checks under "Checks before finishing".
 5. Append the closing line to `_claude/agents/runs.md`, then write the current UTC time to `_claude/.last-run`. Last, because it proves the pass reached the end.
 6. Remove `_claude/.running-nightly`.
@@ -215,6 +215,7 @@ The run log is `_claude/agents/runs.md`, one line per event, appended, never edi
 | 2026-11-29 | Merges the chat branches before checking that the brain is set up; steps renumbered 1 to 11 | The setup chat's own branch has to be merged before the first run can see a set-up brain |
 | 2026-11-30 | Chats are not summarised: a note carries decisions, insights and tasks | A conversation is worth what came out of it |
 | 2026-11-30 | Files insights into each folder's Insights block, in the owner's words | The brain keeps what was seen, not only what was decided |
+| 2026-11-30 | Rebuilds the readers and publishes them with the Center | A reader follows its files |
 | 2026-11-30 | Marks tasks done when a note says so, and lists the ones that only look done | Finished tasks should not stay open, and a guess should not close one |
 | 2026-11-30 | Files meeting records from `meetings/`, and fetches the ones saved as a link | Meetings come in through one filer, like everything else |
 | 2026-11-29 | Republishes the Center after rebuilding | The published page should match the files every morning |

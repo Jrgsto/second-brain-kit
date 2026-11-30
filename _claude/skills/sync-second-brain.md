@@ -33,7 +33,7 @@ Never in a scheduled run. The nightly job counts them in `MORNING.md` and leaves
 
 Only when the chat or run has the Artifact tool, and only on the owner's own Claude account. Run `python3 _claude/tasks.py all` and `python3 _claude/center.py` first, so what is published is current. Without the tool, say: "I cannot publish from this chat. Open a chat on your second brain at claude.ai/code and say 'show my Center'."
 
-- The Center is published as one artifact: the page `second-brain-center.html`, with the files it shows inside, `_claude/task-management-board.html`, `_claude/agent-center.html` and `second-brain-kit-design.html`, at those same paths. Capabilities `{"db": {}, "user": {}}`, icon `brain`.
+- The Center is published as one artifact: the page `second-brain-center.html`, with the files it shows inside, `_claude/task-management-board.html`, `_claude/agent-center.html`, `second-brain-kit-design.html` and every `reader.html` (`git ls-files '*reader.html'` lists them), at those same paths. Capabilities `{"db": {}, "user": {}}`, icon `brain`.
 - The first time, write the artifact's link into `_claude/center-url.md`, one line. Every later time publish to that link, so it never changes.
 - Never share it: it shows tasks, projects, the artifact list, the meeting notes and the private reflections. It is the owner's alone.
 - The board is published only as part of the Center and uses the Center's database. It is never published on its own.

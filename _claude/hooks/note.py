@@ -107,9 +107,9 @@ def pull():
 
 def rebuild():
     """Keep the task board and the Center current after a turn that changed files. Never fails the turn."""
-    for script in ("tasks.py", "center.py"):
+    for script in ("tasks.py", "reader.py", "center.py"):
         try:
-            subprocess.run([sys.executable, os.path.join(ROOT, "_claude", script)] + (["all"] if script == "tasks.py" else []),
+            subprocess.run([sys.executable, os.path.join(ROOT, "_claude", script)] + (["all"] if script in ("tasks.py", "reader.py") else []),
                            capture_output=True, timeout=30)
         except Exception:
             pass
