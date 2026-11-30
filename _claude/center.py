@@ -549,6 +549,30 @@ GITHUB = ('<a class="ghlink" href="https://github.com/{repo}" target="_blank" re
 
 
 
+def dates_html():
+    """The header's "coming up" mark, from relationships/dates.md: `- MM-DD · Name · what it is · what I want to do`.
+    The dates travel in the page and a script picks the ones in the next 14 days when the page is opened,
+    so the mark is right on the day itself, not only on the day the page was built."""
+    path = T.CONTENT / "relationships" / "dates.md"
+    if T.EXAMPLE or not path.exists():
+        return ""
+    rows = []
+    for line in read(path).split("\n"):
+        m = re.match(r"- (\d\d)-(\d\d) · (.+)$", line.strip())
+        if m and 1 <= int(m.group(1)) <= 12 and 1 <= int(m.group(2)) <= 31:
+            parts = [x.strip() for x in m.group(3).split(" · ")]
+            rows.append({"m": int(m.group(1)), "d": int(m.group(2)), "n": parts[0], "w": parts[1] if len(parts) > 1 else "",
+                         "t": " · ".join(parts[2:])})
+    if not rows:
+        return ""
+    return (f'<details class="bell dates" id="dates" hidden data-d="{esc(json.dumps(rows, ensure_ascii=False))}">'
+            '<summary aria-label="Dates coming up" title="Dates coming up"><svg viewBox="0 0 24 24" aria-hidden="true">'
+            '<path d="M4.5 11h15v9h-15zM3.5 7.5h17V11h-17zM12 7.5V20M12 7.5c-1.2-3-5-3.6-5-1.4 0 1.6 2.6 1.4 5 1.4zm0 0c1.2-3 5-3.6 5-1.4 0 1.6-2.6 1.4-5 1.4z"/></svg>'
+            '<span class="badge" id="dates-n" hidden></span></summary>'
+            '<div class="bellpop"><h3>Coming up</h3><ul id="dates-list"></ul>'
+            '<p class="bellbuilt">The next 14 days, from relationships/dates.md</p></div></details>')
+
+
 def file_link(rel, is_dir=False):
     """Where a file or folder of the brain opens: on GitHub when the brain has a repository, else the file itself."""
     repo = T.repo_slug()
@@ -931,7 +955,7 @@ def build():
 
     html = (template.replace("<!--HEALTH-->", health).replace("<!--TILES-->", tiles_html).replace("<!--AREAS-->", areas_html).replace("<!--HEAT-SUB-->", heat_sub)
             .replace("<!--NAV-MEETINGS-->", NAV_MEETINGS.format(n=len(meeting_records()) or "") if meetings_on() else "").replace("<!--MEETINGS-->", meetings_view(example)).replace("<!--NAV-ROLLUPS-->", NAV_ROLLUPS.format(n=len(rollup_records()) or "") if rollups_on() else "").replace("<!--ROLLUPS-->", rollups_view(example)).replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", reviews_html(example)).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
-            .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() and not example else "").replace("<!--REPO-->", "" if example else esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
+            .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--DATES-->", dates_html()).replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() and not example else "").replace("<!--REPO-->", "" if example else esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
     (ROOT / "second-brain-center.html").write_text(html, encoding="utf-8")
     build_agent_center(agents)
     return agents

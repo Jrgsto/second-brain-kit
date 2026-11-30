@@ -246,6 +246,10 @@ body{padding:0;display:flex;flex-direction:column}
 #sync-list li{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:13px}
 #sync-list li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sync-list li em{font-style:normal;font-size:11.5px;color:var(--banner-ink);background:var(--banner);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
+.bell.dates.today > summary{color:var(--accent)} .bell.dates .badge{background:var(--accent)}
+#dates-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#dates-list li{font-size:13px;line-height:1.4;padding:8px 10px;border-radius:9px;background:var(--col)}
+#dates-list li.now{background:var(--accent-soft)} #dates-list b{display:block} #dates-list span{color:var(--muted);font-size:12px}
 .bellbuilt{margin:0;font-size:11px;color:var(--faint)}
 .bellpop .copy{justify-content:center;background:var(--accent);color:#fff}
 #n-rollups:checked ~ .shell .v-rollups,#n-meetings:checked ~ .shell .v-meetings,#n-library:checked ~ .shell .v-library,#n-projects:checked ~ .shell .v-projects,#n-dash:checked ~ .shell .v-dash,#n-tasks:checked ~ .shell .v-tasks,#n-agents:checked ~ .shell .v-agents,#n-skills:checked ~ .shell .v-skills,#n-how:checked ~ .shell .v-how{display:block}
@@ -467,6 +471,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
       <!--EXAMPLE-->
       <label class="howlink" for="n-how" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 114 2.2c-1 .7-1.5 1.2-1.5 2.3M12 17v.3"/></svg><span>How it works</span></label>
       <!--GITHUB-->
+      <!--DATES-->
       <details class="bell" id="sync-all" data-repo="<!--REPO-->" data-brain="<!--BRAIN-->">
         <summary aria-label="Changes not synced" title="Changes not synced"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 004 0"/></svg><span class="badge" id="sync-n" hidden></span></summary>
         <div class="bellpop">
@@ -798,5 +803,34 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
     } else if (e.target === box || (e.target.closest && e.target.closest("#rdr-x"))) { close(); }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
+})();
+</script>
+<script>
+/* Dates coming up: picked from the list in the page on the day it is opened. Hidden when nothing is within 14 days. */
+(function () {
+  var el = document.getElementById("dates"); if (!el) return;
+  var rows; try { rows = JSON.parse(el.dataset.d || "[]"); } catch (e) { return; }
+  var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var soon = [];
+  rows.forEach(function (r) {
+    var next = new Date(today.getFullYear(), r.m - 1, r.d);
+    if (next < today) next = new Date(today.getFullYear() + 1, r.m - 1, r.d);
+    var days = Math.round((next - today) / 86400000);
+    if (days <= 14) soon.push({ r: r, days: days });
+  });
+  if (!soon.length) return;
+  soon.sort(function (a, b) { return a.days - b.days; });
+  var list = document.getElementById("dates-list");
+  soon.forEach(function (s) {
+    var li = document.createElement("li"), b = document.createElement("b"), sp = document.createElement("span");
+    b.textContent = s.r.n + (s.r.w ? " · " + s.r.w : "");
+    sp.textContent = (s.days === 0 ? "Today" : s.days === 1 ? "Tomorrow" : "In " + s.days + " days") + ", " + s.r.d + " " + MONTHS[s.r.m - 1] + (s.r.t ? " · " + s.r.t : "");
+    if (s.days === 0) li.className = "now";
+    li.appendChild(b); li.appendChild(sp); list.appendChild(li);
+  });
+  var n = document.getElementById("dates-n"); n.textContent = soon.length; n.hidden = false;
+  if (soon[0].days === 0) el.classList.add("today");
+  el.hidden = false;
 })();
 </script>

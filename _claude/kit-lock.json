@@ -17,11 +17,11 @@
     "README.md": "3a435c9500caee566712137bd63b2946a30a8b7cab4b3dceef601e37a068379c",
     "_claude/TOOLS.md": "87f87619f044d810d31b49e4b70747278f8612af00f882c1e66fa1dcc5085bac",
     "_claude/agents/nightly.md": "73f86c116ce47b88f41e3d5d837d46f26c33cc2096bc97b075cc670e18fe4df7",
-    "_claude/center.py": "42300ba19dc8e6a537f91d3f37a863e68403ac260a9872515a5383a3823dd667",
+    "_claude/center.py": "c4dd66c9d23099541b8ddf2a1823ab75ec6466a30e57dd5b1c11fd6bffe2f805",
     "_claude/check.py": "f1b7cf8e1a4b87109954b6f4562dc782a876069d6511c6255e16d4999b021fd8",
     "_claude/examples.py": "5e5f1ec49543be44deaa3928c212b1af1c452c9a14ea7533e8f8e6b2a3a971f9",
     "_claude/hooks/note.py": "5231a59fa4d757d1332cce53c9eca2424d02becf7e499bb4a83d35f9eea3e819",
-    "_claude/kit.json": "d1e1b8772d48fed586eec276cfc50eaa5ea47be126181161da93e3be091080d6",
+    "_claude/kit.json": "0e3752febf39292b380a9aa8a6f262000190c6919f9676d92e28500ca4df371b",
     "_claude/reader.py": "b431a99ab8eeb8eb62d0e15358a30eb2d4a94e2baa4df51b70c0fc24d59e31a3",
     "_claude/skills/meeting.md": "a1f76a706bc93128ed2389710fe7a35a023eedb28a6c29e2e69031ce41ab5707",
     "_claude/skills/new-agent.md": "b1eedf96afc3ddb164342f2212c7082f1408df2b3776ddc910eaf0b5a2425489",
@@ -44,7 +44,7 @@
     "_claude/templates/collection-CLAUDE.md": "5e62438fc6a99e67540a8eb8fe78a4295cfa2c26091af7f4d740890724bac826",
     "_claude/templates/meeting.md": "4dd913923714e6b2a5579fd12dc7191ed455abd673adeeb4788a02277fbd73da",
     "_claude/templates/project-CLAUDE.md": "fcb2298b782261c229df4dccf28f8d116e8b3822060e81d13bc26744e3239055",
-    "_claude/templates/second-brain-center.html": "7af30eda8bf5191224106f622d090417bffbe1f6c88ffc3ea656a9f1990b2acd",
+    "_claude/templates/second-brain-center.html": "736a0d23d71340d6149262d41e9c5c0d7ba4b3128aecefac5adc417e3d46d2e3",
     "_claude/templates/session-note.md": "4357343ccffeb96e6cfd31a7a174b6f12877b22e2c3b118abd4b4bf8e7ea1ff1",
     "_claude/templates/skills/meeting/SKILL.md": "51c8ef8909fc95b91b0d21d364a84537f4cf2621315f12e1e1d2029ae8d8ad43",
     "_claude/templates/task-management-board.html": "cb4b4878d7f5c8db667711e7ab251845ea817d569b06bc95261d984e3b031962",
@@ -52,5 +52,5 @@
     "_claude/update.py": "7351aa90bff5a4ae049b9bc44126e5a9aad5dc13ce8b4f7a469d85895dc8cab6",
     "second-brain-kit-design.html": "caeaa6356412de855eb8aa9a85a8c37753c57d12e85987cdbd0ee46b3e461cf3"
   },
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
