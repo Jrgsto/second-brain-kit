@@ -48,6 +48,7 @@ Only chats opened on your `second-brain` repository reach your memory. A normal 
 
 ```
 CLAUDE.md          who you are, what must never be written here, the rules
+.claude/           for Claude itself: one signpost per command. You can ignore it
 <your areas>/      health, travel, learning, ... and your own themes
 second-brain-center.html          the Center, built from everything below
 second-brain-kit-design.html      the "How it works" page
@@ -73,6 +74,8 @@ meetings/          one record per meeting, once you use /meeting
 rollups/           the monthly rollup's pages, once you switch it on
 _archive/          finished projects
 ```
+
+Two folders have almost the same name. `.claude/` is for Claude: it is where the program looks to learn which commands exist, and each file in it only points to the method in `_claude/`. `_claude/` is for you: the methods, the agents, the memory, everything worth reading or changing.
 
 Every file is plain text. You can read and edit all of it in any editor.
 
