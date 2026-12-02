@@ -10,7 +10,7 @@ You look at it through one page, the Second Brain Center. Its side panel holds a
 
 Four steps, about 20 minutes, no technical knowledge needed. The same steps on one page to print or pass on: [start-guide.pdf](start-guide.pdf).
 
-You need a paid Claude plan (Pro or Max), a GitHub account (free; step 1 creates it) and, for these first steps only, a browser on a computer. Afterwards your phone works just as well.
+You need a [paid Claude plan](https://claude.com/pricing) (Pro or Max), a GitHub account (free; step 1 creates it) and, for these first steps only, a browser on a computer. Afterwards your phone works just as well.
 
 1. **Create a GitHub account** at https://github.com/signup. Already have one? Skip this. GitHub is a service that stores files; your brain lives there, in a space only you can see.
 2. **Make your own copy.** On this page, click the green **Use this template** button, then **Create a new repository**. Name it `second-brain`, choose **Private**, and click **Create repository**.
