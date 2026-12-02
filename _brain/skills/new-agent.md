@@ -27,7 +27,7 @@ Every agent is one file, `_brain/agents/<name>.md`, whichever area or project it
    - A scheduled agent gets a `Max gap:` line of about twice its interval, so a missed run shows up.
 4. **Show it to the person** before wiring it: what it reads, what it writes, when it runs, in four lines. Change what they correct.
 5. **Wire it.**
-   - On demand: create the pointer `.claude/agents/<name>.md`:
+   - On demand: create the pointer `.claude/agents/<name>.md`, and the folder with it if this is the first one:
 
      ```
      ---
