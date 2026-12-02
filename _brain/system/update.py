@@ -164,6 +164,9 @@ def main():
             (HERE / "kit.json").write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
         _, ents, _ = entries(ROOT, ROOT)
         files = {dst: sha(ROOT / src) for src, dst, _, mod in ents if dst not in OWN and not mod}
+        for mod in m.get("modules", {}).values():        # optional parts, on or off: a brain that switches one on
+            for f in mod.get("files", []) + mod.get("merge", []):   # starts from this version, so it is not "changed in the kit"
+                files.setdefault(f["to"], sha(ROOT / f["from"]))
         LOCK.write_text(json.dumps({"version": m.get("version", ""), "files": files}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"Kit {m.get('version')}: lock written for {len(files)} files.")
         return 0
