@@ -6,18 +6,18 @@ Everything lives in a private space on GitHub that only you can see. Nothing is 
 
 You look at it through one page, the Second Brain Center. Its side panel holds a dashboard, your projects as folders, the task board, the agents with their status, a library of the pages you published, the skills, and a one-page picture of how it all works. The setup publishes it as a private page and gives you the link.
 
-## What you need
+## Start here
 
-- A Claude account with Claude Code (the Pro or Max plan).
-- A GitHub account. Free is fine. GitHub is a service that stores files; your brain lives there, in a space only you can see. If you have none, create one at https://github.com/signup first.
+Four steps, about 20 minutes, no technical knowledge needed. The same steps on one page to print or pass on: [start-guide.pdf](start-guide.pdf).
 
-## Setting it up, about 20 minutes
+You need a paid Claude plan (Pro or Max), a GitHub account (free; step 1 creates it) and, for these first steps only, a browser on a computer. Afterwards your phone works just as well.
 
-Do these three steps in a browser on a computer. Afterwards your phone works just as well.
+1. **Create a GitHub account** at https://github.com/signup. Already have one? Skip this. GitHub is a service that stores files; your brain lives there, in a space only you can see.
+2. **Make your own copy.** On this page, click the green **Use this template** button, then **Create a new repository**. Name it `second-brain`, choose **Private**, and click **Create repository**.
+3. **Connect Claude.** Open https://claude.ai/code. When asked, click **Authorize**, choose **Only select repositories**, pick `second-brain`, and click **Install**. If it suggests an environment, confirm it.
+4. **Say the sentence.** Still at https://claude.ai/code, with `second-brain` selected under the message box, write: *Set up my second brain*
 
-1. **Make your own copy.** Sign in to GitHub. On this page, click the green **Use this template** button, then **Create a new repository**. Name it `second-brain`, choose **Private**, and click **Create repository**. You now have your own copy, and nobody else can see it.
-2. **Let Claude work in it.** Open https://claude.ai/code. When it asks, connect GitHub: click **Authorize**, then install the Claude app on GitHub, choose **Only select repositories**, pick `second-brain`, and click **Install**. If it asks you to create an environment first, keep the suggested name and settings and confirm.
-3. **Start the setup.** Still at https://claude.ai/code, check that `second-brain` is the selected repository under the message box, then write: *Set up my second brain*. It has to be a chat on that repository: a normal Claude chat cannot reach your brain.
+That is all. From here Claude leads you, one question at a time, in your own language. It has to be a chat on that repository: a normal Claude chat cannot reach your brain.
 
 What the setup does, one step at a time:
 
