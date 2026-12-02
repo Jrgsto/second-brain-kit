@@ -19,7 +19,7 @@ One task per line, in the `CLAUDE.md` of the folder it belongs to: a project's "
 - The text says what to do, starting with a verb. No dates or priorities inside the text.
 - Lines right below the task, indented by two spaces, are its description: details, links, what is needed. Optional.
 
-`_brain/TODO.md` and `_brain/task-management-board.html` are generated from these lines by `_brain/tasks.py`. Never edit them.
+`_brain/TODO.md` and `_brain/task-management-board.html` are generated from these lines by `_brain/system/tasks.py`. Never edit them.
 
 ## What the person says, and what you do
 
@@ -28,12 +28,12 @@ One task per line, in the `CLAUDE.md` of the folder it belongs to: a project's "
 - **Done** ("done: visa"): `[x]` and `· done <today>`. Match loosely; with several matches, ask which.
 - **Change** priority or date: edit the fields, keep the text.
 - **Drop** ("forget the flight"): delete the line and record it in the session note.
-- **Show** ("what's open this week?", "what's in travel?"): run `python3 _brain/tasks.py todo` and answer from `_brain/TODO.md`, filtered to what was asked. Short.
+- **Show** ("what's open this week?", "what's in travel?"): run `python3 _brain/system/tasks.py todo` and answer from `_brain/TODO.md`, filtered to what was asked. Short.
 - **Describe** ("add to the visa task: needs bank statements"): add or change the indented lines under the task.
 - **Board** ("show my board", "show my Center"): see "The board" below.
 - **Sync** ("/todo sync", "I moved things on the board"): follow `_brain/skills/sync-second-brain.md`, which syncs the board and the artifact library together.
 
-After every change: `python3 _brain/tasks.py all`, then the session note, commit and push. The change is live at once; the nightly job only tidies.
+After every change: `python3 _brain/system/tasks.py all`, then the session note, commit and push. The change is live at once; the nightly job only tidies.
 
 ## The board
 

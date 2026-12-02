@@ -63,7 +63,7 @@ In the library, a star marks an artifact as important and the archive button put
 - Meeting notes and the three rollups are optional parts, listed in `_brain/TOOLS.md`. None is switched on unless I ask for it; when I do, follow "6b. Optional parts" in `_brain/skills/setup.md` for that part.
 - With meeting notes switched on, a meeting becomes a record in `meetings/` with `/meeting`: summary, decisions, actions, never the transcript, and nothing about what other people felt or are like. The nightly job files it.
 - A `mirror/` folder, and `rollups/` inside my inner path area, hold private reflections. Read them only when I ask for one in that chat. Never quote, summarise or copy them into another file, never publish them on their own, and never use them as a source for the memory. They can be read in my own Center, on its Rollups page, and nowhere else. The Center is mine alone and is never shared.
-- `python3 _brain/check.py` says whether the wiring holds. Run it after changing the system.
+- `python3 _brain/system/check.py` says whether the wiring holds. Run it after changing the system.
 
 ## Decisions about this brain
 

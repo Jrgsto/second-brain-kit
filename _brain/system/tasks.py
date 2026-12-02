@@ -13,12 +13,12 @@ prio high|medium|low (no prio means medium), done YYYY-MM-DD. Lines right below
 a task, indented by two spaces or more, are its description.
 
 Usage:
-    python3 _brain/tasks.py all      write _brain/TODO.md and _brain/task-management-board.html
-    python3 _brain/tasks.py todo     write _brain/TODO.md
-    python3 _brain/tasks.py board    write _brain/task-management-board.html (--demo: a preview whose changes are not saved)
-    python3 _brain/tasks.py due      print what is overdue and due today, for MORNING.md
-    python3 _brain/tasks.py check    print malformed task lines, exit 1 if any
-    python3 _brain/tasks.py apply <changes.json>
+    python3 _brain/system/tasks.py all      write _brain/TODO.md and _brain/task-management-board.html
+    python3 _brain/system/tasks.py todo     write _brain/TODO.md
+    python3 _brain/system/tasks.py board    write _brain/task-management-board.html (--demo: a preview whose changes are not saved)
+    python3 _brain/system/tasks.py due      print what is overdue and due today, for MORNING.md
+    python3 _brain/system/tasks.py check    print malformed task lines, exit 1 if any
+    python3 _brain/system/tasks.py apply <changes.json>
                                       apply status changes made on the board:
                                       a JSON list of {"id": ..., "status": "open"|"in progress"|"done"}
                                       and of new tasks {"new": true, "text", "where", "due", "prio", "description"}
@@ -31,7 +31,8 @@ import pathlib
 import re
 import sys
 
-BASE = pathlib.Path(__file__).resolve().parent          # _brain/
+HERE = pathlib.Path(__file__).resolve().parent          # _brain/system/
+BASE = HERE.parent                                      # _brain/
 ROOT = BASE.parent
 CONTENT = ROOT                                          # where the areas are read from: the brain, or the example brain before setup
 EXAMPLE = False
@@ -51,7 +52,7 @@ def use_examples(force=False):
         return True
     if not force and (set_up() or folder_files()):
         return False
-    sys.path.insert(0, str(BASE))
+    sys.path.insert(0, str(HERE))
     import examples
     CONTENT, EXAMPLE = examples.build(), True
     import atexit, shutil
@@ -310,7 +311,7 @@ def write_todo(tasks):
     order = ["overdue", "today", "this week", "later", "no date"]
     rank = {p: i for i, p in enumerate(PRIOS)}
     lines = ["# To do", "",
-             f"Generated {TODAY.isoformat()} by `_brain/tasks.py`. Never edit this file: change the task in the file it names, "
+             f"Generated {TODAY.isoformat()} by `_brain/system/tasks.py`. Never edit this file: change the task in the file it names, "
              "or use `/todo`.", ""]
     open_tasks = [t for t in tasks if t["status"] != "done"]
     for b in order:

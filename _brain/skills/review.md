@@ -14,6 +14,6 @@ Updated: 2026-11-29. The method `/review` follows: working through the questions
    - An agent that keeps failing: apply the proposed fix to its file in `_brain/agents/` if the person agrees, add a row to its "Changes" table, and ask them to start it once by hand.
    - "Later": leave the item, move it to the end.
 4. Remove every answered item from `REVIEW.md`.
-5. Write the session note, run `python3 _brain/check.py`, commit with `Review YYYY-MM-DD` and push.
+5. Write the session note, run `python3 _brain/system/check.py`, commit with `Review YYYY-MM-DD` and push.
 
 Five minutes is the target. If an item needs real work, make it a project or a note and move on.

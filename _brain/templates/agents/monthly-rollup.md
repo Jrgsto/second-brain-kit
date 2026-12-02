@@ -31,7 +31,7 @@ On the 1st of each month, after the nightly agent. The window is the calendar mo
 ## What it writes
 
 - `rollups/YYYY-MM.md`, once per month.
-- `rollups/YYYY-MM.html`, by running `python3 _brain/center.py rollup YYYY-MM`.
+- `rollups/YYYY-MM.html`, by running `python3 _brain/system/center.py rollup YYYY-MM`.
 - One entry in `_brain/artifacts.md`, if the page was published.
 - Its lines in `_brain/agents/runs.md`, and the flag file `_brain/.running-monthly-rollup` while it runs.
 
@@ -76,7 +76,7 @@ On the 1st of each month, after the nightly agent. The window is the calendar mo
    ```
 
    Use exactly these headings: the page is built from them. The numbers and the heat map are added by the script, so do not write them here.
-6. Run `python3 _brain/center.py rollup YYYY-MM`. It writes `rollups/YYYY-MM.html` with the month's numbers and heat map and the text above.
+6. Run `python3 _brain/system/center.py rollup YYYY-MM`. It writes `rollups/YYYY-MM.html` with the month's numbers and heat map and the text above.
 7. If this run has the Artifact tool, publish `rollups/YYYY-MM.html` as a private page with the icon `calendar`, and add its entry to `_brain/artifacts.md`: `- [<Month> <year>, monthly rollup](<link>) · live · YYYY-MM-DD · rollup` with the summary line "Where the month went". If it cannot publish, say so in the run log: the page is still in `rollups/` and linked from the Center.
 8. Run the checks under "Checks before finishing".
 9. Append the closing line to the run log, remove `_brain/.running-monthly-rollup`, commit with the message `Monthly rollup YYYY-MM` and push.

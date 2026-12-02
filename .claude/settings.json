@@ -1,11 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python3 _brain/check.py:*)",
-      "Bash(python3 _brain/tasks.py:*)",
-      "Bash(python3 _brain/center.py:*)",
-      "Bash(python3 _brain/reader.py:*)",
-      "Bash(python3 _brain/update.py:*)",
+      "Bash(python3 _brain/system/check.py:*)",
+      "Bash(python3 _brain/system/tasks.py:*)",
+      "Bash(python3 _brain/system/center.py:*)",
+      "Bash(python3 _brain/system/reader.py:*)",
+      "Bash(python3 _brain/system/update.py:*)",
       "Bash(git status:*)",
       "Bash(git pull:*)",
       "Bash(git add:*)",

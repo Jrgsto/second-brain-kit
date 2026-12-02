@@ -2,19 +2,19 @@
 """
 Brings a brain's system files up to the kit's current version. Content is never touched.
 
-  python3 _brain/update.py status            what an update would change; changes nothing
-  python3 _brain/update.py apply             replace the system files that are safe to replace
-  python3 _brain/update.py apply --take P    also replace P, a system file that was edited in this brain
-  python3 _brain/update.py diff P            the kit's version of P against this brain's
-  python3 _brain/update.py merged P          record that the kit's change to P was merged by hand
-  python3 _brain/update.py release [X.Y.Z]   in the kit itself: stamp the lock, with a new version if given
+  python3 _brain/system/update.py status            what an update would change; changes nothing
+  python3 _brain/system/update.py apply             replace the system files that are safe to replace
+  python3 _brain/system/update.py apply --take P    also replace P, a system file that was edited in this brain
+  python3 _brain/system/update.py diff P            the kit's version of P against this brain's
+  python3 _brain/system/update.py merged P          record that the kit's change to P was merged by hand
+  python3 _brain/system/update.py release [X.Y.Z]   in the kit itself: stamp the lock, with a new version if given
 
 Add --from <folder> to status, apply and diff to read the kit from a folder instead of GitHub.
 
-What counts as a system file is listed in _brain/kit.json: "core" files are replaced, "merge" files hold
+What counts as a system file is listed in _brain/system/kit.json: "core" files are replaced, "merge" files hold
 lines of this brain's own (the nightly agent's change log, the tools index, settings) and are never
 replaced: the update names them and they are merged by hand. A module's files are looked at only when the
-module is switched on in this brain. _brain/kit-lock.json remembers each file as the kit shipped it, which
+module is switched on in this brain. _brain/system/kit-lock.json remembers each file as the kit shipped it, which
 is how an edit made in this brain is told apart from a change in the kit.
 """
 
@@ -27,10 +27,11 @@ import subprocess
 import sys
 import tempfile
 
-BASE = pathlib.Path(__file__).resolve().parent
+HERE = pathlib.Path(__file__).resolve().parent          # _brain/system/
+BASE = HERE.parent                                      # _brain/
 ROOT = BASE.parent
-LOCK = BASE / "kit-lock.json"
-OWN = {"_brain/kit-lock.json"}
+LOCK = HERE / "kit-lock.json"
+OWN = {"_brain/system/kit-lock.json"}
 
 
 def sha(path):
@@ -54,7 +55,7 @@ def expand(tree, patterns):
 
 def entries(kit, brain):
     """Every file the kit manages, as (source in the kit, place in the brain, merge by hand?, module or '')."""
-    m = load(kit / "_brain" / "kit.json")
+    m = load(kit / "_brain" / "system" / "kit.json")
     out = [(p, p, False, "") for p in expand(kit, m.get("core", []))]
     out += [(p, p, True, "") for p in expand(kit, m.get("merge", []))]
     off = []
@@ -70,7 +71,7 @@ def entries(kit, brain):
 def plan(kit, brain, take=()):
     """Sort every managed file into: same, add, replace, edited (changed here, skipped), merge (by hand), gone."""
     m, ents, off = entries(kit, brain)
-    lock = load(brain / "_brain" / "kit-lock.json").get("files", {})
+    lock = load(brain / "_brain" / "system" / "kit-lock.json").get("files", {})
     res = {"same": [], "add": [], "replace": [], "edited": [], "merge": [], "gone": [], "off": off}
     for src, dst, merge, mod in ents:
         new, cur, base = sha(kit / src), sha(brain / dst), lock.get(dst)
@@ -98,9 +99,9 @@ def fetch(args):
     """The kit's files, as a folder: --from <folder>, or a fresh copy from GitHub."""
     if "--from" in args:
         return pathlib.Path(args[args.index("--from") + 1]).resolve(), None
-    source = load(BASE / "kit.json").get("source", "")
+    source = load(HERE / "kit.json").get("source", "")
     if not source:
-        sys.exit("_brain/kit.json names no source repository.")
+        sys.exit("_brain/system/kit.json names no source repository.")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="kit-"))
     r = subprocess.run(["git", "clone", "--quiet", "--depth", "1", f"https://github.com/{source}.git", str(tmp / "kit")],
                        capture_output=True, text=True)
@@ -136,8 +137,8 @@ def dirty():
 
 def write_lock(kit, brain, res, keep_old=()):
     """Remember each file as the kit shipped it. Files left for a hand merge or skipped keep their old entry."""
-    old = load(brain / "_brain" / "kit-lock.json").get("files", {})
-    shipped = load(kit / "_brain" / "kit-lock.json")
+    old = load(brain / "_brain" / "system" / "kit-lock.json").get("files", {})
+    shipped = load(kit / "_brain" / "system" / "kit-lock.json")
     files = {}
     _, ents, _ = entries(kit, brain)
     for src, dst, _, _ in ents:
@@ -148,8 +149,8 @@ def write_lock(kit, brain, res, keep_old=()):
                 files[dst] = old[dst]
         else:
             files[dst] = sha(kit / src)
-    (brain / "_brain" / "kit-lock.json").write_text(
-        json.dumps({"version": shipped.get("version") or load(kit / "_brain" / "kit.json").get("version", ""), "files": files},
+    (brain / "_brain" / "system" / "kit-lock.json").write_text(
+        json.dumps({"version": shipped.get("version") or load(kit / "_brain" / "system" / "kit.json").get("version", ""), "files": files},
                    indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
@@ -157,10 +158,10 @@ def main():
     args = sys.argv[1:]
     cmd = args[0] if args else ""
     if cmd == "release":
-        m = load(BASE / "kit.json")
+        m = load(HERE / "kit.json")
         if len(args) > 1:
             m["version"] = args[1]
-            (BASE / "kit.json").write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+            (HERE / "kit.json").write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
         _, ents, _ = entries(ROOT, ROOT)
         files = {dst: sha(ROOT / src) for src, dst, _, mod in ents if dst not in OWN and not mod}
         LOCK.write_text(json.dumps({"version": m.get("version", ""), "files": files}, indent=2, sort_keys=True) + "\n", encoding="utf-8")

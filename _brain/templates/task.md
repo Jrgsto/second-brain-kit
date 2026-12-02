@@ -1,6 +1,6 @@
 # Task
 
-Updated: 2026-11-29. How one task is written. Every task in the brain follows this line format, so `_brain/tasks.py` can build `_brain/TODO.md` and the board from it. This file is a reference: tasks written here are not collected.
+Updated: 2026-11-29. How one task is written. Every task in the brain follows this line format, so `_brain/system/tasks.py` can build `_brain/TODO.md` and the board from it. This file is a reference: tasks written here are not collected.
 
 ## The line
 

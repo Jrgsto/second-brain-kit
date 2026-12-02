@@ -65,10 +65,7 @@ _brain/
   task-management-board.html       the same tasks as a board
   MORNING.md       what last night's update did
   REVIEW.md        questions it needs you for
-  tasks.py         builds the task list and the board
-  center.py        builds the Center, and writes changes made on it into the files
-  examples.py      the example brain the pages show until setup is done
-  check.py         checks that everything is wired correctly
+  system/          the scripts that build the pages, check the wiring and update the kit
   hooks/           what runs when a chat starts and ends
 meetings/          one record per meeting, once you use /meeting
 rollups/           the monthly rollup's pages, once you switch it on

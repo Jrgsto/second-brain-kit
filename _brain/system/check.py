@@ -3,7 +3,7 @@
 Health check of a second brain built from the kit. It checks the wiring, whether
 the system holds together, never whether its facts are true.
 
-Usage:  python3 _brain/check.py
+Usage:  python3 _brain/system/check.py
 Exits 1 if anything is BROKEN, 0 otherwise. WARN lines never fail the check.
 """
 
@@ -13,7 +13,8 @@ import re
 import subprocess
 import sys
 
-BASE = pathlib.Path(__file__).resolve().parent          # _brain/
+HERE = pathlib.Path(__file__).resolve().parent          # _brain/system/
+BASE = HERE.parent                                      # _brain/
 ROOT = BASE.parent
 TODAY = datetime.datetime.now(datetime.timezone.utc)
 NIGHTLY_STALE_DAYS = 2
@@ -159,7 +160,7 @@ def main():
 
     # 3b. Task lines
     try:
-        sys.path.insert(0, str(BASE))
+        sys.path.insert(0, str(HERE))
         import tasks as task_module
         _, task_problems = task_module.collect()
         report("BROKEN", "every task line is well formed", not task_problems, "; ".join(task_problems))
@@ -191,14 +192,14 @@ def main():
     try:
         import json
         import update as U
-        lock = json.loads((BASE / "kit-lock.json").read_text(encoding="utf-8")) if (BASE / "kit-lock.json").exists() else {}
+        lock = json.loads((HERE / "kit-lock.json").read_text(encoding="utf-8")) if (HERE / "kit-lock.json").exists() else {}
         if not set_up:
             _, ents, _ = U.entries(ROOT, ROOT)
             stale = sorted(dst for src, dst, _, mod in ents if not mod and dst not in U.OWN and lock.get("files", {}).get(dst) != U.sha(ROOT / src))
             report("BROKEN", "the kit's lock matches its files", not stale,
-                   f"run python3 _brain/update.py release ({len(stale)} behind: {', '.join(stale[:4])})")
+                   f"run python3 _brain/system/update.py release ({len(stale)} behind: {', '.join(stale[:4])})")
         else:
-            report("WARN", "this brain records its kit version", bool(lock.get("version")), "no _brain/kit-lock.json: run /update once")
+            report("WARN", "this brain records its kit version", bool(lock.get("version")), "no _brain/system/kit-lock.json: run /update once")
     except Exception as e:
         report("WARN", "update.py can read the kit files", False, str(e))
 
@@ -239,7 +240,7 @@ def main():
     # 6b. Agents that stopped, died mid-run or went quiet, as the Center page shows them
     if set_up:
         try:
-            sys.path.insert(0, str(BASE))
+            sys.path.insert(0, str(HERE))
             import center
             states = [a for a in center.agent_status() if a["name"] != "nightly" or a["state"] != "never"]
             faults = [f"{a['name']}: {a['state']}, {a['note']}" for a in states if a["bad"]]

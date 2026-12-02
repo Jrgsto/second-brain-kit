@@ -98,7 +98,7 @@ Work note by note, then meeting records, then mail, then calendar.
 What the person changed on the Center's pages and did not sync. The method is `_brain/skills/sync-second-brain.md`; follow its section 1 for "no list", its section 2, and point 1 of its section 4. Never its section 3: nothing is deleted in a scheduled run.
 
 1. Read the collections `changes`, `new` and `library` from the published Center's database, at the link in `_brain/center-url.md`.
-2. Apply them with `python3 _brain/center.py sync <file>`, then delete the documents it applied. What it prints as `missing` goes into `MORNING.md` under "Noticed".
+2. Apply them with `python3 _brain/system/center.py sync <file>`, then delete the documents it applied. What it prints as `missing` goes into `MORNING.md` under "Noticed".
 3. Write one line in `MORNING.md` starting "Center sync:", saying which of these happened: N task changes, N new tasks and N artifact changes were applied; nothing was waiting; the Center is not published, so changes made on it wait in the browser for Sync now; or the database could not be read from this run, with the error in one line. Never report the sync as done without having read the database in this run.
 
 ### 7. Tasks
@@ -109,7 +109,7 @@ The task format is in `_brain/skills/todo.md`.
 2. A ticked task without a date (`- [x] Text`) gets `· done <today>`. A task a note names as finished (`done: ...` in its **Tasks** line, or plainly in its **Done** line) is marked done with the note's date, if the chat did not already do it.
 2b. A task that looks finished but that nobody called finished, for example a booking confirmation in the mail for an open "book ..." task, or a calendar event that has passed, is not changed. List it in `MORNING.md` under a heading "Looks done", one line each with what suggests it, so the owner can say "done: ..." or tick it on the board.
 3. A done task older than 14 days leaves its file and goes into the diary entry of the day it was done, under **Done**.
-4. Run `python3 _brain/tasks.py check` and fix what it reports. Then `python3 _brain/tasks.py all`, which rewrites `TODO.md` and `task-management-board.html`.
+4. Run `python3 _brain/system/tasks.py check` and fix what it reports. Then `python3 _brain/system/tasks.py all`, which rewrites `TODO.md` and `task-management-board.html`.
 
 ### 8. Artifacts
 
@@ -121,7 +121,7 @@ The task format is in `_brain/skills/todo.md`.
 
 ### 9. The other agents
 
-Run `python3 _brain/center.py status`. For every agent it reports as stopped, died or quiet:
+Run `python3 _brain/system/center.py status`. For every agent it reports as stopped, died or quiet:
 
 1. Name it in `MORNING.md` under "Noticed", with its state and reason in one line.
 2. If it has stopped or died two runs in a row, or has gone quiet, add an item to `_brain/REVIEW.md`: what failed, since when, the most likely cause from its run log lines and its file, and one proposed fix. Never edit the agent's file yourself, and never raise the same item twice: update the one that is there.
@@ -135,7 +135,7 @@ Run `python3 _brain/center.py status`. For every agent it reports as stopped, di
    ```
    # Morning · YYYY-MM-DD
 
-   <the output of `python3 _brain/tasks.py due`>
+   <the output of `python3 _brain/system/tasks.py due`>
 
    Read: N chat notes, N meeting records, N mail conversations, N calendar changes.
    Center sync: <one of the four outcomes of step 6>
@@ -154,13 +154,13 @@ Run `python3 _brain/center.py status`. For every agent it reports as stopped, di
 
    ## Noticed
    - <conflicts, secrets encountered, anything odd, or leave the section out>
-   - <"A newer version of the kit is available: say /update in a chat." when `python3 _brain/update.py status` lists changes. Never apply it in this run. If it cannot reach GitHub, say nothing.>
+   - <"A newer version of the kit is available: say /update in a chat." when `python3 _brain/system/update.py status` lists changes. Never apply it in this run. If it cannot reach GitHub, say nothing.>
    ```
 
 ### 11. Close
 
 1. Move every processed note to `_brain/inbox/done/`.
-2. Run `python3 _brain/tasks.py all`, `python3 _brain/reader.py all` and `python3 _brain/center.py`, in that order, which rebuild the board, the readers and the Second Brain Center. Then run `python3 _brain/check.py` and fix what it reports. What you cannot fix goes in `MORNING.md`.
+2. Run `python3 _brain/system/tasks.py all`, `python3 _brain/system/reader.py all` and `python3 _brain/system/center.py`, in that order, which rebuild the board, the readers and the Second Brain Center. Then run `python3 _brain/system/check.py` and fix what it reports. What you cannot fix goes in `MORNING.md`.
 3. If the Center is published (a link in `_brain/center-url.md`), publish the rebuilt page to that same link, as "Publishing" in `_brain/skills/sync-second-brain.md` says. The readers go with it, each `reader.html` at its own path, as `_brain/skills/sync-second-brain.md` says. If this run cannot publish, say so in `MORNING.md` under "Noticed": the published page is then behind until a chat republishes it.
 4. Run the checks under "Checks before finishing".
 5. Append the closing line to `_brain/agents/runs.md`, then write the current UTC time to `_brain/.last-run`. Last, because it proves the pass reached the end.
@@ -176,7 +176,7 @@ Run on what was written in this run. A failed check means the output is correcte
 3. Nothing from the exclusion list in the root `CLAUDE.md` is in anything written. For every mail thread skipped by its label, no sender, subject or content appears anywhere, the morning summary included: a count only.
 4. Every note moved to `_brain/inbox/done/` has left a trace: a changed file or a line in `MORNING.md` saying why it changed nothing.
 5. The counts in `MORNING.md` equal the notes, mail conversations and calendar changes actually read.
-6. `python3 _brain/check.py` passes, or what it reports is named in `MORNING.md`.
+6. `python3 _brain/system/check.py` passes, or what it reports is named in `MORNING.md`.
 7. `MORNING.md` has its "Center sync:" line, and it says what actually happened in this run.
 8. No published page was deleted, and no entry was removed from `_brain/artifacts.md` except one tagged `missing` that the owner had marked for deletion.
 

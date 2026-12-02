@@ -29,7 +29,7 @@ The Center shows what is within 7 days at the left of its header, as a calendar 
    - Then add ` · in calendar` to the line.
 3. When a date changes, change its event; when a line is removed, ask before deleting the event.
 4. If the root file does not allow it, or the connector is missing, say that the date is saved and has no calendar event.
-5. `python3 _brain/center.py`, session note, commit and push.
+5. `python3 _brain/system/center.py`, session note, commit and push.
 
 ## Dates written by hand
 

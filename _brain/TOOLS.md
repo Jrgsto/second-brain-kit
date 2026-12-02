@@ -39,16 +39,16 @@ Off until asked for. Setup asks about each one; later, say "switch on meeting no
 
 | File | What it does |
 |---|---|
-| `_brain/check.py` | Checks the wiring. |
+| `_brain/system/check.py` | Checks the wiring. |
 | `_brain/agents/runs.md` | The run log: every agent's starts, finishes and stops. |
 | `_brain/artifacts.md` | The list of every published page, which the Artifact library is built from. |
-| `_brain/center.py` | Builds `second-brain-center.html`: dashboard, projects, artifact library, agents, skills, and the meeting notes and rollups pages when those parts are on. `center.py sync <file>` writes changes made on its pages into the files. `center.py rollup YYYY-MM` builds the month's page in `rollups/`. |
+| `_brain/system/center.py` | Builds `second-brain-center.html`: dashboard, projects, artifact library, agents, skills, and the meeting notes and rollups pages when those parts are on. `center.py sync <file>` writes changes made on its pages into the files. `center.py rollup YYYY-MM` builds the month's page in `rollups/`. |
 | `_brain/templates/second-brain-center.html` | The look of the Center page. |
 | `_brain/templates/agent-center.html` | The look of the agent center, which `center.py` builds as `_brain/agent-center.html`. |
-| `_brain/examples.py` | The example brain the Center and the board show until setup is done. Built into the pages, never stored in the repository. |
-| `_brain/update.py` | Compares this brain's system files with the kit and replaces the ones that are safe to replace. `_brain/kit.json` lists them, `_brain/kit-lock.json` records the version. |
-| `_brain/reader.py` | Builds `reader.html` in every area, project and collection that has something to read. The Center opens it over the page. |
-| `_brain/tasks.py` | Collects every task into `_brain/TODO.md` and the board `_brain/task-management-board.html`. |
+| `_brain/system/examples.py` | The example brain the Center and the board show until setup is done. Built into the pages, never stored in the repository. |
+| `_brain/system/update.py` | Compares this brain's system files with the kit and replaces the ones that are safe to replace. `_brain/system/kit.json` lists them, `_brain/system/kit-lock.json` records the version. |
+| `_brain/system/reader.py` | Builds `reader.html` in every area, project and collection that has something to read. The Center opens it over the page. |
+| `_brain/system/tasks.py` | Collects every task into `_brain/TODO.md` and the board `_brain/task-management-board.html`. |
 | `_brain/templates/meeting.md` | The form of a meeting record. |
 | `_brain/templates/task.md` | The task line format, with examples. |
 | `_brain/templates/task-management-board.html` | The look of the board. Edit here, never in `task-management-board.html`. |

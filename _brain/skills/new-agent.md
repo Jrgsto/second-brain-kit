@@ -43,7 +43,7 @@ Every agent is one file, `_brain/agents/<name>.md`, whichever area or project it
    - Scheduled: create the routine yourself if a tool for routines is available; otherwise give the person the clicks at https://claude.ai/code/routines: the name, the schedule, this repository, the apps it reads, and the instruction `Read _brain/agents/<name>.md in full and follow it exactly.` The template's steps already have a scheduled agent mark its run with `_brain/.running-<name>` and commit and push at the end: keep both.
 6. **Register it.** Add a row to the Agents table in `_brain/TOOLS.md`, and a line to the "Agents" block of the area or project `CLAUDE.md` it serves: `- <name>: what it does, when it runs`. For `Area: all`, only the tools table.
 7. **Try it once.** On demand: hand it a small real piece of work. Scheduled: ask the person to start the routine by hand. Then read its line in `_brain/agents/runs.md` and what it wrote. Fix the file if the run shows a gap.
-8. Run `python3 _brain/center.py` and `python3 _brain/check.py`, write the session note, commit and push.
+8. Run `python3 _brain/system/center.py` and `python3 _brain/system/check.py`, write the session note, commit and push.
 
 ## Changing an agent
 

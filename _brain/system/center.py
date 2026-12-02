@@ -2,8 +2,8 @@
 """
 The Second Brain Center: one page that shows what this brain holds and whether it is healthy.
 
-    python3 _brain/center.py           write second-brain-center.html in the brain's root
-    python3 _brain/center.py status    print each agent's status, one per line
+    python3 _brain/system/center.py           write second-brain-center.html in the brain's root
+    python3 _brain/system/center.py status    print each agent's status, one per line
 
 It reads the areas and projects, the tasks, the agents with their run log, and the skills.
 agent_status() is also what check.py and the session-start hook use, so all three agree.
@@ -15,9 +15,10 @@ import pathlib
 import re
 import sys
 
-BASE = pathlib.Path(__file__).resolve().parent          # _brain/
+HERE = pathlib.Path(__file__).resolve().parent          # _brain/system/
+BASE = HERE.parent                                      # _brain/
 ROOT = BASE.parent
-sys.path.insert(0, str(BASE))
+sys.path.insert(0, str(HERE))
 import tasks as T                                        # noqa: E402
 import reader as RD
 

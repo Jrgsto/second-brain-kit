@@ -2,8 +2,8 @@
 """
 Builds a reader for a collection or project: one page to browse and read its pieces.
 
-  python3 _brain/reader.py <folder>      build <folder>/reader.html, e.g. inner-journey/authentic-expressions
-  python3 _brain/reader.py all           build it for every area, project and collection that has something to read
+  python3 _brain/system/reader.py <folder>      build <folder>/reader.html, e.g. inner-journey/authentic-expressions
+  python3 _brain/system/reader.py all           build it for every area, project and collection that has something to read
 
 The files stay the only source: the page is rebuilt from them and never edited. Every folder with markdown
 files of its own gets a reader. One line in the header of its CLAUDE.md changes that:
@@ -22,7 +22,8 @@ import pathlib
 import re
 import sys
 
-BASE = pathlib.Path(__file__).resolve().parent
+HERE = pathlib.Path(__file__).resolve().parent          # _brain/system/
+BASE = HERE.parent                                      # _brain/
 ROOT = BASE.parent
 SKIP_FILES = {"CLAUDE.md", "index.md", "before-migration.md", "README.md", "tasks.md"}
 NEVER = {"mirror", "rollups", "meetings"}

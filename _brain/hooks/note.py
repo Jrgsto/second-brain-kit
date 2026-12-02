@@ -109,7 +109,7 @@ def rebuild():
     """Keep the task board and the Center current after a turn that changed files. Never fails the turn."""
     for script in ("tasks.py", "reader.py", "center.py"):
         try:
-            subprocess.run([sys.executable, os.path.join(ROOT, "_brain", script)] + (["all"] if script in ("tasks.py", "reader.py") else []),
+            subprocess.run([sys.executable, os.path.join(ROOT, "_brain", "system", script)] + (["all"] if script in ("tasks.py", "reader.py") else []),
                            capture_output=True, timeout=30)
         except Exception:
             pass
@@ -128,7 +128,7 @@ def start(data):
     if pulled:
         print(pulled)
     try:
-        sys.path.insert(0, os.path.join(ROOT, "_brain"))
+        sys.path.insert(0, os.path.join(ROOT, "_brain", "system"))
         import center
         faults = [f"{a['title']} ({a['state']}: {a['note']})" for a in center.agent_status() if a["bad"]]
         if faults:
