@@ -1,11 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python3 _claude/check.py:*)",
-      "Bash(python3 _claude/tasks.py:*)",
-      "Bash(python3 _claude/center.py:*)",
-      "Bash(python3 _claude/reader.py:*)",
-      "Bash(python3 _claude/update.py:*)",
+      "Bash(python3 _brain/check.py:*)",
+      "Bash(python3 _brain/tasks.py:*)",
+      "Bash(python3 _brain/center.py:*)",
+      "Bash(python3 _brain/reader.py:*)",
+      "Bash(python3 _brain/update.py:*)",
       "Bash(git status:*)",
       "Bash(git pull:*)",
       "Bash(git add:*)",
@@ -17,14 +17,14 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/_claude/hooks/note.py\" start" }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/_brain/hooks/note.py\" start" }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/_claude/hooks/note.py\" stop" }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/_brain/hooks/note.py\" stop" }
         ]
       }
     ]

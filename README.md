@@ -52,7 +52,7 @@ CLAUDE.md          who you are, what must never be written here, the rules
 <your areas>/      health, travel, learning, ... and your own themes
 second-brain-center.html          the Center, built from everything below
 second-brain-kit-design.html      the "How it works" page
-_claude/
+_brain/
   memory/          facts that hold over time
   diary/           what happened, by day
   inbox/           one note per chat, filed every night
@@ -75,7 +75,7 @@ rollups/           the monthly rollup's pages, once you switch it on
 _archive/          finished projects
 ```
 
-Two folders have almost the same name. `.claude/` is for Claude: it is where the program looks to learn which commands exist, and each file in it only points to the method in `_claude/`. `_claude/` is for you: the methods, the agents, the memory, everything worth reading or changing.
+Two folders hold the system. `.claude/` is for Claude: it is where the program looks to learn which commands exist, and each file in it only points to the method in `_brain/`. `_brain/` is for you: the methods, the agents, the memory, everything worth reading or changing.
 
 Every file is plain text. You can read and edit all of it in any editor.
 

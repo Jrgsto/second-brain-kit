@@ -1,5 +1,5 @@
 second-brain-center.html merge=ours
-_claude/task-management-board.html merge=ours
-_claude/agent-center.html merge=ours
-_claude/TODO.md merge=ours
+_brain/task-management-board.html merge=ours
+_brain/agent-center.html merge=ours
+_brain/TODO.md merge=ours
 **/reader.html merge=ours

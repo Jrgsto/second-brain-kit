@@ -1,0 +1,70 @@
+{
+  "version": "1.0.0",
+  "source": "Jrgsto/second-brain-kit",
+  "core": [
+    "_brain/kit.json",
+    "_brain/update.py",
+    "_brain/center.py",
+    "_brain/tasks.py",
+    "_brain/reader.py",
+    "_brain/check.py",
+    "_brain/examples.py",
+    "_brain/hooks/*.py",
+    "_brain/templates/**/*",
+    "_brain/skills/*.md",
+    ".claude/skills/*/SKILL.md",
+    "second-brain-kit-design.html",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    ".gitattributes"
+  ],
+  "merge": [
+    "_brain/agents/nightly.md",
+    "_brain/TOOLS.md",
+    ".claude/settings.json",
+    ".gitignore"
+  ],
+  "modules": {
+    "meetings": {
+      "what": "Meeting notes: the /meeting skill and the Meeting notes page",
+      "on_if": ".claude/skills/meeting/SKILL.md",
+      "files": [
+        {
+          "from": "_brain/templates/skills/meeting/SKILL.md",
+          "to": ".claude/skills/meeting/SKILL.md"
+        }
+      ]
+    },
+    "mirror": {
+      "what": "The Mirror: a monthly look at how you work",
+      "on_if": "_brain/agents/mirror.md",
+      "merge": [
+        {
+          "from": "_brain/templates/agents/mirror.md",
+          "to": "_brain/agents/mirror.md"
+        }
+      ]
+    },
+    "inner-rollup": {
+      "what": "The monthly rollup of the inner path",
+      "on_if": "_brain/agents/inner-rollup.md",
+      "merge": [
+        {
+          "from": "_brain/templates/agents/inner-rollup.md",
+          "to": "_brain/agents/inner-rollup.md"
+        }
+      ]
+    },
+    "monthly-rollup": {
+      "what": "The monthly rollup of everything",
+      "on_if": "_brain/agents/monthly-rollup.md",
+      "merge": [
+        {
+          "from": "_brain/templates/agents/monthly-rollup.md",
+          "to": "_brain/agents/monthly-rollup.md"
+        }
+      ]
+    }
+  }
+}

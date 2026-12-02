@@ -5,6 +5,6 @@ description: Set up this second brain for its owner, once. Trigger on "/setup", 
 
 # setup
 
-The method is not written here. It lives in `_claude/skills/setup.md`, where it can be read and edited without opening a hidden folder.
+The method is not written here. It lives in `_brain/skills/setup.md`, where it can be read and edited without opening a hidden folder.
 
-**Read `_claude/skills/setup.md` in full and follow it exactly.** It is the only source. If it is missing, stop and say so.
+**Read `_brain/skills/setup.md` in full and follow it exactly.** It is the only source. If it is missing, stop and say so.
