@@ -536,9 +536,14 @@ def projects_view(folders, all_tasks, arts):
                 name = esc(p.name + ("/" if p.is_dir() else ""))
                 if T.EXAMPLE:
                     chips.append(f'<span class="fc">{name}</span>')
+                elif p.is_file() and p.name.lower() in {x.lower() for x in RD.SKIP_FILES}:
+                    continue                                     # an index or a task list: about the folder, not content of it
                 elif p in inside:
                     sub = [r for _, r in sorted(page_row(q) for q in inside[p])]
                     n = rp["groups"].get(p.name, 0) if rp else 0
+                    if len(sub) == 1 and not n:                  # a sub-folder that is one page: the row is that page
+                        rows.append(page_row(inside[p][0]))
+                        continue
                     count = f'{len(sub)} {"page" if len(sub) == 1 else "pages"}' + (f' · {n} {"text" if n == 1 else "texts"}' if n else "")
                     if n:
                         sub.append(f'<a class="rrow rd" href="{esc(rd)}#{RD.gid(p.name)}" data-rt="{title}" target="_blank" rel="noopener"><span>Texts</span><em>{n}</em></a>')

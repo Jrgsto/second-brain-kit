@@ -132,7 +132,7 @@ def files_of(folder):
     out = []
     for p in sorted(folder.rglob("*.md")):
         rel = p.relative_to(folder)
-        if p.name in SKIP_FILES or any(part.startswith((".", "_")) for part in rel.parts):
+        if p.name.lower() in {x.lower() for x in SKIP_FILES} or any(part.startswith((".", "_")) for part in rel.parts):
             continue
         if len(rel.parts) > 1 and rel.parts[0].lower() in own:
             continue
