@@ -3,6 +3,7 @@
 The Second Brain Center: one page that shows what this brain holds and whether it is healthy.
 
     python3 _brain/system/center.py           write second-brain-center.html in the brain's root
+    python3 _brain/system/center.py files     list the local pages the Center opens, to publish with it
     python3 _brain/system/center.py status    print each agent's status, one per line
 
 It reads the areas and projects, the tasks, the agents with their run log, and the skills.
@@ -10,6 +11,7 @@ agent_status() is also what check.py and the session-start hook use, so all thre
 """
 
 import datetime
+import html as html_lib
 import json
 import pathlib
 import re
@@ -346,6 +348,64 @@ import itertools
 
 _HIST = itertools.count()
 HIST_SHOWN = 5          # history entries shown before "Show all"
+ROWS_SHOWN = 12         # rows of a Content list shown before "Show all"
+PAGE_SKIP = {"mirror", "rollups", "meetings", "export"}    # shown on pages of their own, or copies made to hand out
+
+
+def pages_of(base):
+    """The built pages a folder holds, its own and those one sub-folder down: every .html but the reader.
+    A sub-folder with a CLAUDE.md shows its own. `Reader: off` or `without x` in the folder's CLAUDE.md leaves pages out as it does texts."""
+    wanted, without = RD.option(base)
+    if not wanted:
+        return []
+    out = []
+    for p in sorted(base.glob("*.html")) + sorted(base.glob("*/*.html")):
+        rel = p.relative_to(base)
+        if p.name == "reader.html" or any(x.startswith((".", "_")) for x in rel.parts):
+            continue
+        if len(rel.parts) == 2 and (rel.parts[0].lower() in PAGE_SKIP or rel.parts[0].lower() in without or (p.parent / "CLAUDE.md").exists()):
+            continue
+        out.append(p)
+    return out
+
+
+def is_template(p):
+    return p.stem == "template" or p.stem.endswith("-template")
+
+
+def page_title(p):
+    """What a page calls itself in its <title>; a template, or a page without one, goes by its file name."""
+    m = None if is_template(p) else re.search(r"<title>\s*(.*?)\s*</title>", read(p)[:6000], re.S)
+    return " ".join(html_lib.unescape(m.group(1)).split()) if m and m.group(1).strip() else T.nice(p.stem)
+
+
+FORMS = {".pdf": "pdf", ".md": "text", ".txt": "text", ".mp3": "audio", ".m4a": "audio", ".wav": "audio", ".mp4": "video", ".mov": "video",
+         ".csv": "table", ".xlsx": "table", ".docx": "document", ".pptx": "slides",
+         **{x: "image" for x in (".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg")}}
+
+
+def loads(p):
+    """The files beside a page that it loads: its pictures, styles and scripts."""
+    out = []
+    for ref in re.findall(r"""(?:src|href)=["']([^"'#?]+\.(?:webp|png|jpe?g|gif|svg|css|js|pdf|mp3|mp4))["']""", read(p)):
+        q = p.parent / ref
+        if not ref.startswith(("http", "//", "data:")) and q.is_file() and ROOT.resolve() in q.resolve().parents:
+            out.append(q)
+    return out
+
+
+def center_files():
+    """Every local page the Center opens and the files beside it that it loads, for publishing them with the Center at the same paths."""
+    out = []
+    for a, f, _, path in T.folder_files():
+        if not RD.option(path.parent)[0]:
+            continue
+        for p in pages_of(path.parent):
+            out += [p] + loads(p)
+        out += [p for p in path.parent.iterdir() if p.is_file() and FORMS.get(p.suffix.lower()) in ("pdf", "image")]
+    return sorted({str(p.resolve().relative_to(ROOT.resolve())) for p in out})
+
+
 def folder_card(area, folder, kind, path, all_tasks):
     text = read(path)
     where = area if folder == area else f"{area}/{folder}"
@@ -443,46 +503,65 @@ def projects_view(folders, all_tasks, arts):
             right.append('<div class="pblk"><h4>Next</h4><ul class="ptasks">' + "".join(
                 f'<li><i class="pd {t["prio"]}"></i><span>{esc(t["text"])}</span>'
                 + (f'<em>{short(t["due"])}</em>' if t["due"] else "") + "</li>" for t in c["next"]) + "</ul></div>")
-        if mine or c.get("links"):
-            rows = "".join(f'<li data-aurl="{esc(e["url"].split("?")[0])}"><a href="{esc(e["url"])}" target="_blank" rel="noopener">{esc(e["title"])}</a><em>{"artifact" if e["listed"] else "artifact, unlisted"}</em></li>' for e in mine)
-            rows += "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{esc(plain(txt, 60))}</a><em>link</em></li>' for txt, u in c.get("links", []))
-            right.append(f'<div class="pblk"><h4>Artifacts and links</h4><ul class="plinks">{rows}</ul></div>')
-        if c["files"]:
-            # folders first, then files. What the folder's reader holds opens in it, over the page; anything else
-            # opens on GitHub when the brain has a repository, else as the file itself
+        if c["files"] or mine or c.get("links"):
+            # one list for everything a folder holds, each row with its form: a built page opens as the page, text
+            # opens in the folder's reader, both in the window over the Center; an artifact and a link open where
+            # they live. What is left, a picture, a PDF, a raw folder, is a chip under "Other files": it opens on
+            # GitHub when the brain has a repository, else as the file itself
             items = sorted(c["files"], key=lambda p: (not p.is_dir(), p.name.lower()))
             folder = path_of(c)
             base = T.CONTENT / folder
             rp = RD.plan(base) if folder and not T.EXAMPLE and (base / "reader.html").exists() else None
             rd = folder + "/reader.html"
             title = esc(c.get("title") or T.nice(folder.split("/")[-1]))
+            pages = pages_of(base) if folder and not T.EXAMPLE else []
             rows, chips = [], []
+            loaded = {q for p in pages for q in loads(p)}
+            for p in pages:
+                tpl = is_template(p)
+                rows.append(((5 if tpl else 0, page_title(p).lower()), f'<a class="rrow rd" href="{esc(str(p.relative_to(T.CONTENT)))}" data-rt="{esc(page_title(p))}" target="_blank" rel="noopener">'
+                             f'<span>{esc(page_title(p))}</span><em>{"template" if tpl else "page"}</em></a>'))
+            for e in mine:
+                rows.append(((1, e["title"].lower()), f'<a class="rrow" data-aurl="{esc(e["url"].split("?")[0])}" href="{esc(e["url"])}" target="_blank" rel="noopener">'
+                             f'<span>{esc(e["title"])}</span><em>{"artifact" if e["listed"] else "artifact, unlisted"}</em></a>'))
             for p in items:
-                if p.name == "reader.html":
+                if p.name == "reader.html" or p in pages:
                     continue
                 name = esc(p.name + ("/" if p.is_dir() else ""))
                 if T.EXAMPLE:
                     chips.append(f'<span class="fc">{name}</span>')
                 elif rp and p.is_dir() and p.name in rp["groups"]:
-                    rows.append((-rp["groups"][p.name], f'<a class="rrow rd" href="{esc(rd)}#{RD.gid(p.name)}" data-rt="{title}" target="_blank" rel="noopener">'
-                                 f'<span>{esc(T.nice(p.name))}</span><em>{rp["groups"][p.name]}</em></a>'))
+                    n = rp["groups"][p.name]
+                    rows.append(((2, -n), f'<a class="rrow rd" href="{esc(rd)}#{RD.gid(p.name)}" data-rt="{title}" target="_blank" rel="noopener">'
+                                 f'<span>{esc(T.nice(p.name))}</span><em>{n} {"text" if n == 1 else "texts"}</em></a>'))
                 elif rp and p.name in rp["pieces"]:
-                    rows.append((0, f'<a class="rrow rd" href="{esc(rd)}#{rp["pieces"][p.name]}" data-rt="{title}" target="_blank" rel="noopener">'
-                                 f'<span>{esc(T.nice(p.stem))}</span><em></em></a>'))
+                    rows.append(((3, p.name.lower()), f'<a class="rrow rd" href="{esc(rd)}#{rp["pieces"][p.name]}" data-rt="{title}" target="_blank" rel="noopener">'
+                                 f'<span>{esc(T.nice(p.stem))}</span><em>text</em></a>'))
                 elif p.is_dir() and not any(q.is_file() and not q.name.startswith(".") for q in p.rglob("*")):
                     # an empty folder is a group waiting for its first piece: shown in the list, not as a raw folder name
-                    rows.append((1, f'<span class="rrow none"><span>{esc(T.nice(p.name))}</span><em>empty</em></span>'))
+                    rows.append(((6, p.name.lower()), f'<span class="rrow none"><span>{esc(T.nice(p.name))}</span><em>empty</em></span>'))
+                elif p in loaded:
+                    continue                                     # a picture or script one of the pages loads: part of that page
                 else:
-                    chips.append(f'<a class="fc" href="{esc(file_link(str(p.relative_to(T.CONTENT)), p.is_dir()))}" target="_blank" rel="noopener">{name}</a>')
+                    # every other file is a row too, named by its form. A PDF and a picture open in the window, from the folder
+                    form = "folder" if p.is_dir() else FORMS.get(p.suffix.lower(), "file")
+                    rel = str(p.relative_to(T.CONTENT))
+                    here = form in ("pdf", "image")
+                    rows.append(((7 if p.is_dir() else 3.5, p.name.lower()), f'<a class="rrow{" rd" if here else ""}" href="{esc(rel if here else file_link(rel, p.is_dir()))}" data-rt="{esc(T.nice(p.stem))}" target="_blank" rel="noopener">'
+                                 f'<span>{esc(T.nice(p.stem) if not p.is_dir() else T.nice(p.name))}</span><em>{form}</em></a>'))
+            for txt, u in c.get("links", []):
+                rows.append(((4, 0), f'<a class="rrow" href="{esc(u)}" target="_blank" rel="noopener"><span>{esc(plain(txt, 60))}</span><em>link</em></a>'))
             rows = [r for _, r in sorted(rows, key=lambda r: r[0])]
             whole = (f'<a class="cfold" href="{esc(file_link(folder, True))}" target="_blank" rel="noopener">Open the folder</a>'
                      if folder and not T.EXAMPLE else "")
-            read = (f'<a class="rrow rall rd" href="{esc(rd)}" data-rt="{title}" target="_blank" rel="noopener"><span>Read everything</span><em>{len(rp["pieces"])}</em></a>'
-                    if rp and len(rows) > 1 else "")
+            read = (f'<a class="rrow rall rd" href="{esc(rd)}" data-rt="{title}" target="_blank" rel="noopener"><span>Read everything</span><em>{len(rp["pieces"])} {"text" if len(rp["pieces"]) == 1 else "texts"}</em></a>'
+                    if rp and len(rp["pieces"]) > 1 else "")
+            head, more = rows[:ROWS_SHOWN], rows[ROWS_SHOWN:]
+            rest_rows = f'<details class="rmore"><summary class="rrow rall"><span>Show all {len(rows)}</span></summary>{"".join(more)}</details>' if more else ""
             shown = chips[:14]
             rest = (f'<span class="fc more">+{len(chips) - len(shown)} more in the folder</span>' if len(chips) > len(shown) else "")
             right.append(f'<div class="pblk"><h4 class="chead">Content{whole}</h4>'
-                         + (f'<div class="rlist">{read}{"".join(rows[:12])}</div>' if rows else "")
+                         + (f'<div class="rlist">{read}{"".join(head)}{rest_rows}</div>' if rows else "")
                          + (('<p class="cother">Other files</p>' if rows else "") + '<div class="fchips">' + "".join(shown) + rest + "</div>" if shown else "")
                          + "</div>")
         if left and right:
@@ -1074,6 +1153,10 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "status":
         for a in agent_status():
             print(f"{a['name']}: {a['state']}" + (f" · {a['note']}" if a["bad"] else ""))
+        return 0
+    if len(sys.argv) > 1 and sys.argv[1] == "files":
+        # the local pages the Center opens and what they load: published with the Center, each at its own path
+        print("\n".join(center_files()))
         return 0
     if len(sys.argv) > 2 and sys.argv[1] == "rollup":
         if not re.fullmatch(r"\d{4}-\d{2}", sys.argv[2]):

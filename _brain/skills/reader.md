@@ -1,10 +1,10 @@
 # Reader
 
-Updated: 2026-11-30. What a reader is, and the method `/reader` follows.
+Updated: 2026-12-06. What a reader is, and the method `/reader` follows.
 
 ## What it is
 
-Every area, project and collection that holds markdown files of its own has a reader: one page with the list of its pieces on the left, by group, a search box, and the chosen piece on the right with its line breaks kept. In the Center, the Content card of a folder opens it in a window over the page: "Read it" opens the whole reader, a group such as Poems opens it at that group, a single file opens it at that piece. Files that are not markdown, a PDF or a picture, open as before.
+Every area, project and collection that holds markdown files of its own has a reader: one page with the list of its pieces on the left, by group, a search box, and the chosen piece on the right with its line breaks kept. In the Center, the Content card of a folder opens it in a window over the page: "Read it" opens the whole reader, a group such as Poems opens it at that group, a single file opens it at that piece. A built page, any `.html` in the folder or one sub-folder down, is a row of its own with the form "page" (or "template" when its name ends in `-template`) and opens as the page in the same window. Artifacts and links of the folder are rows in the same list. Every other file is a row too, named by its form: pdf, image, audio, table, folder, file. A PDF and a picture open in the same window; the rest opens on GitHub. A picture or script that one of the pages loads is part of that page and gets no row.
 
 - The files are the only source. `python3 _brain/system/reader.py all` builds `reader.html` in each folder; the end of a chat that changed files runs it, and so does the nightly agent. The page is never edited by hand.
 - Sub-folders are the groups. A sub-folder with its own `CLAUDE.md` is a project of its own and has its own reader.
@@ -17,6 +17,8 @@ One line in the header of the folder's `CLAUDE.md`, under `Kind:`:
 
 - `Reader: without sessions, drafts` leaves those sub-folders out.
 - `Reader: off` means no reader for this folder; its Content card then links to the files.
+
+Both lines hold for built pages as well: a sub-folder left out, or a folder switched off, shows no page rows.
 
 Add or change the line, run `python3 _brain/system/reader.py all` and `python3 _brain/system/center.py`, say how many pieces the reader now holds, then session note, commit and push. If the root `CLAUDE.md` says some material must stay where it is, propose `Reader: off` or `without` for the folder that holds it before the Center is next published.
 

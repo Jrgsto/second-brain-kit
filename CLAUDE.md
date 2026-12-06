@@ -41,7 +41,7 @@ When something I say or do in a chat completes an open task, mark it done right 
 
 ## Artifacts
 
-Every page published from this brain is listed in `_brain/artifacts.md`, in the format that file gives: the link, the area or project it belongs to, its status, the date, tags, and one line on what it is. A chat that publishes or republishes an artifact updates its entry in the same chat. The Artifact library in the Center and each project's "Artifacts and links" block are built from that file.
+Every page published from this brain is listed in `_brain/artifacts.md`, in the format that file gives: the link, the area or project it belongs to, its status, the date, tags, and one line on what it is. A chat that publishes or republishes an artifact updates its entry in the same chat. The Artifact library in the Center and each folder's Content list are built from that file. That list holds everything a folder has, one row each with its form: a local page, a text, an artifact, a link or a template.
 
 In the library, a star marks an artifact as important and the archive button puts a temporary one away. The Center has one "Sync now", behind the bell at its top right, for everything changed on its pages. It writes a message that starts with `/sync-second-brain`: follow `_brain/skills/sync-second-brain.md`. Archiving never deletes the published page. An entry with the status `delete` is one I marked for deletion in the library: list those to me by title, and only after my yes in that chat delete each page with the Artifact tool and remove its entry and summary line from the list. Never delete one without that yes, and never in a scheduled run.
 

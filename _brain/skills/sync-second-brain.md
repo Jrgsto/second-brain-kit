@@ -1,6 +1,6 @@
 # Sync second brain
 
-Updated: 2026-11-29. The method `/sync-second-brain` follows. It writes what was changed on the Center's pages into the files: task statuses, new tasks and deleted tasks from the board, stars, archive moves and deletions from the Artifact library. The pages never write files themselves, so this is the only way a click becomes a fact, apart from the nightly job doing the same.
+Updated: 2026-12-06. The method `/sync-second-brain` follows. It writes what was changed on the Center's pages into the files: task statuses, new tasks and deleted tasks from the board, stars, archive moves and deletions from the Artifact library. The pages never write files themselves, so this is the only way a click becomes a fact, apart from the nightly job doing the same.
 
 ## 0. The right brain
 
@@ -33,7 +33,7 @@ Never in a scheduled run. The nightly job counts them in `MORNING.md` and leaves
 
 Only when the chat or run has the Artifact tool, and only on the owner's own Claude account. Run `python3 _brain/system/tasks.py all` and `python3 _brain/system/center.py` first, so what is published is current. Without the tool, say: "I cannot publish from this chat. Open a chat on your second brain at claude.ai/code and say 'show my Center'."
 
-- The Center is published as one artifact: the page `second-brain-center.html`, with the files it shows inside, `_brain/task-management-board.html`, `_brain/agent-center.html`, `second-brain-kit-design.html` and every `reader.html` (`git ls-files '*reader.html'` lists them), at those same paths. Capabilities `{"db": {}, "user": {}}`, icon `brain`.
+- The Center is published as one artifact: the page `second-brain-center.html`, with the files it shows inside, `_brain/task-management-board.html`, `_brain/agent-center.html`, `second-brain-kit-design.html` every `reader.html` (`git ls-files '*reader.html'` lists them), and the local pages its Content lists open with the files they load (`python3 _brain/system/center.py files` lists them), at those same paths. Capabilities `{"db": {}, "user": {}}`, icon `brain`.
 - The first time, write the artifact's link into `_brain/center-url.md`, one line. Every later time publish to that link, so it never changes.
 - Never share it: it shows tasks, projects, the artifact list, the meeting notes and the private reflections. It is the owner's alone.
 - The board is published only as part of the Center and uses the Center's database. It is never published on its own.
