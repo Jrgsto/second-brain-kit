@@ -486,13 +486,13 @@ def projects_view(folders, all_tasks, arts):
             def item(h):
                 d, k, txt = h
                 return (f'<li class="hk-{k}"><time>{short(d)}</time><span class="hl hl-{k}">{label[k]}</span>'
-                        f'<span class="ht">{esc(plain(txt, 320))}</span></li>')
+                        f'<span class="ht">{esc(plain(txt, 2000))}</span></li>')
             radios = f'<input class="sr" type="radio" name="{hid}" id="{hid}-all" checked>' + "".join(
                 f'<input class="sr" type="radio" name="{hid}" id="{hid}-{k}">' for k, _ in kinds)
             chips = (f'<label for="{hid}-all">All <span>{len(hist)}</span></label>' + "".join(
                 f'<label for="{hid}-{k}">{name} <span>{sum(h[1] == k for h in hist)}</span></label>' for k, name in kinds)) if len(kinds) > 1 else ""
-            css = "".join(f'#{hid}-{k}:checked ~ .hist li:not(.hk-{k}){{display:none}}#{hid}-{k}:checked ~ .hist .hmore{{display:contents}}'
-                          f'#{hid}-{k}:checked ~ .hist .hmore > summary{{display:none}}' for k, _ in kinds)
+            # a closed <details> hides its entries whatever CSS says, so the "Show all" line stays visible under a filter too
+            css = "".join(f'#{hid}-{k}:checked ~ .hist li:not(.hk-{k}){{display:none}}' for k, _ in kinds)
             css += ",".join(f'#{hid}-{k}:checked ~ .hchips label[for="{hid}-{k}"]' for k in ["all"] + [k for k, _ in kinds]) + "{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}"
             head, rest = hist[:HIST_SHOWN], hist[HIST_SHOWN:]
             more = (f'<details class="hmore"><summary>Show all {len(hist)}</summary>{"".join(item(h) for h in rest)}</details>' if rest else "")
@@ -517,10 +517,16 @@ def projects_view(folders, all_tasks, arts):
             pages = pages_of(base) if folder and not T.EXAMPLE else []
             rows, chips = [], []
             loaded = {q for p in pages for q in loads(p)}
-            for p in pages:
+            def page_row(p):
                 tpl = is_template(p)
-                rows.append(((5 if tpl else 0, page_title(p).lower()), f'<a class="rrow rd" href="{esc(str(p.relative_to(T.CONTENT)))}" data-rt="{esc(page_title(p))}" target="_blank" rel="noopener">'
-                             f'<span>{esc(page_title(p))}</span><em>{"template" if tpl else "page"}</em></a>'))
+                return ((5 if tpl else 0, page_title(p).lower()), f'<a class="rrow rd" href="{esc(str(p.relative_to(T.CONTENT)))}" data-rt="{esc(page_title(p))}" target="_blank" rel="noopener">'
+                        f'<span>{esc(page_title(p))}</span><em>{"template" if tpl else "page"}</em></a>')
+            # the folder's own pages are rows; the pages of a sub-folder sit inside that sub-folder's row, which unfolds
+            rows += [page_row(p) for p in pages if p.parent == base]
+            inside = {}
+            for p in pages:
+                if p.parent != base:
+                    inside.setdefault(p.parent, []).append(p)
             for e in mine:
                 rows.append(((1, e["title"].lower()), f'<a class="rrow" data-aurl="{esc(e["url"].split("?")[0])}" href="{esc(e["url"])}" target="_blank" rel="noopener">'
                              f'<span>{esc(e["title"])}</span><em>{"artifact" if e["listed"] else "artifact, unlisted"}</em></a>'))
@@ -530,6 +536,13 @@ def projects_view(folders, all_tasks, arts):
                 name = esc(p.name + ("/" if p.is_dir() else ""))
                 if T.EXAMPLE:
                     chips.append(f'<span class="fc">{name}</span>')
+                elif p in inside:
+                    sub = [r for _, r in sorted(page_row(q) for q in inside[p])]
+                    n = rp["groups"].get(p.name, 0) if rp else 0
+                    count = f'{len(sub)} {"page" if len(sub) == 1 else "pages"}' + (f' · {n} {"text" if n == 1 else "texts"}' if n else "")
+                    if n:
+                        sub.append(f'<a class="rrow rd" href="{esc(rd)}#{RD.gid(p.name)}" data-rt="{title}" target="_blank" rel="noopener"><span>Texts</span><em>{n}</em></a>')
+                    rows.append(((2, -len(sub)), f'<details class="rgroup"><summary class="rrow"><span>{esc(T.nice(p.name))}</span><em>{count}</em></summary>{"".join(sub)}</details>'))
                 elif rp and p.is_dir() and p.name in rp["groups"]:
                     n = rp["groups"][p.name]
                     rows.append(((2, -n), f'<a class="rrow rd" href="{esc(rd)}#{RD.gid(p.name)}" data-rt="{title}" target="_blank" rel="noopener">'
