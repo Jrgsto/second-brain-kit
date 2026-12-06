@@ -73,7 +73,30 @@ def render(body):
     return "".join(out)
 
 
+def is_bare(path):
+    """An HTML file that brings no look of its own, no styles and no scripts: a text written in HTML, such as a session
+    made to be pasted into an editor. The reader shows it like any other text and keeps its HTML to copy."""
+    if path.suffix.lower() != ".html" or path.name == "reader.html":
+        return False
+    head = path.read_text(encoding="utf-8", errors="replace")[:200000].lower()
+    return not any(x in head for x in ("<style", "<script", 'rel="stylesheet"', "rel=stylesheet", " style="))
+
+
+def html_piece(path, folder):
+    text = path.read_text(encoding="utf-8", errors="replace")
+    t = re.search(r"<title>\s*(.*?)\s*</title>", text, re.S | re.I)
+    b = re.search(r"<body[^>]*>(.*?)</body>", text, re.S | re.I)
+    body = (b.group(1) if b else text).strip()
+    # a comment in the head is a note that travels with the file, such as the title and description to enter beside the paste
+    note = [" ".join(html.unescape(x).split()) for x in re.findall(r"<!--(.*?)-->", text.split("<body")[0], re.S)]
+    rel = path.relative_to(folder)
+    return {"title": " ".join(html.unescape(t.group(1)).split()) if t and t.group(1).strip() else nice(path.stem), "meta": {},
+            "body": "", "html": body, "notes": [n for n in note if n], "group": group_of(rel), "id": pid(rel), "path": str(rel)}
+
+
 def piece(path, folder):
+    if path.suffix.lower() == ".html":
+        return html_piece(path, folder)
     text = path.read_text(encoding="utf-8", errors="replace")
     m = re.match(r"\s*# +(.+)\n", text)
     title = m.group(1).strip() if m else nice(path.stem)
@@ -130,7 +153,7 @@ def files_of(folder):
         return []
     own = {p.parent.name.lower() for p in folder.glob("*/CLAUDE.md")} | NEVER | set(without)
     out = []
-    for p in sorted(folder.rglob("*.md")):
+    for p in sorted(list(folder.rglob("*.md")) + [q for q in folder.rglob("*.html") if is_bare(q)]):
         rel = p.relative_to(folder)
         if p.name.lower() in {x.lower() for x in SKIP_FILES} or any(part.startswith((".", "_")) for part in rel.parts):
             continue
@@ -186,6 +209,12 @@ a{{color:var(--accent)}}
 .text{{margin-top:28px;font-size:17.5px;line-height:1.75}}
 .text p{{margin:0 0 1.15em}} .text h3{{font-size:19px;margin:1.6em 0 .5em}} .text ul{{padding-left:22px;margin:0 0 1.15em}} .text li{{margin-bottom:.35em}}
 .text blockquote{{margin:0 0 1.15em;padding-left:14px;border-left:3px solid var(--line);color:var(--muted)}} .text hr{{border:0;border-top:1px solid var(--line);margin:1.6em 0}}
+.text h2{{font-size:23px;line-height:1.25;margin:1.7em 0 .5em;letter-spacing:-.01em}} .text h4{{font-size:16.5px;margin:1.4em 0 .4em;color:var(--muted)}}
+.text li > p{{margin:0}} .text > :first-child{{margin-top:0}}
+.rawbox{{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}}
+.rawbox .copy{{font:inherit;font-size:14px;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:9px;padding:8px 14px;cursor:pointer;margin:0 14px 0 0}}
+.rawbox details{{display:inline-block;vertical-align:middle}} .rawbox details[open]{{display:block;margin-top:10px}} .rawbox summary{{cursor:pointer;font-size:13.5px;color:var(--muted)}}
+.rawbox pre{{margin:10px 0 0;font-size:12.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;user-select:all}}
 .text code{{font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px}}
 .foot{{display:flex;justify-content:space-between;gap:14px;margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px}}
 .foot a{{text-decoration:none}} .foot .src{{color:var(--faint)}}
@@ -221,6 +250,22 @@ a{{color:var(--accent)}}
     g.scrollIntoView();
   }}
   window.addEventListener("hashchange", group); group();
+  /* a text written in HTML can be copied as HTML, so it pastes into an editor with its headings and lists */
+  document.querySelectorAll(".rawbox .copy").forEach(function (b) {{
+    b.hidden = false;
+    b.addEventListener("click", function () {{
+      var src = b.closest(".piece").querySelector("[data-raw]"), raw = src.innerHTML, done = function () {{ b.textContent = "Copied"; setTimeout(function () {{ b.textContent = "Copy the HTML to paste"; }}, 1600); }};
+      function select() {{
+        var d = document.createElement("div"); d.contentEditable = "true"; d.style.cssText = "position:fixed;left:-9999px;top:0;all:initial"; d.innerHTML = raw; document.body.appendChild(d);
+        var r = document.createRange(); r.selectNodeContents(d); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        try {{ document.execCommand("copy"); done(); }} catch (e) {{ b.textContent = "Open the HTML below and copy it"; }}
+        s.removeAllRanges(); d.remove();
+      }}
+      try {{
+        navigator.clipboard.write([new ClipboardItem({{ "text/html": new Blob([raw], {{ type: "text/html" }}), "text/plain": new Blob([raw], {{ type: "text/plain" }}) }})]).then(done, select);
+      }} catch (e) {{ select(); }}
+    }});
+  }});
   var q = document.getElementById("q"); if (!q) return;
   q.hidden = false;
   q.addEventListener("input", function () {{
@@ -272,7 +317,12 @@ def build(folder_arg, quiet=False):
             + (f'<p class="about">{inline(m["About"])}</p>' if m.get("About") else "")
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<p class="note">{inline(m["Note"])}</p>' if m.get("Note") else "")
-            + f'<div class="text">{render(it["body"])}</div><div class="foot">'
+            + "".join(f'<p class="note">{esc(x)}</p>' for x in it.get("notes", []))
+            + (f'<div class="rawbox"><button class="copy" type="button" hidden>Copy the HTML to paste</button>'
+               f'<details><summary>Show the HTML</summary><pre>{esc(it["html"])}</pre></details></div>'
+               f'<div class="text" data-raw>{it["html"]}</div>'
+               if "html" in it else f'<div class="text">{render(it["body"])}</div>')
+            + '<div class="foot">'
             + (f'<a href="#{prev_["id"]}">&larr; {esc(prev_["title"])}</a>' if prev_ else "<span></span>")
             + (f'<a class="src" href="{esc(src)}" target="_blank" rel="noopener">Source</a>' if src.startswith("https://") else "")
             + (f'<a href="#{next_["id"]}">{esc(next_["title"])} &rarr;</a>' if next_ else "<span></span>") + "</div></article>")

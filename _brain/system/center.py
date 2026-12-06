@@ -361,8 +361,8 @@ def pages_of(base):
     out = []
     for p in sorted(base.glob("*.html")) + sorted(base.glob("*/*.html")):
         rel = p.relative_to(base)
-        if p.name == "reader.html" or any(x.startswith((".", "_")) for x in rel.parts):
-            continue
+        if p.name == "reader.html" or any(x.startswith((".", "_")) for x in rel.parts) or RD.is_bare(p):
+            continue                                         # a bare HTML file is a text: the reader shows it
         if len(rel.parts) == 2 and (rel.parts[0].lower() in PAGE_SKIP or rel.parts[0].lower() in without or (p.parent / "CLAUDE.md").exists()):
             continue
         out.append(p)
