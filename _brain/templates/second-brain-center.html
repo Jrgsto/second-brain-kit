@@ -128,9 +128,9 @@ body{padding:0;display:flex;flex-direction:column}
 .nav .cnt{margin-left:auto;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--col);color:var(--muted);font-variant-numeric:tabular-nums}
 .nav .cnt.bad{background:var(--bad-bg);color:var(--bad)}
 .nav .cnt:empty{display:none}
-#n-rollups:checked ~ .shell label[for="n-rollups"].nav,#n-meetings:checked ~ .shell label[for="n-meetings"].nav,#n-library:checked ~ .shell label[for="n-library"].nav,#n-projects:checked ~ .shell label[for="n-projects"].nav,#n-dash:checked ~ .shell label[for="n-dash"].nav,#n-tasks:checked ~ .shell label[for="n-tasks"].nav,#n-agents:checked ~ .shell label[for="n-agents"].nav,
+#n-rollups:checked ~ .shell label[for="n-rollups"].nav,#n-meetings:checked ~ .shell label[for="n-meetings"].nav,#n-library:checked ~ .shell label[for="n-library"].nav,#n-projects:checked ~ .shell label[for="n-projects"].nav,#n-dash:checked ~ .shell label[for="n-dash"].nav,#n-tasks:checked ~ .shell label[for="n-tasks"].nav,#n-agents:checked ~ .shell label[for="n-agents"].nav,#n-apps:checked ~ .shell label[for="n-apps"].nav,
 #n-skills:checked ~ .shell label[for="n-skills"].nav,#n-how:checked ~ .shell label[for="n-how"].nav{background:var(--accent-soft);color:var(--accent);font-weight:600}
-#n-rollups:focus-visible ~ .shell label[for="n-rollups"].nav,#n-meetings:focus-visible ~ .shell label[for="n-meetings"].nav,#n-library:focus-visible ~ .shell label[for="n-library"].nav,#n-projects:focus-visible ~ .shell label[for="n-projects"].nav,#n-dash:focus-visible ~ .shell label[for="n-dash"].nav,#n-tasks:focus-visible ~ .shell label[for="n-tasks"].nav,#n-agents:focus-visible ~ .shell label[for="n-agents"].nav,
+#n-rollups:focus-visible ~ .shell label[for="n-rollups"].nav,#n-meetings:focus-visible ~ .shell label[for="n-meetings"].nav,#n-library:focus-visible ~ .shell label[for="n-library"].nav,#n-projects:focus-visible ~ .shell label[for="n-projects"].nav,#n-dash:focus-visible ~ .shell label[for="n-dash"].nav,#n-tasks:focus-visible ~ .shell label[for="n-tasks"].nav,#n-agents:focus-visible ~ .shell label[for="n-agents"].nav,#n-apps:focus-visible ~ .shell label[for="n-apps"].nav,
 #n-skills:focus-visible ~ .shell label[for="n-skills"].nav,#n-how:focus-visible ~ .shell label[for="n-how"].nav{outline:2px solid var(--accent)}
 .side .built{margin-top:auto;padding:10px;font-size:11.5px;color:var(--faint)}
 .eggbtn{appearance:none;border:0;background:none;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
@@ -263,7 +263,7 @@ body{padding:0;display:flex;flex-direction:column}
 #dates-list li.now{background:var(--accent-soft)} #dates-list b{display:block} #dates-list span{color:var(--muted);font-size:12px}
 .bellbuilt{margin:0;font-size:11px;color:var(--faint)}
 .bellpop .copy{justify-content:center;background:var(--accent);color:#fff}
-#n-rollups:checked ~ .shell .v-rollups,#n-meetings:checked ~ .shell .v-meetings,#n-library:checked ~ .shell .v-library,#n-projects:checked ~ .shell .v-projects,#n-dash:checked ~ .shell .v-dash,#n-tasks:checked ~ .shell .v-tasks,#n-agents:checked ~ .shell .v-agents,#n-skills:checked ~ .shell .v-skills,#n-how:checked ~ .shell .v-how{display:block}
+#n-rollups:checked ~ .shell .v-rollups,#n-meetings:checked ~ .shell .v-meetings,#n-library:checked ~ .shell .v-library,#n-projects:checked ~ .shell .v-projects,#n-dash:checked ~ .shell .v-dash,#n-tasks:checked ~ .shell .v-tasks,#n-agents:checked ~ .shell .v-agents,#n-skills:checked ~ .shell .v-skills,#n-apps:checked ~ .shell .v-apps,#n-how:checked ~ .shell .v-how{display:block}
 .view iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 .view .wrap{padding:26px max(20px, env(safe-area-inset-right, 0px)) 56px 20px}
 .acard{cursor:pointer}
@@ -450,6 +450,16 @@ a.fc{text-decoration:none} a.fc:hover{background:var(--accent-soft);color:var(--
 a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
 @media (max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.trow{grid-template-columns:minmax(0,1fr)}.proj > summary{flex-wrap:wrap}.pmeta{white-space:normal}}
+/* Applications: one card each */
+.appgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:18px}
+.appcard{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px}
+.appicon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:hsl(var(--h) 55% var(--tag-l));color:hsl(var(--h) 50% var(--tag-ink));margin-bottom:2px}
+.appicon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.apphead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.appcard h2{margin:0;font-size:17px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink)}
+.appcard p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);flex:1}
+.appfoot{display:flex;align-items:center;gap:12px;margin-top:4px}
+.appat{font-size:12.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 
 <input class="sr" type="radio" name="nav" id="n-dash" checked>
@@ -457,6 +467,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
 <input class="sr" type="radio" name="nav" id="n-meetings">
 <input class="sr" type="radio" name="nav" id="n-rollups">
 <input class="sr" type="radio" name="nav" id="n-library">
+<input class="sr" type="radio" name="nav" id="n-apps">
 <input class="sr" type="radio" name="nav" id="n-tasks">
 <input class="sr" type="radio" name="nav" id="n-agents">
 <input class="sr" type="radio" name="nav" id="n-skills">
@@ -473,6 +484,7 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
     <!--NAV-MEETINGS-->
     <!--NAV-ROLLUPS-->
     <label class="nav" for="n-library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v5"/><path d="M8 13.5h8M8 16.5h5"/></svg><span class="t">Artifact library</span><span class="cnt"><!--N-ARTS--></span></label>
+    <!--NAV-APPS-->
     <label class="nav" for="n-skills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l9-11.5h-6z"/></svg><span class="t">Skills</span></label>
     <button type="button" class="built eggbtn" id="egg">Nurture your <span class="heart" aria-label="heart">&#9829;</span></button>
   </nav>
@@ -544,6 +556,12 @@ a.fc.more{color:var(--accent);font-family:inherit;font-weight:600}
       <div class="wrap">
         <h1>Artifact library</h1>
         <!--LIBRARY-->
+      </div>
+    </section>
+    <section class="view v-apps">
+      <div class="wrap">
+        <h1>Applications</h1>
+        <!--APPS-->
       </div>
     </section>
     <section class="view v-tasks"><iframe src="_brain/task-management-board.html" title="Task board" loading="lazy"></iframe></section>

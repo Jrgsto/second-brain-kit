@@ -45,6 +45,14 @@ Every page published from this brain is listed in `_brain/artifacts.md`, in the 
 
 In the library, a star marks an artifact as important and the archive button puts a temporary one away. The Center has one "Sync now", behind the bell at its top right, for everything changed on its pages. It writes a message that starts with `/sync-second-brain`: follow `_brain/skills/sync-second-brain.md`. Archiving never deletes the published page. An entry with the status `delete` is one I marked for deletion in the library: list those to me by title, and only after my yes in that chat delete each page with the Artifact tool and remove its entry and summary line from the list. Never delete one without that yes, and never in a scheduled run.
 
+## Applications
+
+An application is something I built to use, not to read: a tool, a trainer, a tracker, anything that runs and keeps its own state. It lives as a project in the area it belongs to, never in an area of its own, and it is declared with one line under `Kind:` in its `CLAUDE.md`:
+
+`App: <address> · page <file> · start <file> · icon <name>`
+
+The address is where it opens, `page` names the file that is the app, `start` names the file that starts it when it runs on this computer, and `icon` picks the symbol on its card: grid, chat, book, chart, timer, heart, map or pen. The Center lists every declared application on its Applications page, in the sidebar, and opens it from there. A chat that builds an application adds that line in the same chat and rebuilds the Center, and a chat that sees something in the brain that works as an application and has no such line says so once and offers to add it.
+
 ## Mail and calendar
 
 {{SOURCES}}

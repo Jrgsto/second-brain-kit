@@ -223,6 +223,76 @@ def artifacts(folders):
     return out
 
 
+# A folder that holds an application says so with one line in its CLAUDE.md:
+#   App: http://127.0.0.1:8765 · page app.html · start start.command
+# The Center lists it on its Applications page and opens it at that address. "page" names the file that is the app, so it is not listed a second time as a page;
+# "start" names the file that starts it, and "icon" picks the symbol on its card (APP_ICONS). All three are optional.
+APP_LINE = re.compile(r"^App:[ \t]*(https?://\S+)((?:[ \t]*·[^\n]*)?)$", re.M)
+
+
+def app_of(path, where):
+    """The application a folder declares in its CLAUDE.md, for the Applications page, with the page file that is the app, or (None, None)."""
+    text = read(path)
+    m = APP_LINE.search(text)
+    if not m:
+        return None, None
+    parts = dict(x.strip().split(None, 1) for x in m.group(2).split("·") if len(x.split()) >= 2)
+    h1 = re.search(r"^# (.+)$", text, re.M)
+    dig = re.search(r"^## Digest\s*\n+([^\n]+)", text, re.M)
+    first = re.split(r"(?<=[.!?])\s", dig.group(1).strip(), 1)[0] if dig else ""
+    start = f' If it does not open, start it first: {parts["start"]} in {where}/.' if parts.get("start") else ""
+    page = path.parent / parts["page"] if parts.get("page") else None
+    stamp = (page if page and page.exists() else path).stat().st_mtime
+    return ({"title": h1.group(1).strip() if h1 else T.nice(path.parent.name), "url": m.group(1), "where": where, "status": "local",
+             "date": datetime.date.fromtimestamp(stamp).isoformat(), "tags": [], "pinned": False,
+             "summary": (first + start).strip(), "listed": True, "missing": False, "kind": "app",
+             "icon": parts.get("icon", "grid").strip().lower()}, page)
+
+
+# The symbols an application can carry on its card, chosen with "icon <name>" in its App line. Without one it gets "grid".
+APP_ICONS = {
+    "grid": '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    "chat": '<path d="M4 5h16a1.5 1.5 0 011.5 1.5V15a1.5 1.5 0 01-1.5 1.5h-8L7.5 20v-3.5H4A1.5 1.5 0 012.5 15V6.5A1.5 1.5 0 014 5z"/><path d="M7.5 9.5h9M7.5 12.5h5.5"/>',
+    "book": '<path d="M4 5.5c2.5-1 5.5-1 8 .5 2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5zM12 6v13"/>',
+    "chart": '<path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/>',
+    "timer": '<circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/>',
+    "heart": '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.3a4.3 4.3 0 017.5 2.5C19.5 15.4 12 20 12 20z"/>',
+    "map": '<path d="M9 4.5l-5.5 2v13l5.5-2 6 2 5.5-2v-13l-5.5 2zM9 4.5v13M15 6.5v13"/>',
+    "pen": '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 3L8 18.5zM14.5 6l3.5 3.5"/>',
+}
+
+
+NAV_APPS = ('<label class="nav" for="n-apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="t">Applications</span><span class="cnt">{n}</span></label>')
+
+
+def apps(folders):
+    """Every application the folders declare with an App line, by area and name."""
+    if T.EXAMPLE:
+        return []
+    found = [app_of(path, a if f == a else f"{a}/{f}")[0] for a, f, _, path in folders]
+    return sorted((e for e in found if e), key=lambda e: (e["where"], e["title"].lower()))
+
+
+def apps_view(entries):
+    """The Applications page: one card per application, opening at its address in a tab of its own."""
+    lead = ('<p class="lead">What I built to use, not to read. Each one lives in its project folder with its notes and tasks; '
+            'this is where it opens from. One that runs on this Mac has to be started first.</p>')
+    if not entries:
+        return lead + ('<p class="empty">No applications yet. A project becomes one with a line in its CLAUDE.md: '
+                       '<code>App: address · page file · start file</code>.</p>')
+    cards = ""
+    for e in entries:
+        area = e["where"].split("/")[0]
+        icon = APP_ICONS.get(e.get("icon"), APP_ICONS["grid"])
+        cards += (f'<article class="appcard" style="--h:{T.hue(area)}"><span class="appicon"><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg></span>'
+                  f'<div class="apphead"><h2>{esc(e["title"])}</h2>'
+                  f'<span class="chip" style="--h:{T.hue(area)}">{esc(T.nice(area))}</span></div>'
+                  + (f'<p>{esc(e["summary"])}</p>' if e["summary"] else "")
+                  + f'<div class="appfoot"><a class="btn" href="{esc(e["url"])}" target="_blank" rel="noopener">Open</a>'
+                  f'<span class="appat">{esc(e["url"].split("://")[-1])}</span></div></article>')
+    return lead + f'<div class="appgrid">{cards}</div>'
+
+
 STAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>'
 TRASH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.8 7v3.5M9.2 7v3.5"/></svg>'
 BOX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v3H2zM3 6v7h10V6M6.5 9h3"/></svg>'
@@ -1052,7 +1122,7 @@ def build():
     skills_html = "".join(f'<tr><td><code>{esc(c)}</code></td><td>{esc(d)}</td></tr>' for c, d in skills())
 
     html = (template.replace("<!--HEALTH-->", health).replace("<!--TILES-->", tiles_html).replace("<!--AREAS-->", areas_html).replace("<!--HEAT-SUB-->", heat_sub)
-            .replace("<!--NAV-MEETINGS-->", NAV_MEETINGS.format(n=len(meeting_records()) or "") if meetings_on() else "").replace("<!--MEETINGS-->", meetings_view(example)).replace("<!--NAV-ROLLUPS-->", NAV_ROLLUPS.format(n=len(rollup_records()) or "") if rollups_on() else "").replace("<!--ROLLUPS-->", rollups_view(example)).replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", reviews_html(example)).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
+            .replace("<!--NAV-APPS-->", NAV_APPS.format(n=len(apps(folders))) if apps(folders) else "").replace("<!--APPS-->", apps_view(apps(folders))).replace("<!--NAV-MEETINGS-->", NAV_MEETINGS.format(n=len(meeting_records()) or "") if meetings_on() else "").replace("<!--MEETINGS-->", meetings_view(example)).replace("<!--NAV-ROLLUPS-->", NAV_ROLLUPS.format(n=len(rollup_records()) or "") if rollups_on() else "").replace("<!--ROLLUPS-->", rollups_view(example)).replace("<!--AGENTS-->", agents_html).replace("<!--REVIEWS-->", reviews_html(example)).replace("<!--PROJECTS-->", projects_view(folders, all_tasks, arts)).replace("<!--LIBRARY-->", library_view(arts, actions=not example)).replace("<!--N-ARTS-->", str(len(arts)) if arts else "").replace("<!--N-PROJECTS-->", str(n_projects) if n_projects else "").replace("<!--SKILLS-->", skills_html)
             .replace("<!--EXAMPLE-->", '<span class="exribbon">Example content. Setup replaces it with your own.</span>' if example else "").replace("<!--DATES-->", dates_html()).replace("<!--GITHUB-->", GITHUB.format(repo=esc(T.repo_slug())) if T.repo_slug() and not example else "").replace("<!--REPO-->", "" if example else esc(T.repo_slug())).replace("<!--BRAIN-->", esc(T.brain_id())).replace("<!--N-OPEN-->", str(len(open_tasks))).replace("<!--AGENT-BADGE-->", str(len(bad)) if bad else "").replace("<!--BAD-CLASS-->", "bad" if bad else "").replace("<!--BUILT-->", NOW.strftime("%Y-%m-%d %H:%M UTC")))
     (ROOT / "second-brain-center.html").write_text(html, encoding="utf-8")
     build_agent_center(agents)
